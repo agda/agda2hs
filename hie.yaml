@@ -1,0 +1,9 @@
+cradle:
+  stack:
+    - path: './src'
+      component: 'agda2hs:exe:agda2hs'
+    - path: './test'
+      component: 'agda2hs:test'
+
+    - path: '.stack-work/dist'
+      component: 'agda-core:lib'

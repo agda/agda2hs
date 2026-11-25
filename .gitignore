@@ -15,3 +15,5 @@ docs/build/
 .direnv/**
 .envrc
 result
+.stack-work
+stack.yaml.lock
