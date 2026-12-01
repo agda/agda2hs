@@ -4,6 +4,8 @@ cradle:
       component: 'agda2hs:exe:agda2hs'
     - path: './test'
       component: 'agda2hs:test:agda2hs-test'
+    - path: './lib/containers/haskell'
+      component: 'containers-prop:lib'
 
     # Stack puts Paths_agda2hs in the directory `.stack-work/dist/.../build/agda2hs/autogen`
     - path: './.stack-work/dist'
