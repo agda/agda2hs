@@ -166,11 +166,6 @@ collectReexports topInfo = go False $ insideDecls topInfo
         | not (isInCurrMod m) ->
             badReexport minfo m "reexporting with a separate 'open ... public' is not supported"
 
-      -- module applications, e.g. 'open import M args public'
-      A.Apply minfo _ _ (A.SectionApp _ m _) _ dir
-        | isOpenPublic dir || any isOpenPublic (minfoDirective minfo), not (isInCurrMod m) ->
-            badReexport minfo m "reexporting module applications is not supported"
-
       _ -> pure []
 
     isInCurrMod =
@@ -246,6 +241,7 @@ checkClashingImports (Import mod as p (NamespacedName _ q) r : is) =
         bareWithSelfParent (Just p) Nothing  = nnName p == q
         bareWithSelfParent _        _        = False
     isClashing ImportInstances{} = False
+    isClashing ImportModule{} = False
     mkErrorMsg (Import _ _ p' (NamespacedName _ q') _) =
           "Clashing import: " ++ pp q ++ " (both from "
       ++ prettyShow (pp . nnName <$> p) ++ " and "
