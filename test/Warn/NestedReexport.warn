@@ -1,0 +1,4 @@
+
+test/Warn/NestedReexport.agda:4.3-38: warning: -W[no]CustomBackendWarning
+agda2hs:
+  Dropping reexport of NestedReexportee: reexports inside nested modules are not supported

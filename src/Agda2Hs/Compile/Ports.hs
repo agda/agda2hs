@@ -151,7 +151,7 @@ collectReexports topInfo = go False $ insideDecls topInfo
 
       A.Import minfo m dir@(isOpenPublic -> True)
         | nested ->
-            badReexport minfo m "reexports inside nested modules are not supported"
+            [] <$ warnDropReexport minfo m "reexports inside nested modules are not supported"
         | not (null (impRenaming dir)) ->
             badReexport minfo m "'renaming' directive is not supported"
         | not (Null.null dir) -> do
