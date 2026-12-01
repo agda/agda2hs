@@ -124,3 +124,28 @@ Tests are ordered by:
 3. Alphabetically
 
 This ordering ensures that recently modified tests appear first in the output, making it easier to focus on tests you're actively working on.
+
+## Build and Test from Stack
+
+The Git repository provides `stack-X.Y.Z.yaml` and `hie-stack.yaml` for
+bare minimum Stack setup with GHC version X.Y.Z. Copy them to `stack.yaml`
+and `hie.yaml` to allow building and testing with Stack:
+
+```sh
+# Build both agda2hs and containers-prop library:
+stack build
+
+# Build agda2hs and copy the binary to `stack path --local-bin`:
+stack install agda2hs:exe:agda2hs
+
+# Run tests specified in agda2hs.cabal:
+stack test agda2hs
+
+# Build agda2hs-base HTML:
+stack exec agda2hs -- --html --include-path lib/base lib/base/Haskell/Prelude.agda
+cp html/Haskell.Prelude.html html/index.html
+
+# Re-generate containers-prop library:
+(cd ./lib/containers && AGDA2HS='stack exec agda2hs --' ./generate-haskell.sh)
+stack build containers-prop:lib
+```
