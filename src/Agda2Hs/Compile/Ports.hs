@@ -51,6 +51,12 @@ compilePorts preOpts@PreludeOpts{..} top menv imps0 es0 = do
 
   let isPrelude = (== Hs.prelude_mod ())
 
+  -- The Prelude is configured either by importing it implicitly (with an
+  -- optional hiding list) or by importing it explicitly with a using list.
+  -- In both cases we drop the per-name Prelude imports and add back a single
+  -- configured import instead.
+  let preludeCustom = preludeImplicit || isJust preludeImports
+
   -- Reexported names from Prelude must not be hidden by the config,
   -- otherwise they would silently not be exported.
   when (preludeImplicit && not (null preludeHiding)) $
@@ -58,17 +64,18 @@ compilePorts preOpts@PreludeOpts{..} top menv imps0 es0 = do
       when (isPrelude m) $
         badReexport r (pp m) "not supported when the prelude config has 'hiding'"
 
-  let -- if Prelude is imported implicitly, we remove all prelude imports, including those of reexports
+  let -- if Prelude is imported implicitly or explicitly, we remove all prelude
+      -- imports, including those of reexports
       is0 = map toImport reexps ++ imps0
-      is1 | preludeImplicit = filter (not . isPrelude . importModule) is0
-          | otherwise       = is0
+      is1 | preludeCustom = filter (not . isPrelude . importModule) is0
+          | otherwise     = is0
 
       -- and add back the configured one:
-      preludeImport = [preludeImportDecl preOpts | preludeImplicit]
+      preludeImport = [preludeImportDecl preOpts | preludeCustom]
 
       toExport' r@(ReexportModule m _ _)
         -- export Prelude directly because we throwed away explicit imports of Prelude
-        | preludeImplicit && isPrelude m = ExportModule m
+        | preludeCustom && isPrelude m = ExportModule m
         | otherwise = toExport r
 
   let is = filter ((top /=) . Hs.prettyPrint . importModule) is1
