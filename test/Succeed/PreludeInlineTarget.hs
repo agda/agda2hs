@@ -1,0 +1,4 @@
+module PreludeInlineTarget
+  ()
+where
+
