@@ -90,6 +90,7 @@ replicateM₋ cnt f = replicateMNat₋ (intToNat cnt) f
 guard : ⦃ Alternative f ⦄ → (b : Bool) → f (Erase (b ≡ True))
 guard True  = pure (Erased refl)
 guard False = empty
+{-# COMPILE AGDA2HS guard existing #-}
 
 when : ⦃ Applicative f ⦄ → (b : Bool) → ({@0 p : b ≡ True} → f ⊤) → f ⊤
 when True  f = f {refl}
