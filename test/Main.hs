@@ -158,10 +158,12 @@ succeedTest :: FilePath -> FilePath -> String -> FilePath -> FilePath -> TestTre
 succeedTest testDir buildDir testName agdaFile goldenFile =
   goldenVsStringDiff testName diffCmd goldenFile $ do
     let succeedDir = testDir </> "Succeed"
-        -- Output to build directory to avoid polluting source tree
-        outDir = buildDir </> "Succeed"
         -- Get the relative path from Succeed to the agda file
         relAgdaPath = makeRelative succeedDir agdaFile
+        -- Output to build directory to avoid polluting source tree. Each test
+        -- gets its own directory so that tests which import each other do not
+        -- race on the generated .hs files when the suite runs in parallel.
+        outDir = buildDir </> "Succeed" </> dropExtension relAgdaPath
         -- Compute the expected output file path (same relative path, but .hs)
         generatedFile = outDir </> dropExtension relAgdaPath ++ ".hs"
         generatedDir = takeDirectory generatedFile
@@ -169,9 +171,16 @@ succeedTest testDir buildDir testName agdaFile goldenFile =
     -- Ensure output directory exists (including subdirectories)
     createDirectoryIfMissing True generatedDir
 
+    -- An optional configuration file with the same base name as the test is
+    -- passed to agda2hs. This lets tests exercise the prelude and rewrite
+    -- configuration.
+    let configFile = dropExtension agdaFile ++ ".yaml"
+    hasConfig <- doesFileExist configFile
+    let configArgs = if hasConfig then ["--config", configFile] else []
+
     -- Run agda2hs with include path for Succeed directory
     (exitCode, stdout, stderr) <- runAgda2Hs succeedDir
-      [agdaFile, "-o", outDir, "-v0", "-i" ++ succeedDir]
+      ([agdaFile, "-o", outDir, "-v0", "-i" ++ succeedDir] ++ configArgs)
 
     case exitCode of
       ExitSuccess -> do
@@ -199,8 +208,10 @@ failTest testDir buildDir testName agdaFile goldenFile =
   goldenVsStringDiff testName diffCmd goldenFile $ do
     let failDir = testDir </> "Fail"
         succeedDir = testDir </> "Succeed"
-        -- Output to build directory to avoid polluting source tree
-        outDir = buildDir </> "Fail"
+        -- Output to build directory to avoid polluting source tree. Each test
+        -- gets its own directory so that tests which import each other do not
+        -- race on the generated .hs files when the suite runs in parallel.
+        outDir = buildDir </> "Fail" </> testName
 
     -- Ensure output directory exists
     createDirectoryIfMissing True outDir
@@ -226,8 +237,10 @@ warnTest :: FilePath -> FilePath -> String -> FilePath -> FilePath -> TestTree
 warnTest testDir buildDir testName agdaFile goldenFile =
   goldenVsStringDiff testName diffCmd goldenFile $ do
     let warnDir = testDir </> "Warn"
-        -- Output to build directory to avoid polluting source tree
-        outDir = buildDir </> "Warn"
+        -- Output to build directory to avoid polluting source tree. Each test
+        -- gets its own directory so that tests which import each other do not
+        -- race on the generated .hs files when the suite runs in parallel.
+        outDir = buildDir </> "Warn" </> testName
 
     -- Ensure output directory exists
     createDirectoryIfMissing True outDir

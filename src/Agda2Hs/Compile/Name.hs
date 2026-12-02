@@ -232,6 +232,13 @@ compileQName f = do
         -- their complete module prefix above.
         Just C.Qual{} -> return $ QualifiedAs Nothing
         Nothing | null names -> case mod of
+          -- Names that map to the Haskell Prelude are available unqualified,
+          -- either because the Prelude is imported implicitly or because the
+          -- configured Prelude import provides them. This case can be reached
+          -- for names that are only accessible through a re-exporting wrapper,
+          -- in which case the underlying primitive name is not itself in scope.
+          Hs.ModuleName _ _ | mod == Hs.prelude_mod () ->
+            return (Unqualified Nothing)
           Hs.ModuleName _ _ | validModuleName mod ->
             return $ QualifiedAs Nothing
           _ -> noValidQualifier

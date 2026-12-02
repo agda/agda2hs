@@ -286,7 +286,6 @@ insertBy cmp x ys@(y ∷ ys') = case cmp x y of λ where
 insert : ⦃ Ord a ⦄ → a → List a → List a
 insert = insertBy compare
 
-
 postulate
   sortBy : (a → a → Ordering) → List a → List a
 {-# COMPILE AGDA2HS sortBy existing #-}

@@ -46,7 +46,7 @@ import Agda.Utils.Monad
 import Agda.Utils.Singleton
 import Agda.Utils.Tuple.Strict ( Pair(..) )
 
-import Agda2Hs.AgdaUtils ( (~~), isPublicName, isExportedFromDefiningModule, topLevelModuleNameForModuleName )
+import Agda2Hs.AgdaUtils ( (~~), isPublicName, isExportedFromDefiningModule, getTopLevelModuleForModuleName )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Pragma
 import qualified Data.List as L
@@ -420,7 +420,7 @@ withNestedType = local $ \e -> e { isNestedInType = True }
 withModuleOf :: QName -> C a -> C a
 withModuleOf q act = do
   let m = qnameModule q
-  tlm <- liftTCM $ topLevelModuleNameForModuleName m
+  tlm <- liftTCM $ getTopLevelModuleForModuleName m
   liftTCM (getVisitedModule tlm) >>= \case
     Nothing -> act
     Just mi -> localCState $ do
