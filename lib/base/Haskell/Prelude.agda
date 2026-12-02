@@ -54,73 +54,29 @@ open import Haskell.Prim.RealFloat      public
 open import Haskell.Prim.RealFrac       public
 
 
--- Explicitly reexport definitions from Haskell.Data.Functor (update these
--- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
 import Haskell.Data.Functor
+import Haskell.Control.Monad
+import Haskell.Data.Foldable
 
-module Functor = Haskell.Data.Functor.Functor
-module DefaultFunctor = Haskell.Data.Functor.DefaultFunctor
-module FunctorInstances = Haskell.Data.Functor.FunctorInstances
-
-open Functor ⦃ ... ⦄ public
-
-Functor : (f : Type → Type) → Type₁
-Functor = Haskell.Data.Functor.Functor
-
-DefaultFunctor : (f : Type → Type) → Type₁
-DefaultFunctor = Haskell.Data.Functor.DefaultFunctor
+-- Functor, DefaultFunctor and their instances live in Haskell.Prim.Functor.
+open import Haskell.Prim.Functor public
+  renaming (module Instances to FunctorInstances)
 
 infixl 4 _<$>_
-_<$>_ : ⦃ Haskell.Data.Functor.Functor f ⦄ → (a → b) → f a → f b
+_<$>_ : ⦃ Functor f ⦄ → (a → b) → f a → f b
 _<$>_ = Haskell.Data.Functor._<$>_
 
 -------------------------------------------------
 
--- Explicitly reexport definitions from Haskell.Control.Applicative (update these
--- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
-import Haskell.Control.Applicative
-
-module Applicative = Haskell.Control.Applicative.Applicative
-module ApplicativeFrom<*> = Haskell.Control.Applicative.ApplicativeFrom<*>
-module ApplicativeFromLiftA2 = Haskell.Control.Applicative.ApplicativeFromLiftA2
-module ApplicativeInstances = Haskell.Control.Applicative.ApplicativeInstances
-
-open Applicative ⦃ ... ⦄ public
-
-Applicative : (f : Type → Type) → Type₁
-Applicative = Haskell.Control.Applicative.Applicative
-
-ApplicativeFrom<*> : (f : Type → Type) → Type₁
-ApplicativeFrom<*> = Haskell.Control.Applicative.ApplicativeFrom<*>
-
-ApplicativeFromLiftA2 : (f : Type → Type) → Type₁
-ApplicativeFromLiftA2 = Haskell.Control.Applicative.ApplicativeFromLiftA2
+open import Haskell.Prim.Applicative public
+  renaming (module Instances to ApplicativeInstances)
 
 -------------------------------------------------
 
--- Explicitly reexport definitions from Haskell.Control.Monad (update these
--- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
-import Haskell.Control.Monad
-
-module Monad = Haskell.Control.Monad.Monad
-module DefaultMonad = Haskell.Control.Monad.DefaultMonad
-module MonadInstances = Haskell.Control.Monad.MonadInstances
-module Dont = Haskell.Control.Monad.Dont
-
-module MonadFail = Haskell.Control.Monad.MonadFail
-module MonadFailInstances = Haskell.Control.Monad.MonadFailInstances
-
-open Monad ⦃ ... ⦄ public
-open MonadFail ⦃ ... ⦄ public
-
-Monad : (m : Type → Type) → Type₁
-Monad = Haskell.Control.Monad.Monad
-
-DefaultMonad : (m : Type → Type) → Type₁
-DefaultMonad = Haskell.Control.Monad.DefaultMonad
-
-MonadFail : (m : Type → Type) → Type₁
-MonadFail = Haskell.Control.Monad.MonadFail
+open import Haskell.Prim.Monad public
+  renaming (module Instances to MonadInstances)
+open import Haskell.Prim.MonadFail public
+  renaming (module Instances to MonadFailInstances)
 
 infixr 1 _=<<_
 _=<<_ : ⦃ Monad m ⦄ → (a → m b) → m a → m b
@@ -128,22 +84,9 @@ _=<<_ = Haskell.Control.Monad._=<<_
 
 -------------------------------------------------
 
--- Explicitly reexport definitions from Haskell.Data.Foldable (update these
--- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
-import Haskell.Data.Foldable
-
-module Foldable = Haskell.Data.Foldable.Foldable
+open import Haskell.Prim.Foldable public
   hiding (fold; foldMap'; foldr'; toList; null; length)
-module DefaultFoldable = Haskell.Data.Foldable.DefaultFoldable
-module FoldableInstances = Haskell.Data.Foldable.FoldableInstances
-
-open Foldable ⦃ ... ⦄ public
-
-Foldable : (t : Type → Type) → Type₁
-Foldable = Haskell.Data.Foldable.Foldable
-
-DefaultFoldable : (t : Type → Type) → Type₁
-DefaultFoldable = Haskell.Data.Foldable.DefaultFoldable
+  renaming (module Instances to FoldableInstances)
 
 mapM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (a → m b) → t a → m ⊤
 mapM₋ = Haskell.Data.Foldable.mapM₋
@@ -153,18 +96,8 @@ sequence₋ = Haskell.Data.Foldable.sequence₋
 
 -------------------------------------------------
 
--- Explicitly reexport definitions from Haskell.Data.Traversable (update these
--- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
-import Haskell.Data.Traversable
-
-module Traversable = Haskell.Data.Traversable.Traversable
-module DefaultTraversable = Haskell.Data.Traversable.DefaultTraversable
-module TraversableInstances = Haskell.Data.Traversable.TraversableInstances
-
-open Traversable ⦃ ... ⦄ public
-
-Traversable : (t : Type → Type) → Type₁
-Traversable = Haskell.Data.Traversable.Traversable
+open import Haskell.Prim.Traversable public
+  renaming (module Instances to TraversableInstances)
 
 -------------------------------------------------
 
@@ -196,33 +129,16 @@ unwords = Haskell.Data.String.unwords
 -- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
 import Haskell.Data.List
 
-infixr 5 _++_
-_++_ : List a → List a → List a
-_++_ = Haskell.Data.List._++_
-
-map : (a → b) → List a → List b
-map = Haskell.Data.List.map
+-- The list constructors and core functions are defined in Haskell.Prim.List;
+-- re-export them from there so that their names are shared with that module.
+open import Haskell.Prim.List public
+  using (_++_; map; lengthNat; head; last; tail; init)
 
 reverse : List a → List a
 reverse = Haskell.Data.List.reverse
 
-lengthNat : List a → Nat
-lengthNat = Haskell.Data.List.lengthNat
-
 length : ⦃ Foldable t ⦄ → t a → Int
 length = Haskell.Data.List.length
-
-head : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
-head = Haskell.Data.List.head
-
-last : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
-last = Haskell.Data.List.last
-
-tail : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
-tail = Haskell.Data.List.tail
-
-init : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
-init = Haskell.Data.List.init
 
 infixl 9 _!!ᴺ_
 _!!ᴺ_ : (xs : List a) (n : Nat) → @0 ⦃ IsTrue (n < lengthNat xs) ⦄ → a
