@@ -1,0 +1,5 @@
+# Import only the listed identifiers from the Prelude.
+prelude:
+  implicit: false
+  using:
+    - id
