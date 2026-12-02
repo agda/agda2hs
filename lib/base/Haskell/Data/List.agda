@@ -40,7 +40,10 @@ singleton = _∷ []
 compareLength : List a → Int → Ordering
 compareLength xs n =
   if n < 0 then GT
-  else foldr (λ _ f m → if m > 0 then f (m - 1) else GT) (λ m → if m > 0 then LT else EQ) xs n
+  else go xs n
+  where
+    go : List a → Int → Ordering
+    go = foldr (λ _ f m → if m > 0 then f (m - 1) else GT) (λ m → if m > 0 then LT else EQ)
 
 foldl1' : (a → a → a) → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
 foldl1' f (x ∷ xs) = foldl f x xs
