@@ -169,9 +169,16 @@ succeedTest testDir buildDir testName agdaFile goldenFile =
     -- Ensure output directory exists (including subdirectories)
     createDirectoryIfMissing True generatedDir
 
+    -- An optional configuration file with the same base name as the test is
+    -- passed to agda2hs. This lets tests exercise the prelude and rewrite
+    -- configuration.
+    let configFile = dropExtension agdaFile ++ ".yaml"
+    hasConfig <- doesFileExist configFile
+    let configArgs = if hasConfig then ["--config", configFile] else []
+
     -- Run agda2hs with include path for Succeed directory
     (exitCode, stdout, stderr) <- runAgda2Hs succeedDir
-      [agdaFile, "-o", outDir, "-v0", "-i" ++ succeedDir]
+      ([agdaFile, "-o", outDir, "-v0", "-i" ++ succeedDir] ++ configArgs)
 
     case exitCode of
       ExitSuccess -> do
