@@ -27,12 +27,10 @@ forM = flip mapM
 module Helpers where
   record State (s a : Type) : Type where
     constructor mkState
-    pattern
     field run : s → s × a
 
   record StateT (s : Type) (m : Type → Type) (a : Type) : Type where
     constructor mkStateT
-    pattern
     field run : s → m (s × a)
 
   instance
