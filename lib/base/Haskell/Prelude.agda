@@ -45,6 +45,14 @@ open import Haskell.Prim.Semigroup      public
 open import Haskell.Prim.Monoid         public
   renaming (module Instances to MonoidInstances)
 
+open import Haskell.Prim.Floating       public
+open import Haskell.Prim.Fractional     public
+open import Haskell.Prim.Integral       public
+open import Haskell.Prim.Rational       public
+open import Haskell.Prim.Real           public
+open import Haskell.Prim.RealFloat      public
+open import Haskell.Prim.RealFrac       public
+
 
 -- Explicitly reexport definitions from Haskell.Data.Functor (update these
 -- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
