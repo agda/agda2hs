@@ -249,7 +249,7 @@ notElem = Haskell.Data.List.notElem
 -------------------------------------------------
 -- Exception handling in the I/O monad
 
--- Explicitly reexport definitions from Haskell.Control.Applicative (update these
+-- Explicitly reexport definitions from Haskell.Control.Exception (update these
 -- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
 import Haskell.Control.Exception renaming (IOException to IOError; throwIO to ioError)
 
@@ -302,18 +302,6 @@ IsJust (Just _) = ⊤
 -- Missing from the Haskell Prelude:
 --
 --     Float        [Float] (#30)
---
---     Rational
---
---     Real(toRational),
---     Integral(quot, rem, div, mod, quotRem, divMod, toInteger),
---     Fractional((/), recip, fromRational),
---     Floating(pi, exp, log, sqrt, (**), logBase, sin, cos, tan,
---              asin, acos, atan, sinh, cosh, tanh, asinh, acosh, atanh),
---     RealFrac(properFraction, truncate, round, ceiling, floor),
---     RealFloat(floatRadix, floatDigits, floatRange, decodeFloat,
---               encodeFloat, exponent, significand, scaleFloat, isNaN,
---               isInfinite, isDenormalized, isIEEE, isNegativeZero, atan2)
 --
 --     subtract, even, odd, gcd, lcm, (^), (^^),
 --     fromIntegral, realToFrac (#512)

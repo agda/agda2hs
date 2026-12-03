@@ -148,4 +148,4 @@ _<$!>_ = fmap
 
 
 -- Omitted for now:
--- - 'forever :: Applicative => f -> f a -> f b'
+-- - 'forever :: Applicative f => f a -> f b'

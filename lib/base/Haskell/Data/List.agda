@@ -305,19 +305,15 @@ sortOn f =
 -- Omitted for now:
 -- [obviously non-terminating]
 -- - 'iterate :: (a -> a) -> a -> [a]'
--- - 'iterate' :: (a -> a) -> a -> [a]'
 -- - 'repeat :: a -> [a]'
 -- - 'cycle :: [a] -> [a]'
--- - 'unfoldr :: (b -> Maybe (a, b)) -> b -> [a]
+-- - 'unfoldr :: (b -> Maybe (a, b)) -> b -> [a]'
 
 -- [hard to prove termination]
 -- - 'groupBy :: (a -> a -> Bool) -> [a] -> [[a]]'
 -- - 'group :: Eq a => [a] -> [[a]]'
 -- - 'transpose :: [[a]] -> [[a]]'
 -- - 'permutations :: [a] -> [[a]]'
--- - 'sortBy :: (a -> a -> Ordering) -> [a] -> [a]' (postulated)
--- - 'sort :: Ord a => [a] -> [a]' (defined in terms of postulate)
--- - 'sortOn :: Ord b => (a -> b) -> [a] -> [a] (defined in terms of postulate)
 
 -- [type signature includes currently not supported (?) `NonEmpty` type]
 -- - 'inits1 :: [a] -> [NonEmpty a]'
