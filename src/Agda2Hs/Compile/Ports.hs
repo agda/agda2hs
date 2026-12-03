@@ -152,8 +152,9 @@ preludeDirectives topInfo = mapMaybe getDirective $ insideDecls topInfo
 translatePreludeName :: SpecialRules -> ImportedName' QName ModuleName -> TCM (Maybe (Hs.Name ()))
 translatePreludeName rules = \case
   ImportedName q -> do
-    (hf, mod) <- compileNameInfo rules q
-    return $ if mod == Hs.prelude_mod () && validHsName hf then Just hf else Nothing
+    info <- compileNameInfo rules q
+    let hf = nameInfoName info
+    return $ if nameInfoModule info == Hs.prelude_mod () && validHsName hf then Just hf else Nothing
   ImportedModule _ -> return Nothing
   where
     validHsName (Hs.Ident  _ s) = validVarId s || validConId s
