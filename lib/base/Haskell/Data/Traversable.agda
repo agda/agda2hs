@@ -25,6 +25,10 @@ forM :  ⦃ Traversable t ⦄ → ⦃ Monad m ⦄ → t a → (a → m b) → m 
 forM = flip mapM
 
 module Helpers where
+
+  open DefaultFunctor
+  open ApplicativeFrom<*>
+
   record State (s a : Type) : Type where
     constructor mkState
     field run : s → s × a
@@ -34,34 +38,11 @@ module Helpers where
     field run : s → m (s × a)
 
   instance
-    open DefaultFunctor
-    open ApplicativeFrom<*>
-
     iDefaultFunctorState : DefaultFunctor (State s)
     iDefaultFunctorState .fmap f (mkState k) = mkState $ λ s → let s' , v = k s in s' , f v
 
     iFunctorState : Functor (State s)
     iFunctorState = record { DefaultFunctor iDefaultFunctorState }
-
-    iDefaultApplicativeStateL : ApplicativeFrom<*> (State s)
-    iDefaultApplicativeStateL .pure x = mkState (λ s → s , x)
-    iDefaultApplicativeStateL ._<*>_ (mkState kf) (mkState kx) = mkState $ λ s →
-      let s' , f = kf s
-          s'' , x = kx s'
-      in s'' , f x
-
-    iApplicativeStateL : Applicative (State s)
-    iApplicativeStateL = record { ApplicativeFrom<*> iDefaultApplicativeStateL }
-
-    iDefaultApplicativeStateR : ApplicativeFrom<*> (State s)
-    iDefaultApplicativeStateR .pure x = mkState (λ s → s , x)
-    iDefaultApplicativeStateR ._<*>_ (mkState kf) (mkState kx) = mkState $ λ s →
-      let s' , x = kx s
-          s'' , f = kf s'
-      in s'' , f x
-
-    iApplicativeStateR : Applicative (State s)
-    iApplicativeStateR = record { ApplicativeFrom<*> iDefaultApplicativeStateR }
 
     iDefaultFunctorStateT : ⦃ Monad m ⦄ → DefaultFunctor (StateT s m)
     iDefaultFunctorStateT .fmap f (mkStateT kx) = mkStateT $ λ s → do
@@ -88,6 +69,30 @@ module Helpers where
 
     iMonadStateT : ⦃ Monad m ⦄ → Monad (StateT s m)
     iMonadStateT = record { DefaultMonad iDefaultMonadStateT }
+
+  -- The two state applicatives are only ever used with explicit instance
+  -- arguments in mapAccumL and mapAccumR, so they are deliberately not
+  -- registered as instances.
+
+  iDefaultApplicativeStateL : ApplicativeFrom<*> (State s)
+  iDefaultApplicativeStateL .pure x = mkState (λ s → s , x)
+  iDefaultApplicativeStateL ._<*>_ (mkState kf) (mkState kx) = mkState $ λ s →
+    let s' , f = kf s
+        s'' , x = kx s'
+    in s'' , f x
+
+  iApplicativeStateL : Applicative (State s)
+  iApplicativeStateL = record { ApplicativeFrom<*> iDefaultApplicativeStateL }
+
+  iDefaultApplicativeStateR : ApplicativeFrom<*> (State s)
+  iDefaultApplicativeStateR .pure x = mkState (λ s → s , x)
+  iDefaultApplicativeStateR ._<*>_ (mkState kf) (mkState kx) = mkState $ λ s →
+    let s' , x = kx s
+        s'' , f = kf s'
+    in s'' , f x
+
+  iApplicativeStateR : Applicative (State s)
+  iApplicativeStateR = record { ApplicativeFrom<*> iDefaultApplicativeStateR }
 
 open Helpers
 
