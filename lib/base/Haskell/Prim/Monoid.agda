@@ -76,7 +76,6 @@ module Instances where
 
     iMonoidTuple₃ : ⦃ Monoid a ⦄ → ⦃ Monoid b ⦄ → ⦃ Monoid c ⦄ →  Monoid (a × b × c)
     iMonoidTuple₃ = record{DefaultMonoid iDefaultMonoidTuple₃}
-open Instances public
 
 open DefaultMonoid
 

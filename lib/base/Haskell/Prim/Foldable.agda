@@ -148,4 +148,3 @@ module Instances where
 
     iFoldablePair : Foldable (a ×_)
     iFoldablePair = record {DefaultFoldable iDefaultFoldablePair}
-open Instances public

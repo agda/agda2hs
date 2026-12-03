@@ -237,4 +237,3 @@ module Instances where
 
     iOrdOrdering : Ord Ordering
     iOrdOrdering = record {OrdFromCompare iOrdFromCompareOrdering}
-open Instances public

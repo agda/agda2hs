@@ -29,4 +29,3 @@ module Instances where
 
     iMonadFailIO : MonadFail IO
     iMonadFailIO .fail = failIO
-open Instances public

@@ -161,4 +161,3 @@ module Instances where
 
     iShowTuple₃ : ⦃ Show a ⦄ → ⦃ Show b ⦄ → ⦃ Show c ⦄ → Show (a × b × c)
     iShowTuple₃ = record{Show₁ iShow₁Tuple₃}
-open Instances public

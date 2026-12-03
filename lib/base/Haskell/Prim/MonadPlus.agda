@@ -59,4 +59,3 @@ module Instances where
 
     iMonadPlusIO : MonadPlus IO
     iMonadPlusIO = record {DefaultMonadPlus iDefaultMonadPlusIO}
-open Instances public

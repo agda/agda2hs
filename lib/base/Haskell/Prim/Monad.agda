@@ -108,4 +108,3 @@ module Instances where
 
     iMonadIO : Monad IO
     iMonadIO = record {DefaultMonad iDefaultMonadIO}
-open Instances public

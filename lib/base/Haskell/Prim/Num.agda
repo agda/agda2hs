@@ -121,7 +121,6 @@ module Instances where
                                         GT → 1.0
     iNumDouble .fromInteger (pos    n) = fromNat n
     iNumDouble .fromInteger (negsuc n) = fromNeg (suc n)
-open Instances public
 
 open DefaultMonoid
 

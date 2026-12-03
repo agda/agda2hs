@@ -87,7 +87,6 @@ module Instances where
     iBoundedBelowOrdering .minBound = LT
     iBoundedAboveOrdering : BoundedAbove Ordering
     iBoundedAboveOrdering .maxBound = GT
-open Instances public
 
 -- Sanity checks
 

@@ -125,4 +125,3 @@ module Instances where
 
     iApplicativeIO : Applicative IO
     iApplicativeIO = record{ApplicativeFrom<*> iDefaultApplicativeIO}
-open Instances public

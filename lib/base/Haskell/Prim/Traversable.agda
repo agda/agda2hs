@@ -86,4 +86,3 @@ module Instances where
 
     iTraversablePair : Traversable (a ×_)
     iTraversablePair = record {DefaultTraversable iDefaultTraversablePair}
-open Instances public

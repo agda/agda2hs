@@ -267,4 +267,3 @@ module Instances where
 
     -- Missing:
     --  Enum Double  (can't go via Integer)
-open Instances public

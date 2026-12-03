@@ -14,7 +14,7 @@ instance
   iEqMyBool ._==_ true  true  = True
   iEqMyBool ._==_ _     _     = False
 
-{-# COMPILE AGDA2HS iEqMyBool to iEqBool #-}
+{-# COMPILE AGDA2HS iEqMyBool to EqInstances.iEqBool #-}
 
 myNot : MyBool → MyBool
 myNot false = true

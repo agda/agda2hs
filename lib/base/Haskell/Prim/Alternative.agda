@@ -39,4 +39,3 @@ module Instances where
     iAlternativeIO : Alternative IO
     iAlternativeIO .empty = failIO "mzero"
     iAlternativeIO ._<|>_ = mplusIO
-open Instances public
