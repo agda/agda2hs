@@ -7,6 +7,16 @@ Changes to agda2hs
 - Added support for deriving strategies in `COMPILE AGDA2HS` deriving clauses
   (and `via` in standalone `derive` pragmas), with the required Haskell
   language extensions enabled automatically (see issue #231).
+- The `using` and `hiding` directives of `open import Haskell.Prelude` are now
+  reflected in the generated Haskell import. For example,
+  `open import Haskell.Prelude hiding (const)` compiles to
+  `import Prelude hiding (const)`, which prevents GHC from reporting an
+  ambiguous occurrence when the module defines its own `const`. A `using`
+  directive results in an explicit import list of the Prelude names that the
+  generated code actually uses, so names that only exist on the Agda side (such
+  as type variables or builtin equality) are not imported. The `prelude`
+  section of the configuration file takes precedence over these directives
+  (see issue #356).
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the full list of changes.
 

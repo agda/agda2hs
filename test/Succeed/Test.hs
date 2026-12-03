@@ -5,6 +5,7 @@ module Test
   (Exp(..), eval, listSum, monoSum, polySum, ex_float, ex_word, ex_char, char_d, (+++), listMap, mapTest, plus3, doubleLambda, cnst, second, doubleTake, initLast, MonoidX(..), sumMonX, sumMon, NatSum(..), double, doubleSum, hd, five, ex_bool, ex_if, if_over)
 where
 
+import Prelude hiding (toInteger)
 import Numeric.Natural (Natural)
 
 import Data.Monoid

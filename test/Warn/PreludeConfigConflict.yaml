@@ -1,0 +1,7 @@
+# The config file sets the Prelude handling explicitly, so the `hiding`
+# directive of `open import Haskell.Prelude` in the source is ignored.
+prelude:
+  implicit: true
+  hiding:
+    - seq
+    - const

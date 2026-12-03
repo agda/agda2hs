@@ -83,6 +83,14 @@ hsName x
     underscore '₋' = '_'
     underscore c   = c
 
+-- | Convert a user-written string to a Haskell name, treating it as an
+-- operator when it is not a valid variable or constructor identifier. Unlike
+-- 'hsName' this does not interpret the Agda @_op_@ convention.
+hsNameFromString :: String -> Name ()
+hsNameFromString s
+  | validVarId s || validConId s = Ident () s
+  | otherwise                    = Symbol () s
+
 extToName :: KnownExtension -> Name ()
 extToName = Ident () . show
 

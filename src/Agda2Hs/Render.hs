@@ -5,8 +5,9 @@ import Control.Monad.IO.Class ( MonadIO(liftIO) )
 
 import Data.Bifunctor ( bimap )
 import Data.Function ( on )
-import Data.List ( sortBy, nub, unzip4 )
+import Data.List ( sortBy, nub, unzip5 )
 import Data.Maybe ( fromMaybe )
+import qualified Data.Set as Set
 
 import System.FilePath ( takeDirectory )
 import System.Directory ( createDirectoryIfMissing )
@@ -68,12 +69,13 @@ writeModule genv menv isMain m outs = do
   let opts = globalOptions genv
   code <- getForeignPragmas (optExtensions opts)
   let mod  = prettyShow m
-      (cdefs, impss, expss, extss) = unzip4 $ flip map outs $
-        \(cdef, CompileOutput imps exps exts) -> (cdef, imps, exps, exts)
+      (cdefs, impss, expss, extss, namess) = unzip5 $ flip map outs $
+        \(cdef, CompileOutput imps exps exts names) -> (cdef, imps, exps, exts, names)
       defs = concatMap defBlock cdefs ++ codeBlocks code
       imps = concat impss
       exps = concat expss
       exts = concat extss
+      usedPreludeNames = Set.unions namess
 
   write <- pure (hsModuleKind m == AgdaModule) `and2M`
     orM [pure $ not (null code && null defs), pure $ isMain == IsMain, hasHaskellExports m]
@@ -85,7 +87,7 @@ writeModule genv menv isMain m outs = do
         prettyImps = unlines' . map Hs.prettyShowImportDecl
         prettyExps = Hs.prettyShowExportSpecList
 
-    (autoImports, autoExports) <- bimap prettyImps prettyExps <$> compilePorts (optPrelude opts) mod menv imps exps
+    (autoImports, autoExports) <- bimap prettyImps prettyExps <$> compilePorts opts mod menv imps exps usedPreludeNames
 
     -- The comments make it hard to generate and pretty print a full module
     hsFile <- moduleFileName opts m

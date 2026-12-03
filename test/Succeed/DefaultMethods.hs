@@ -4,8 +4,7 @@ module DefaultMethods
   (Ord(..), Bool1(..), Bool2(..), Bool3(..), Bool4(..), lift4, Bool5(..), Bool6(..), defaultShowList, Show(..))
 where
 
-
-import Prelude hiding (Show, show, showsPrec, showList, Ord, (<), (>))
+import Prelude hiding (Show, Show₁, Show₂, show, showsPrec, showList, defaultShowList, Ord, (<), (>))
 
 class Ord a where
     (<) :: a -> a -> Bool

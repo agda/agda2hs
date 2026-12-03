@@ -1,0 +1,4 @@
+
+test/Warn/PreludeConfigConflict.agda:3.29-43: warning: -W[no]CustomBackendWarning
+agda2hs:
+  Ignoring the `using`/`hiding` directive of `open import Haskell.Prelude` because the Prelude handling is set in the configuration file.

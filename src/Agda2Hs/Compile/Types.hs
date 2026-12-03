@@ -60,9 +60,10 @@ type SpecialRules = Map String (Hs.Name (), Maybe Import)
 
 data PreludeOptions = PreludeOpts
   { preludeImplicit :: Bool
-  , preludeImports  :: Maybe [String]
-  , preludeHiding   :: [String]
+  , preludeImports  :: Maybe [Hs.Name ()]
+  , preludeHiding   :: [Hs.Name ()]
   }
+  deriving (Eq)
   -- ^ whether Prelude functions should be implicitly imported; if yes, then NamesToImport is a "hiding" list
 
 
@@ -73,6 +74,10 @@ data Options = Options
   , optExtensions :: [Hs.Extension]
   , optRewrites   :: SpecialRules
   , optPrelude    :: PreludeOptions
+  , optPreludeConfigured :: Bool
+    -- ^ whether the Prelude handling was set explicitly in the config file;
+    -- if so it takes precedence over the @open import Haskell.Prelude@
+    -- directives in the source module.
   }
 
 -- Required by Agda-2.6.2, but we don't really care.
@@ -175,14 +180,20 @@ data CompileOutput = CompileOutput
   -- ^ Haskell export list.
   , haskellExtensions :: [Hs.KnownExtension]
   -- ^ Required language extensions.
+  , usedPreludeNames :: Set (Hs.Name ())
+  -- ^ Names that are used from the Haskell Prelude (qualified or not). These
+  -- must not be hidden by the @hiding@ directive of
+  -- @open import Haskell.Prelude@, and must be imported when a @using@
+  -- directive restricts the Prelude import; otherwise the generated code would
+  -- no longer compile.
   }
 
 instance Semigroup CompileOutput where
-  CompileOutput imps exps exts <> CompileOutput imps' exps' exts' =
-    CompileOutput (imps <> imps') (exps <> exps') (exts <> exts')
+  CompileOutput imps exps exts names <> CompileOutput imps' exps' exts' names' =
+    CompileOutput (imps <> imps') (exps <> exps') (exts <> exts') (names <> names')
 
 instance Monoid CompileOutput where
-  mempty = CompileOutput mempty mempty mempty
+  mempty = CompileOutput mempty mempty mempty mempty
 
 -- | State used while compiling a single module.
 newtype CompileState = CompileState
