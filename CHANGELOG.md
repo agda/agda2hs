@@ -189,15 +189,18 @@ Changes to the agda2hs Prelude
 - Bindings to existing Haskell definitions are now marked `existing`.
 - Refactored `Prim` modules so they mainly contain class definitions and minimal primitive functionality:
   - Moved `_<$>_`, `_<&>_`, `_$>_`, `void` from `Prim.Functor` to `Data.Functor`
+  - Moved `Semigroup` and its instances from `Prim.Monoid` into their own module `Prim.Semigroup`
   - Moved `_=<<_`, `mapM₋`, `sequence₋` from `Prim.Monad` to `Control.Monad` and `Data.Foldable` and moved `bindIO` from `Prim.Monad` to `Prim.IO`
   - Moved `lines`, `words`, `unlines`, `unwords` from `Prim.String` to `Data.String`
   - Moved all functions in `Prim.List` except `_++_`, `head`, `last`, `tail`, `init`, `map` to `Data.List`
   - Moved `lengthNat` from `Prim` to `Prim.List`
   - Moved `reverse`, `_!!ᴺ_`, `_!!_`, `lookup` from `Prelude` to `Data.List`
 - Refactored existing type class definitions:
-  - Reworked `IO` instances (`Functor`, `Applicative`, `Monad`) so they are now defined explicitly in terms of `bindIO` and `returnIO`.
+  - Renamed `DefaultApplicative` to `ApplicativeFrom<*>` and added `ApplicativeFromLiftA2`, a new default record for defining `Applicative` instances from `liftA2`
+  - Reworked `IO` instances (`Functor`, `Applicative`, `Monad`) so they are now defined explicitly in terms of the new `bindIO` and `returnIO` postulates, and added the `failIO` and `mplusIO` postulates used by the `IO` instances of `MonadFail` and `MonadPlus`
   - Moved `MonadFail` from `Prim.Monad` into its own module `Prim.MonadFail` and added instance for `IO`
   - Refactored the method set of `Foldable` to match the Haskell version (moving `any`, `all`, `and`, `or`, `concat`, `concatMap`, `notElem` to `Data.Foldable`)
+- Removed `toList`, `void`, `_<&>_`, and `_$>_` from `Haskell.Prelude`, since they are not part of Haskell's `Prelude`. They remain available from `Haskell.Data.Foldable` and `Haskell.Data.Functor`, respectively.
 - Updated imports and reexports throughout the codebase to reflect the new module structure
 
 Changes to agda2hs-containers
