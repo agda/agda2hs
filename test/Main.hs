@@ -33,6 +33,14 @@ import Test.Tasty.Golden (goldenVsStringDiff)
 stringToLBS :: String -> LBS.ByteString
 stringToLBS = LBS.fromStrict . TE.encodeUtf8 . T.pack
 
+-- | Packages exposed to GHC when checking that generated code compiles.
+-- Passing them explicitly (together with @-hide-all-packages@ and
+-- @-package-env -@) keeps the check independent of which packages happen to
+-- be exposed in the local GHC installation or active package environment.
+-- Add a package here when a generated test imports a module from it.
+ghcPackages :: [String]
+ghcPackages = ["base", "bytestring"]
+
 main :: IO ()
 main = do
   -- Discover the test directory path (relative to the current working directory)
@@ -188,7 +196,10 @@ succeedTest testDir buildDir testName agdaFile goldenFile =
         -- Add include path for finding imported modules
         (ghcExit, ghcOut, ghcErr) <- readProcessWithExitCode
           "ghc"
-          ["-fno-code", "-package", "bytestring", "-i" ++ outDir, generatedFile]
+          ( [ "-fno-code", "-package-env", "-", "-hide-all-packages" ]
+              ++ concatMap (\p -> ["-package", p]) ghcPackages
+              ++ [ "-i" ++ outDir, generatedFile ]
+          )
           ""
 
         case ghcExit of
