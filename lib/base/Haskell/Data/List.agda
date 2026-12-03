@@ -250,6 +250,7 @@ nubBy eq (x ∷ xs) = x ∷ filter (not ∘ eq x) (nubBy eq xs)
 
 nub : ⦃ Eq a ⦄ → List a → List a
 nub = nubBy _==_
+{-# COMPILE AGDA2HS nub existing #-}
 
 deleteBy : (a → a → Bool) → a → List a → List a
 deleteBy _  _ []       = []
