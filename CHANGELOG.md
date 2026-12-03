@@ -145,6 +145,26 @@ Additions to the agda2hs Prelude
 - Added `Surjection₂` and `MonoidSurjection₂` to `Haskell.Law.Function`,
   together with lemmas for transferring algebraic laws along a surjective
   homomorphism. These are used to derive the `Word` laws from the `Nat` laws.
+- Introduced new modules mirroring the Haskell version of the library:
+  - Added `Data.String`
+  - Added `Data.Functor`
+  - Added `Data.Foldable`
+  - Added `Data.Traversable`
+  - Added `Control.Applicative`
+- Added additional definitions for type classes and instances
+  - Added `Alternative` class record and instances (defined in new module `Prim.Alternative`)
+  - Added `MonadPlus` class record and instances (defined in new module `Prim.MonadPlus`)
+  - Added `MonoidFirst` and `MonoidLast` `Monoid` instances in `Prim.Monoid`
+  - Added additional `liftA2` method with corresponding default record to `Applicative`
+  - Added `fold`, `foldMap'`, `foldr'`, `foldl'`, `foldr1`, `foldl1`, `maximum`, `minimum` to `Foldable`
+- Expanded several modules with additional definitions ported from Haskell (still missing definitions are listed in a comment at the end of the respective file):
+  - Expanded `Control.Monad` (also changed signature of existing `guard` definition to match the Haskell version)
+  - Expanded `Data.List` (also updated the definition of `nub` and removed some property proofs based on the outdated definition)
+  - Ported `Data.Functor`
+  - Ported `Data.Foldable`
+  - Ported `Data.Traversable`
+  - Ported `Control.Applicative`
+  - Expanded `Prelude` by updating module imports (also updated documentation of missing definitions from the Haskell prelude)
 
 Changes to the agda2hs Prelude
 ------------------------------
@@ -167,6 +187,18 @@ Changes to the agda2hs Prelude
   (`NaN <= NaN` and `NaN == NaN` are both `False`) and could be used to prove
   `⊥` (see issue #488).
 - Bindings to existing Haskell definitions are now marked `existing`.
+- Refactored `Prim` modules so they mainly contain class definitions and minimal primitive functionality:
+  - Moved `_<$>_`, `_<&>_`, `_$>_`, `void` from `Prim.Functor` to `Data.Functor`
+  - Moved `_=<<_`, `mapM₋`, `sequence₋` from `Prim.Monad` to `Control.Monad` and `Data.Foldable` and moved `bindIO` from `Prim.Monad` to `Prim.IO`
+  - Moved `lines`, `words`, `unlines`, `unwords` from `Prim.String` to `Data.String`
+  - Moved all functions in `Prim.List` except `_++_`, `head`, `last`, `tail`, `init`, `map` to `Data.List`
+  - Moved `lengthNat` from `Prim` to `Prim.List`
+  - Moved `reverse`, `_!!ᴺ_`, `_!!_`, `lookup` from `Prelude` to `Data.List`
+- Refactored existing type class definitions:
+  - Reworked `IO` instances (`Functor`, `Applicative`, `Monad`) so they are now defined explicitly in terms of `bindIO` and `returnIO`.
+  - Moved `MonadFail` from `Prim.Monad` into its own module `Prim.MonadFail` and added instance for `IO`
+  - Refactored the method set of `Foldable` to match the Haskell version (moving `any`, `all`, `and`, `or`, `concat`, `concatMap`, `notElem` to `Data.Foldable`)
+- Updated imports and reexports throughout the codebase to reflect the new module structure
 
 Changes to agda2hs-containers
 -----------------------------
