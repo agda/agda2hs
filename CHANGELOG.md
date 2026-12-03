@@ -106,6 +106,10 @@ Changes to agda2hs
 - Modules under `Haskell.` are never written, and may not contain
   `FOREIGN AGDA2HS` blocks.
 - Items of modules under `Haskell.` must be marked `existing` or `existing-class` to be used in compiled code.
+- Renaming names on import (`renaming (...)`) is now rejected for modules that
+  are compiled to Haskell, since Haskell has no counterpart for import
+  renaming. Renaming names from primitive modules (such as `Agda.Builtin.*`)
+  is still allowed (see issue #121).
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.5+is%3Apr for the full list of changes.
 

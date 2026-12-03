@@ -46,6 +46,7 @@ compilePorts
   -> TCM ([Hs.ImportDecl ()], Hs.ExportSpecList ())
 compilePorts preOpts@PreludeOpts{..} top menv imps0 es0 = do
   topInfo <- moduleAbstrSyn menv
+  checkNoRenamingImports topInfo
   reexps <- collectReexports topInfo
   reexps <- foldMap (translateReexport (moduleName menv)) reexps
 
@@ -150,6 +151,34 @@ data AgdaReexport = AgdaReexport
   , agdaReexpAs     :: Maybe C.Name
   }
 
+-- | Reject 'renaming' clauses on imports of modules that are compiled to
+-- Haskell. Haskell has no way to rename names on import, so a renamed name
+-- would silently compile to the original name and differ from the Agda
+-- source. Names from primitive modules are exempt: their Haskell counterparts
+-- are determined by the rewrite rules, so renaming them is only a local
+-- convenience.
+--
+-- Public imports are handled by 'collectReexports', which also has to account
+-- for renaming when compiling the reexport. This only covers plain 'A.Import'
+-- and 'A.Open' declarations; parameterised imports are not treated as
+-- reexports, so they are checked here as well.
+checkNoRenamingImports :: TopLevelInfo -> TCM ()
+checkNoRenamingImports topInfo = go $ insideDecls topInfo
+  where
+    go = mapM_ $ \case
+      A.Section _ _ _ _ decls -> go decls
+      A.Import minfo m dir | not (isJust $ publicOpen dir) -> check minfo m dir
+      A.Open   minfo m dir | not (isJust $ publicOpen dir) -> check minfo m dir
+      -- Parameterised imports (e.g. @open import M args renaming (...)@) are
+      -- desugared to a module application rather than an 'A.Import'.
+      A.Apply minfo _ _ (A.SectionApp _ m _) _ dir -> check minfo m dir
+      _ -> return ()
+
+    check minfo m dir = unless (null (impRenaming dir)) $ do
+      tlm <- getTopLevelModuleForModuleName m
+      unless (hsModuleKind tlm == PrimModule) $
+        badImport minfo m "'renaming' directive is not supported"
+
 collectReexports :: TopLevelInfo -> TCM [AgdaReexport]
 collectReexports topInfo = go False $ insideDecls topInfo
   where
@@ -219,6 +248,10 @@ translateReexport current (AgdaReexport range tlm asName) =
 badReexport :: (HasRange r, Pretty mod) => r -> mod -> TCM Doc -> TCM a
 badReexport range mod reason = setCurrentRange range $ agda2hsErrorM $
   "Cannot compile reexport of" <+> (pretty mod <> ":") <+> reason
+
+badImport :: (HasRange r, Pretty mod) => r -> mod -> TCM Doc -> TCM a
+badImport range mod reason = setCurrentRange range $ agda2hsErrorM $
+  "Cannot compile import of" <+> (pretty mod <> ":") <+> reason
 
 warnDropReexport :: (HasRange r, Pretty mod) => r -> mod -> TCM Doc -> TCM ()
 warnDropReexport range mod reason = setCurrentRange range $ agda2hsWarningM $

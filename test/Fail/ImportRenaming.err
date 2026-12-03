@@ -1,0 +1,3 @@
+test/Fail/ImportRenaming.agda:4.1-43: error: [CustomBackendError]
+agda2hs:
+  Cannot compile import of Importee: 'renaming' directive is not supported
