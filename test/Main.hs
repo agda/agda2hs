@@ -188,7 +188,7 @@ succeedTest testDir buildDir testName agdaFile goldenFile =
         -- Add include path for finding imported modules
         (ghcExit, ghcOut, ghcErr) <- readProcessWithExitCode
           "ghc"
-          ["-fno-code", "-i" ++ outDir, generatedFile]
+          ["-fno-code", "-package", "bytestring", "-i" ++ outDir, generatedFile]
           ""
 
         case ghcExit of
