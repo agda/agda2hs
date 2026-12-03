@@ -2,16 +2,11 @@
 module Haskell.Prim.Enum where
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq
-  renaming (module Instances to EqInstances)
-open import Haskell.Prim.Ord
-  renaming (module Instances to OrdInstances)
-open import Haskell.Prim.Num
-  renaming (module Instances to NumInstances)
-open import Haskell.Prim.Bounded
-  renaming (module Instances to BoundedInstances)
-open import Haskell.Prim.Functor
-  renaming (module Instances to FunctorInstances)
+open import Haskell.Prim.Eq hiding (module Instances)
+open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.Num hiding (module Instances)
+open import Haskell.Prim.Bounded hiding (module Instances)
+open import Haskell.Prim.Functor hiding (module Instances)
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Either
 open import Haskell.Prim.Int
@@ -267,3 +262,5 @@ module Instances where
 
     -- Missing:
     --  Enum Double  (can't go via Integer)
+
+open Instances public

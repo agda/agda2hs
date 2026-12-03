@@ -1,10 +1,8 @@
 module Haskell.Prim.MonadPlus where
 
 open import Haskell.Prim
-open import Haskell.Prim.Alternative
-  renaming (module Instances to AlternativeInstances)
-open import Haskell.Prim.Monad
-  renaming (module Instances to MonadInstances)
+open import Haskell.Prim.Alternative hiding (module Instances)
+open import Haskell.Prim.Monad hiding (module Instances)
 open import Haskell.Prim.IO
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
@@ -59,3 +57,5 @@ module Instances where
 
     iMonadPlusIO : MonadPlus IO
     iMonadPlusIO = record {DefaultMonadPlus iDefaultMonadPlusIO}
+
+open Instances public

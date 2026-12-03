@@ -1,16 +1,11 @@
 module Haskell.Prim.Foldable where
 
 open import Haskell.Prim
-open import Haskell.Prim.Num
-  hiding (abs) renaming (module Instances to NumInstances)
-open import Haskell.Prim.Eq
-  renaming (module Instances to EqInstances)
-open import Haskell.Prim.Ord
-  renaming (module Instances to OrdInstances)
-open import Haskell.Prim.Semigroup
-  renaming (module Instances to SemigroupInstances)
-open import Haskell.Prim.Monoid
-  renaming (module Instances to MonoidInstances)
+open import Haskell.Prim.Num hiding (abs; module Instances)
+open import Haskell.Prim.Eq hiding (module Instances)
+open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Monoid hiding (module Instances)
 open import Haskell.Prim.List
 open import Haskell.Prim.Int
 open import Haskell.Prim.Bool
@@ -148,3 +143,5 @@ module Instances where
 
     iFoldablePair : Foldable (a ×_)
     iFoldablePair = record {DefaultFoldable iDefaultFoldablePair}
+
+open Instances public

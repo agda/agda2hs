@@ -1,14 +1,10 @@
 module Haskell.Prim.Applicative where
 
 open import Haskell.Prim
-open import Haskell.Prim.Semigroup
-  renaming (module Instances to SemigroupInstances)
-open import Haskell.Prim.Monoid
-  renaming (module Instances to MonoidInstances)
-open import Haskell.Prim.Functor
-  renaming (module Instances to FunctorInstances)
-open import Haskell.Prim.Foldable
-  renaming (module Instances to FoldableInstances)
+open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Monoid hiding (module Instances)
+open import Haskell.Prim.Functor hiding (module Instances)
+open import Haskell.Prim.Foldable hiding (module Instances)
 open import Haskell.Prim.Either
 open import Haskell.Prim.IO
 open import Haskell.Prim.List
@@ -125,3 +121,5 @@ module Instances where
 
     iApplicativeIO : Applicative IO
     iApplicativeIO = record{ApplicativeFrom<*> iDefaultApplicativeIO}
+
+open Instances public

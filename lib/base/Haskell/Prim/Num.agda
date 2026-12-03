@@ -3,14 +3,10 @@
 module Haskell.Prim.Num where
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq
-  renaming (module Instances to EqInstances)
-open import Haskell.Prim.Ord
-  renaming (module Instances to OrdInstances)
-open import Haskell.Prim.Semigroup
-  renaming (module Instances to SemigroupInstances)
-open import Haskell.Prim.Monoid
-  renaming (module Instances to MonoidInstances)
+open import Haskell.Prim.Eq hiding (module Instances)
+open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Monoid hiding (module Instances)
 open import Haskell.Prim.Word
 open import Haskell.Prim.Int
 open import Haskell.Prim.Integer
@@ -121,6 +117,8 @@ module Instances where
                                         GT → 1.0
     iNumDouble .fromInteger (pos    n) = fromNat n
     iNumDouble .fromInteger (negsuc n) = fromNeg (suc n)
+
+open Instances public
 
 open DefaultMonoid
 

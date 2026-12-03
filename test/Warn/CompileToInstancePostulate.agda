@@ -5,4 +5,4 @@ open import Vec
 -- instance cannot be checked.
 postulate instance iEqVec : {a : Set} {n : Nat} → {{Eq a}} → Eq (Vec a n)
 
-{-# COMPILE AGDA2HS iEqVec to EqInstances.iEqList #-}
+{-# COMPILE AGDA2HS iEqVec to iEqList #-}

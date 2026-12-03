@@ -14,7 +14,7 @@ open Pair public
 instance
   iEqPair : {{Eq a}} → {{Eq b}} → Eq (Pair a b)
   iEqPair ._==_ (x₁ , y₁) (x₂ , y₂) = x₁ == x₂ && y₁ == y₂
-{-# COMPILE AGDA2HS iEqPair to EqInstances.iEqTuple₂ #-}
+{-# COMPILE AGDA2HS iEqPair to iEqTuple₂ #-}
 
 test : Bool
 test = xy == zw

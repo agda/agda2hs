@@ -1,14 +1,10 @@
 module Haskell.Prim.Traversable where
 
 open import Haskell.Prim
-open import Haskell.Prim.Functor
-  renaming (module Instances to FunctorInstances)
-open import Haskell.Prim.Applicative
-  renaming (module Instances to ApplicativeInstances)
-open import Haskell.Prim.Monad
-  renaming (module Instances to MonadInstances)
-open import Haskell.Prim.Foldable
-  renaming (module Instances to FoldableInstances)
+open import Haskell.Prim.Functor hiding (module Instances)
+open import Haskell.Prim.Applicative hiding (module Instances)
+open import Haskell.Prim.Monad hiding (module Instances)
+open import Haskell.Prim.Foldable hiding (module Instances)
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Either
@@ -86,3 +82,5 @@ module Instances where
 
     iTraversablePair : Traversable (a ×_)
     iTraversablePair = record {DefaultTraversable iDefaultTraversablePair}
+
+open Instances public

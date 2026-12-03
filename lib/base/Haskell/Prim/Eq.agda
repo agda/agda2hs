@@ -82,3 +82,5 @@ module Instances where
     iEqEither ._==_ (Left  x) (Left  y) = x == y
     iEqEither ._==_ (Right x) (Right y) = x == y
     iEqEither ._==_ _        _          = False
+
+open Instances public

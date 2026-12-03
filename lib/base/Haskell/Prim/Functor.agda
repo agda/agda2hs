@@ -81,3 +81,5 @@ module Instances where
 
     iFunctorIO : Functor IO
     iFunctorIO = record{DefaultFunctor iDefaultFunctorIO}
+
+open Instances public

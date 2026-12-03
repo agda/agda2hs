@@ -15,4 +15,4 @@ instance
       eqList [] [] = True
       eqList (x ∷ xs) (y ∷ ys) = x == y || eqList xs ys
 
-{-# COMPILE AGDA2HS iEqVec to EqInstances.iEqList #-}
+{-# COMPILE AGDA2HS iEqVec to iEqList #-}

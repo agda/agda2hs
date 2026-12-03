@@ -2,12 +2,9 @@
 module Haskell.Prim.Ord where
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq
-  renaming (module Instances to EqInstances)
-open import Haskell.Prim.Semigroup
-  renaming (module Instances to SemigroupInstances)
-open import Haskell.Prim.Monoid
-  renaming (module Instances to MonoidInstances)
+open import Haskell.Prim.Eq hiding (module Instances)
+open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Monoid hiding (module Instances)
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
 open import Haskell.Prim.Word
@@ -237,3 +234,5 @@ module Instances where
 
     iOrdOrdering : Ord Ordering
     iOrdOrdering = record {OrdFromCompare iOrdFromCompareOrdering}
+
+open Instances public

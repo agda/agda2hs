@@ -18,32 +18,23 @@ open import Haskell.Prim                public
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Absurd         public
 open import Haskell.Prim.Bool           public
-open import Haskell.Prim.Bounded        public
-  renaming (module Instances to BoundedInstances)
+open import Haskell.Prim.Bounded        public hiding (module Instances)
 open import Haskell.Prim.Char           public
 open import Haskell.Prim.Double         public
 open import Haskell.Prim.Either         public
-open import Haskell.Prim.Enum           public
-  renaming (module Instances to EnumInstances)
+open import Haskell.Prim.Enum           public hiding (module Instances)
 open import Haskell.Prim.Int            public
 open import Haskell.Prim.Integer        public
-open import Haskell.Prim.IO             public
-  hiding (returnIO; bindIO; failIO; mplusIO)
+open import Haskell.Prim.IO             public hiding (returnIO; bindIO; failIO; mplusIO)
 open import Haskell.Prim.Maybe          public
 open import Haskell.Prim.Tuple          public hiding (first; second; _***_)
 open import Haskell.Prim.Word           public
-open import Haskell.Prim.Eq             public
-  renaming (module Instances to EqInstances)
-open import Haskell.Prim.Ord            public
-  renaming (module Instances to OrdInstances)
-open import Haskell.Prim.Num            public
-  renaming (module Instances to NumInstances)
-open import Haskell.Prim.Show           public
-  renaming (module Instances to ShowInstances)
-open import Haskell.Prim.Semigroup      public
-  renaming (module Instances to SemigroupInstances)
-open import Haskell.Prim.Monoid         public
-  renaming (module Instances to MonoidInstances)
+open import Haskell.Prim.Eq             public hiding (module Instances)
+open import Haskell.Prim.Ord            public hiding (module Instances)
+open import Haskell.Prim.Num            public hiding (module Instances)
+open import Haskell.Prim.Show           public hiding (module Instances)
+open import Haskell.Prim.Semigroup      public hiding (module Instances)
+open import Haskell.Prim.Monoid         public hiding (module Instances)
 
 open import Haskell.Prim.Floating       public
 open import Haskell.Prim.Fractional     public
@@ -59,8 +50,7 @@ import Haskell.Control.Monad
 import Haskell.Data.Foldable
 
 -- Functor, DefaultFunctor and their instances live in Haskell.Prim.Functor.
-open import Haskell.Prim.Functor public
-  renaming (module Instances to FunctorInstances)
+open import Haskell.Prim.Functor public  hiding (module Instances)
 
 infixl 4 _<$>_
 _<$>_ : ⦃ Functor f ⦄ → (a → b) → f a → f b
@@ -68,15 +58,12 @@ _<$>_ = Haskell.Data.Functor._<$>_
 
 -------------------------------------------------
 
-open import Haskell.Prim.Applicative public
-  renaming (module Instances to ApplicativeInstances)
+open import Haskell.Prim.Applicative public  hiding (module Instances)
 
 -------------------------------------------------
 
-open import Haskell.Prim.Monad public
-  renaming (module Instances to MonadInstances)
-open import Haskell.Prim.MonadFail public
-  renaming (module Instances to MonadFailInstances)
+open import Haskell.Prim.Monad public  hiding (module Instances)
+open import Haskell.Prim.MonadFail public  hiding (module Instances)
 
 infixr 1 _=<<_
 _=<<_ : ⦃ Monad m ⦄ → (a → m b) → m a → m b
@@ -86,7 +73,7 @@ _=<<_ = Haskell.Control.Monad._=<<_
 
 open import Haskell.Prim.Foldable public
   hiding (fold; foldMap'; foldr'; toList; null; length)
-  renaming (module Instances to FoldableInstances)
+  hiding (module Instances)
 
 mapM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (a → m b) → t a → m ⊤
 mapM₋ = Haskell.Data.Foldable.mapM₋
@@ -96,8 +83,7 @@ sequence₋ = Haskell.Data.Foldable.sequence₋
 
 -------------------------------------------------
 
-open import Haskell.Prim.Traversable public
-  renaming (module Instances to TraversableInstances)
+open import Haskell.Prim.Traversable public  hiding (module Instances)
 
 -------------------------------------------------
 
@@ -291,6 +277,24 @@ coerce refl x = x
 IsJust : Maybe a → Type
 IsJust Nothing  = ⊥
 IsJust (Just _) = ⊤
+
+-------------------------------------------------
+-- Instance re-exports
+
+open Haskell.Prim.Bounded.Instances     public
+open Haskell.Prim.Enum.Instances        public
+open Haskell.Prim.Eq.Instances          public
+open Haskell.Prim.Ord.Instances         public
+open Haskell.Prim.Num.Instances         public
+open Haskell.Prim.Show.Instances        public
+open Haskell.Prim.Semigroup.Instances   public
+open Haskell.Prim.Monoid.Instances      public
+open Haskell.Prim.Functor.Instances     public
+open Haskell.Prim.Applicative.Instances public
+open Haskell.Prim.Monad.Instances       public
+open Haskell.Prim.MonadFail.Instances   public
+open Haskell.Prim.Foldable.Instances    public
+open Haskell.Prim.Traversable.Instances public
 
 -------------------------------------------------
 

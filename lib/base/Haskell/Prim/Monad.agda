@@ -1,16 +1,11 @@
 module Haskell.Prim.Monad where
 
 open import Haskell.Prim
-open import Haskell.Prim.Semigroup
-  renaming (module Instances to SemigroupInstances)
-open import Haskell.Prim.Monoid
-  renaming (module Instances to MonoidInstances)
-open import Haskell.Prim.Functor
-  renaming (module Instances to FunctorInstances)
-open import Haskell.Prim.Applicative
-  renaming (module Instances to ApplicativeInstances)
-open import Haskell.Prim.Foldable
-  renaming (module Instances to FoldableInstances)
+open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Monoid hiding (module Instances)
+open import Haskell.Prim.Functor hiding (module Instances)
+open import Haskell.Prim.Applicative hiding (module Instances)
+open import Haskell.Prim.Foldable hiding (module Instances)
 open import Haskell.Prim.Either
 open import Haskell.Prim.IO
 open import Haskell.Prim.List
@@ -108,3 +103,5 @@ module Instances where
 
     iMonadIO : Monad IO
     iMonadIO = record {DefaultMonad iDefaultMonadIO}
+
+open Instances public

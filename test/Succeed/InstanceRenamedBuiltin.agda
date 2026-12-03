@@ -8,4 +8,4 @@ instance
   iEqNat' : Eq Nat
   iEqNat' ._==_ = eqNat
 
-{-# COMPILE AGDA2HS iEqNat' to EqInstances.iEqNat #-}
+{-# COMPILE AGDA2HS iEqNat' to iEqNat #-}

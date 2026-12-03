@@ -2,12 +2,9 @@
 module Haskell.Prim.Show where
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq
-  renaming (module Instances to EqInstances)
-open import Haskell.Prim.Ord
-  renaming (module Instances to OrdInstances)
-open import Haskell.Prim.Foldable
-  renaming (module Instances to FoldableInstances)
+open import Haskell.Prim.Eq hiding (module Instances)
+open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.Foldable hiding (module Instances)
 open import Haskell.Prim.String
 open import Haskell.Prim.List
 open import Haskell.Prim.Word
@@ -161,3 +158,5 @@ module Instances where
 
     iShowTuple₃ : ⦃ Show a ⦄ → ⦃ Show b ⦄ → ⦃ Show c ⦄ → Show (a × b × c)
     iShowTuple₃ = record{Show₁ iShow₁Tuple₃}
+
+open Instances public

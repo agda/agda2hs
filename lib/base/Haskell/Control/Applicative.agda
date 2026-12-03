@@ -3,10 +3,8 @@ module Haskell.Control.Applicative where
 open import Haskell.Prim
 open import Haskell.Prim.Maybe
 
-open import Haskell.Prim.Applicative public
-  renaming (module Instances to ApplicativeInstances)
-open import Haskell.Prim.Alternative public
-  renaming (module Instances to AlternativeInstances)
+open import Haskell.Prim.Applicative public hiding (module Instances)
+open import Haskell.Prim.Alternative public hiding (module Instances)
 open import Haskell.Data.Functor public using (_<$>_)
 open import Haskell.Data.Foldable public using (asum)
 
@@ -29,3 +27,10 @@ optional v = Just <$> v <|> pure Nothing
 -- - 'newtype WrappedMonad (m :: Type -> Type) a = WrapMonad { unwrapMonad :: m a }'
 -- - 'newtype WrappedArrow (a :: Type -> Type -> Type) b c = WrapArrow { unwrapArrow :: a b c }'
 -- - 'newtype ZipList a = ZipList { getZipList :: [a] }'
+
+-------------------------------------------------
+-- Instance re-exports
+
+open Haskell.Prim.Applicative.Instances public
+open Haskell.Prim.Alternative.Instances public
+

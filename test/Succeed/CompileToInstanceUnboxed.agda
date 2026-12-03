@@ -14,7 +14,7 @@ instance
   iEqWrap ._==_ (wrap Nothing)  (wrap Nothing)  = True
   iEqWrap ._==_ (wrap (Just x)) (wrap (Just y)) = x == y
   iEqWrap ._==_ _               _               = False
-{-# COMPILE AGDA2HS iEqWrap to EqInstances.iEqMaybe #-}
+{-# COMPILE AGDA2HS iEqWrap to iEqMaybe #-}
 
 test : Bool
 test = wrap xy == wrap zw

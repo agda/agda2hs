@@ -2,10 +2,8 @@
 module Haskell.Prim.Bounded where
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq
-  renaming (module Instances to EqInstances)
-open import Haskell.Prim.Ord
-  renaming (module Instances to OrdInstances)
+open import Haskell.Prim.Eq hiding (module Instances)
+open import Haskell.Prim.Ord hiding (module Instances)
 open import Haskell.Prim.Int
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Tuple
@@ -87,6 +85,8 @@ module Instances where
     iBoundedBelowOrdering .minBound = LT
     iBoundedAboveOrdering : BoundedAbove Ordering
     iBoundedAboveOrdering .maxBound = GT
+
+open Instances public
 
 -- Sanity checks
 

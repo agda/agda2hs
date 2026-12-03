@@ -1,8 +1,7 @@
 module Haskell.Prim.Alternative where
 
 open import Haskell.Prim
-open import Haskell.Prim.Applicative
-  renaming (module Instances to ApplicativeInstances)
+open import Haskell.Prim.Applicative hiding (module Instances)
 open import Haskell.Prim.IO
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
@@ -39,3 +38,5 @@ module Instances where
     iAlternativeIO : Alternative IO
     iAlternativeIO .empty = failIO "mzero"
     iAlternativeIO ._<|>_ = mplusIO
+
+open Instances public

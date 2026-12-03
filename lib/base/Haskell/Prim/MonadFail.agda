@@ -1,8 +1,7 @@
 module Haskell.Prim.MonadFail where
 
 open import Haskell.Prim
-open import Haskell.Prim.Monad
-  renaming (module Instances to MonadInstances)
+open import Haskell.Prim.Monad hiding (module Instances)
 open import Haskell.Prim.String
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.IO
@@ -29,3 +28,5 @@ module Instances where
 
     iMonadFailIO : MonadFail IO
     iMonadFailIO .fail = failIO
+
+open Instances public

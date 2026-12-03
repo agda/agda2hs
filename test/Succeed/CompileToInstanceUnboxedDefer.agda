@@ -17,7 +17,7 @@ open Fin public
 instance
   iEqFin : Eq (Fin n)
   iEqFin ._==_ x y = value x == value y
-{-# COMPILE AGDA2HS iEqFin to EqInstances.iEqNat #-}
+{-# COMPILE AGDA2HS iEqFin to iEqNat #-}
 
 test : Bool
 test = x == y

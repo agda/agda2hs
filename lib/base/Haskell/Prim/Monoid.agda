@@ -1,8 +1,7 @@
 module Haskell.Prim.Monoid where
 
 open import Haskell.Prim
-open import Haskell.Prim.Semigroup
-  renaming (module Instances to SemigroupInstances)
+open import Haskell.Prim.Semigroup hiding (module Instances)
 open import Haskell.Prim.Bool
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
@@ -76,6 +75,8 @@ module Instances where
 
     iMonoidTuple₃ : ⦃ Monoid a ⦄ → ⦃ Monoid b ⦄ → ⦃ Monoid c ⦄ →  Monoid (a × b × c)
     iMonoidTuple₃ = record{DefaultMonoid iDefaultMonoidTuple₃}
+
+open Instances public
 
 open DefaultMonoid
 

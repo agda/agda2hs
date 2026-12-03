@@ -22,7 +22,7 @@ instance
       eqList (x ∷ xs) (y ∷ ys) = x == y && eqList xs ys
       eqList _ _ = False
 
-{-# COMPILE AGDA2HS iEqVec to EqInstances.iEqList #-}
+{-# COMPILE AGDA2HS iEqVec to iEqList #-}
 
 test : Bool
 test = eqTest (1 ∷ 2 ∷ []) (1 ∷ 3 ∷ [])
