@@ -3,6 +3,7 @@ module TypeOperatorImport
   (test1, test2)
 where
 
+import Prelude hiding ((<))
 import TypeOperatorExport ((&&&), type (***)((:*:)), type (<))
 
 test1 :: (<) () Bool

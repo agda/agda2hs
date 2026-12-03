@@ -2,8 +2,8 @@ module ExportList
   (publicFun, publicFun2, PublicTy, PublicData(..), PublicNewtype(..), PublicRecord(..), PublicClass(..), llength)
 where
 
+import Prelude ((+))
 import Numeric.Natural (Natural)
-import qualified Prelude (Num((+)))
 
 publicFun :: a -> a
 publicFun x = x

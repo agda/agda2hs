@@ -5,6 +5,7 @@ import Control.Monad.Reader
 import Control.Monad.Writer ( tell )
 import Control.Monad.State ( modify )
 import Data.IORef
+import Data.Generics ( listify )
 import Data.List ( isPrefixOf, stripPrefix )
 import qualified Data.Map as M
 import Data.String ( IsString(..) )
@@ -482,13 +483,27 @@ tellImport imp = do
   -- The internal syntax does not retain the range of the name that triggers
   -- the import, but the range of the enclosing definition is still available.
   r <- getCurrentRange
-  tell $ CompileOutput [setImportRange r imp] [] []
+  tell $ CompileOutput [setImportRange r imp] [] [] mempty
+
+tellUsedPreludeName :: Hs.Name () -> C ()
+tellUsedPreludeName name = tell $ CompileOutput [] [] [] (S.singleton name)
+
+-- | Record the classes mentioned in a deriving clause as used Prelude names,
+-- so that they are imported when the Prelude import is restricted by a `using`
+-- directive.
+tellDerivingNames :: [Hs.Deriving ()] -> C ()
+tellDerivingNames ds = mapM_ tellOne ds
+  where
+    tellOne d = mapM_ tellQName (listify (const True) d :: [Hs.QName ()])
+    tellQName = \case
+      Hs.UnQual _ n -> tellUsedPreludeName n
+      _             -> return ()
 
 tellExport :: Export -> C ()
-tellExport exp = tell $ CompileOutput [] [exp] []
+tellExport exp = tell $ CompileOutput [] [exp] [] mempty
 
 tellExtension :: Hs.KnownExtension -> C ()
-tellExtension pr = tell $ CompileOutput [] [] [pr]
+tellExtension pr = tell $ CompileOutput [] [] [pr] mempty
 
 tellUnboxedTuples :: Hs.Boxed -> C ()
 tellUnboxedTuples Hs.Boxed = return ()

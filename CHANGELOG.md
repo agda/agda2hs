@@ -52,6 +52,16 @@ Changes to agda2hs
 - A datatype from a primitive module (such as `Bool` or `Maybe`) can now be
   the target of a compile-to pragma without having a `COMPILE` pragma of its
   own.
+- The `using` and `hiding` directives of `open import Haskell.Prelude` are now
+  reflected in the generated Haskell import. For example,
+  `open import Haskell.Prelude hiding (const)` compiles to
+  `import Prelude hiding (const)`, which prevents GHC from reporting an
+  ambiguous occurrence when the module defines its own `const`. A `using`
+  directive results in an explicit import list of the Prelude names that the
+  generated code actually uses, so names that only exist on the Agda side (such
+  as type variables or builtin equality) are not imported. The `prelude`
+  section of the configuration file takes precedence over these directives
+  (see issue #356).
 - Postulates in a `where` block are now compiled to a runtime error instead of
   crashing the compiler. Declarations other than functions and postulates are
   rejected with a proper error message (see issue #443).

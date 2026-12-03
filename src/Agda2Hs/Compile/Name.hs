@@ -181,7 +181,13 @@ compileQName f = do
       qf = qualify mod (nnName hf) qual
 
     -- add (possibly qualified) import
-    whenM (asks writeImports) $
+    whenM (asks writeImports) $ do
+      -- Record which names are used from the Prelude (qualified or not), so
+      -- that they are not hidden by the `hiding` directive of `open import
+      -- Haskell.Prelude` and are imported by a `using` directive.
+      let effectiveMod = maybe mod importModule mimpSpecial
+      when (effectiveMod == Hs.prelude_mod ()) $
+        tellUsedPreludeName (nnName hf)
       whenJust (mimpSpecial <|> mimp) $ \imp -> do
         tellImport imp
         tellTypeOperatorsImport imp
@@ -310,6 +316,18 @@ compileTopLevelModuleName tlm0 = liftTCM $ do
     PrimModule -> return (PrimModule, Hs.prelude_mod ())
     HsModule   -> return (HsModule, dropHaskellPrefix tlm)
     AgdaModule -> return (AgdaModule, tlm)
+
+-- | The Haskell name of an Agda name, together with the module it is imported
+-- from, according to the given rewrite rules. Unlike 'compileQName' this does
+-- not look at the scope and does not register any imports, so it can be used to
+-- translate the names mentioned in an import directive.
+compileNameInfo :: (MonadTCM m) => SpecialRules -> QName -> m (Hs.Name (), Hs.ModuleName ())
+compileNameInfo rules f = case Map.lookup (prettyShow f) rules of
+  Just (hf, Just imp) -> return (hf, importModule imp)
+  Just (hf, Nothing)  -> return (hf, Hs.prelude_mod ())
+  Nothing             -> do
+    (_, mod, _) <- compileModuleName (qnameModule f)
+    return (compileName (qnameName f), mod)
 
 importInstance :: QName -> C ()
 importInstance f = do
