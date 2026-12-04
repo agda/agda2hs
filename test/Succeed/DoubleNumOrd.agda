@@ -1,7 +1,7 @@
 module DoubleNumOrd where
 
 open import Haskell.Prelude
-open import Haskell.Prim.Double
+open import Haskell.Prim
 
 -- Regression tests for https://github.com/agda/agda2hs/issues/500.
 -- The `Double` definitions of `negate`, `abs`, `signum`, `max` and `min` should

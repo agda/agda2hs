@@ -4,7 +4,7 @@ module Haskell.Prelude where
 
 open import Haskell.Prim                public
   using (Type;
-         Bool; True; False; Char; Integer;
+         Bool; True; False; Char; Integer; Double;
          List; []; _∷_; Nat; zero; suc; ⊤; tt;
          UnsatisfiedConstraint; ⊥; iNumberNat;
          IsTrue; IsFalse; NonEmpty;
@@ -32,7 +32,7 @@ open import Haskell.Prim.Bounded public
 open import Haskell.Prim.Char public
   using (eqChar)
 open import Haskell.Prim.Double public
-  using (Double; iNegativeDouble; iNumberDouble)
+  using (iNegativeDouble; iNumberDouble)
 open import Haskell.Prim.Either public
   using (Either; Left; Right; either; testBool; module Either)
 open import Haskell.Prim.Enum public
