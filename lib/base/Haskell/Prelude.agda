@@ -32,20 +32,7 @@ open import Haskell.Prim.Bounded public
 open import Haskell.Prim.Char public
   using (eqChar)
 open import Haskell.Prim.Double public
-  using (Double; iNegativeDouble; iNumberDouble; primACos; primASin; primATan;
-         primATan2; primCeiling; primCos; primExp; primFloatACos;
-         primFloatACosh; primFloatASin; primFloatASinh; primFloatATan;
-         primFloatATan2; primFloatATanh; primFloatCeiling; primFloatCos;
-         primFloatCosh; primFloatDecode; primFloatDiv; primFloatEncode;
-         primFloatEquality; primFloatExp; primFloatFloor; primFloatInequality;
-         primFloatIsInfinite; primFloatIsNaN; primFloatIsNegativeZero;
-         primFloatIsSafeInteger; primFloatLess; primFloatLog; primFloatMinus;
-         primFloatNegate; primFloatNumericalEquality; primFloatNumericalLess;
-         primFloatPlus; primFloatPow; primFloatRound; primFloatSin;
-         primFloatSinh; primFloatSqrt; primFloatTan; primFloatTanh;
-         primFloatTimes; primFloatToRatio; primFloatToWord64; primFloor;
-         primIntToFloat; primLog; primNatToFloat; primRatioToFloat; primRound;
-         primShowFloat; primSin; primTan)
+  using (Double; iNegativeDouble; iNumberDouble)
 open import Haskell.Prim.Either public
   using (Either; Left; Right; either; testBool; module Either)
 open import Haskell.Prim.Enum public
