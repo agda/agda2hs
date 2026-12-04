@@ -29,6 +29,7 @@ defaultOptions = Options
   , optExtensions = []
   , optPrelude    = PreludeOpts False Nothing []
     -- by default the Prelude is imported explicitly
+  , optPreludeConfigured = False
   , optRewrites   = defaultSpecialRules
   }
 

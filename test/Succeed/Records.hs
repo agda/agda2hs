@@ -2,6 +2,7 @@ module Records
   (Pair(..), Wrap(..), MyMonoid(..), swap, swap₂, User(..))
 where
 
+import Prelude (Eq, Show, String)
 import Numeric.Natural (Natural)
 
 data Pair a b = MkPair{proj₁ :: a, proj₂ :: b}

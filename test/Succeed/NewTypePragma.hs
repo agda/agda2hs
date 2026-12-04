@@ -2,6 +2,8 @@ module NewTypePragma
   (Indexed(..), index, Pair(..), Identity(..), Equal(..), Duo(..), createDuo)
 where
 
+import Prelude (Eq, Int, Show)
+
 -- data newtype
 
 newtype Indexed a = MkIndexed (Int, a)

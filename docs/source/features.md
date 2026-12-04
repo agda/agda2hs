@@ -1204,6 +1204,37 @@ If `implicit` is `true`, then everything gets imported from Prelude, except for 
 
 If `implicit` is `false`, Prelude gets imported explicitly, and only those identifiers that are specified in the `using` list. If there is no such list, agda2hs reverts to the default behaviour (it tries to collect imports by itself).
 
+Instead of writing a configuration file, the Prelude import can also be derived
+from the `using` and `hiding` directives of the `open import Haskell.Prelude`
+statement in the source module:
+
+```agda
+open import Haskell.Prelude hiding (const)
+```
+
+compiles to
+
+```hs
+import Prelude hiding (const)
+```
+
+A `using` directive, on the other hand, compiles to an explicit import list of
+the Prelude names that the generated code actually uses:
+
+```agda
+open import Haskell.Prelude using (id)
+```
+
+compiles to
+
+```hs
+import Prelude (id)
+```
+
+If the configuration file sets the `prelude` section, it takes precedence over
+the directives in the source module (and agda2hs warns that the source
+directives are ignored).
+
 ## Known issues
 
 - Rewrite rules only work for things you do use, not for those that you only define. This causes a problem with class instances: if you choose the default behaviour, then write an instance of the Num class and define signum but do not use it, it will not get into Prelude's import list, and so GHC will complain.

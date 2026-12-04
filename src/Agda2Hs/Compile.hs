@@ -163,6 +163,15 @@ compile genv tlm _ def =
       reportSDoc "agda2hs.compile" 45 $ text "Pragma:" <+> text (show p)
       reportSDoc "agda2hs.compile" 65 $ text "Compiling definition:" <+> pretty (theDef def)
 
+      -- Record the classes of a deriving clause as used Prelude names, so that
+      -- they are imported even when the Prelude import is restricted by a
+      -- `using` directive (see issue #356).
+      case p of
+        DefaultPragma ds -> tellDerivingNames ds
+        NewTypePragma ds -> tellDerivingNames ds
+        GadtPragma ds    -> tellDerivingNames ds
+        _                -> return ()
+
       isInstance <- anyM (isClassName . instanceClass) $ defInstance def
 
       reportSDoc "agda2hs.compile" 15  $ text "Is instance?" <+> prettyTCM isInstance
