@@ -12,8 +12,8 @@ open import Haskell.Law.Nat
 open import Haskell.Law.Num.Def
 open import Haskell.Law.Num.Nat
 
-open Num iNumNat  renaming (_+_ to _+ⁿ_; _*_ to _*ⁿ_)
-open Num iNumWord renaming (_+_ to _+ʷ_; _*_ to _*ʷ_)
+open Num Instances.iNumNat  renaming (_+_ to _+ⁿ_; _*_ to _*ⁿ_)
+open Num Instances.iNumWord renaming (_+_ to _+ʷ_; _*_ to _*ʷ_)
 
 -- Word arithmetic wraps around modulo 2⁶⁴, so `w2n` is not a homomorphism from
 -- `Word` to `Nat`. Instead we view `Nat` as a quotient of `Word`: the function

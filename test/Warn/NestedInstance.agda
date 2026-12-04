@@ -14,4 +14,3 @@ module Instances where
       where
         eqPair : Pair → Pair → Bool
         eqPair (MkPair x _) (MkPair y _) = x == y
-open Instances public

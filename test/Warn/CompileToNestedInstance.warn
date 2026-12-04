@@ -1,7 +1,7 @@
 
 test/Warn/CompileToNestedInstance.agda:13.3-11: warning: -W[no]CustomBackendWarning
 agda2hs:
-  The instance iEqPair' is annotated with a `to` pragma targeting iEqPair,
+  The instance iEqPair' is annotated with a `to` pragma targeting Instances.iEqPair,
     but the two instances do not compile to the same Haskell declaration:
   compiled instance iEqPair':
     instance Eq Pair where
@@ -9,7 +9,7 @@ agda2hs:
           where
             eqPair :: Pair -> Pair -> Bool
             eqPair _ _ = False
-  compiled instance iEqPair:
+  compiled instance Instances.iEqPair:
     instance Eq Pair where
         (==) = eqPair
           where

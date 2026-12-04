@@ -16,4 +16,4 @@ instance
       eqPair : Pair' → Pair' → Bool
       eqPair _ _ = False
 
-{-# COMPILE AGDA2HS iEqPair' to iEqPair #-}
+{-# COMPILE AGDA2HS iEqPair' to Instances.iEqPair #-}
