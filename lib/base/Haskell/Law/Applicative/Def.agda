@@ -36,6 +36,6 @@ open IsLawfulApplicative ⦃ ... ⦄ public
 instance postulate
   iLawfulApplicativeFun : IsLawfulApplicative (λ b → a → b)
 
-  iLawfulApplicativeTuple₂ : ⦃ Monoid a ⦄ → Applicative (a ×_)
+  iLawfulApplicativeTuple₂ : ⦃ _ : Monoid a ⦄ → IsLawfulApplicative (a ×_)
 
-  iLawfulApplicativeTuple₃ : ⦃ Monoid a ⦄ → ⦃ Monoid b ⦄ → Applicative (a × b ×_)
+  iLawfulApplicativeTuple₃ : ⦃ _ : Monoid a ⦄ → ⦃ _ : Monoid b ⦄ → IsLawfulApplicative (a × b ×_)
