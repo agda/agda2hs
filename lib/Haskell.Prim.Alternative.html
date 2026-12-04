@@ -1,0 +1,44 @@
+<!DOCTYPE HTML>
+<html><head><meta charset="utf-8"><title>Haskell.Prim.Alternative</title><link rel="stylesheet" href="Agda.css"></head><body><pre class="Agda"><a id="1" class="Keyword">module</a> <a id="8" href="Haskell.Prim.Alternative.html" class="Module">Haskell.Prim.Alternative</a> <a id="33" class="Keyword">where</a>
+
+<a id="40" class="Keyword">open</a> <a id="45" class="Keyword">import</a> <a id="52" href="Haskell.Prim.html" class="Module">Haskell.Prim</a>
+<a id="65" class="Keyword">open</a> <a id="70" class="Keyword">import</a> <a id="77" href="Haskell.Prim.Applicative.html" class="Module">Haskell.Prim.Applicative</a> <a id="102" class="Keyword">hiding</a> <a id="109" class="Symbol">(</a><a id="110" class="Keyword">module</a> <a id="117" href="Haskell.Prim.Applicative.html#1728" class="Module">Instances</a><a id="126" class="Symbol">)</a>
+<a id="128" class="Keyword">open</a> <a id="133" class="Keyword">import</a> <a id="140" href="Haskell.Prim.IO.html" class="Module">Haskell.Prim.IO</a>
+<a id="156" class="Keyword">open</a> <a id="161" class="Keyword">import</a> <a id="168" href="Haskell.Prim.List.html" class="Module">Haskell.Prim.List</a>
+<a id="186" class="Keyword">open</a> <a id="191" class="Keyword">import</a> <a id="198" href="Haskell.Prim.Maybe.html" class="Module">Haskell.Prim.Maybe</a>
+<a id="217" class="Keyword">open</a> <a id="222" class="Keyword">import</a> <a id="229" href="Haskell.Prim.String.html" class="Module">Haskell.Prim.String</a>
+
+
+<a id="251" class="Comment">--------------------------------------------------------------------------------</a>
+<a id="332" class="Comment">-- Alternative</a>
+
+<a id="348" class="Comment">-- ** base</a>
+<a id="359" class="Keyword">record</a> <a id="Alternative"></a><a id="366" href="Haskell.Prim.Alternative.html#366" class="Record">Alternative</a> <a id="378" class="Symbol">(</a><a id="379" href="Haskell.Prim.Alternative.html#379" class="Bound">f</a> <a id="381" class="Symbol">:</a> <a id="383" href="Haskell.Prim.html#346" class="Primitive">Type</a> <a id="388" class="Symbol">→</a> <a id="390" href="Haskell.Prim.html#346" class="Primitive">Type</a><a id="394" class="Symbol">)</a> <a id="396" class="Symbol">:</a> <a id="398" href="Haskell.Prim.html#346" class="Primitive">Type₁</a> <a id="404" class="Keyword">where</a>
+  <a id="412" class="Keyword">infixl</a> <a id="419" class="Number">3</a> <a id="421" href="Haskell.Prim.Alternative.html#455" class="Field Operator">_&lt;|&gt;_</a>
+  <a id="429" class="Keyword">field</a>
+    <a id="Alternative.empty"></a><a id="439" href="Haskell.Prim.Alternative.html#439" class="Field">empty</a> <a id="445" class="Symbol">:</a> <a id="447" href="Haskell.Prim.Alternative.html#379" class="Bound">f</a> <a id="449" href="Haskell.Prim.html#1218" class="Generalizable">a</a>
+    <a id="Alternative._&lt;|&gt;_"></a><a id="455" href="Haskell.Prim.Alternative.html#455" class="Field Operator">_&lt;|&gt;_</a> <a id="461" class="Symbol">:</a> <a id="463" href="Haskell.Prim.Alternative.html#379" class="Bound">f</a> <a id="465" href="Haskell.Prim.html#1218" class="Generalizable">a</a> <a id="467" class="Symbol">→</a> <a id="469" href="Haskell.Prim.Alternative.html#379" class="Bound">f</a> <a id="471" href="Haskell.Prim.html#1218" class="Generalizable">a</a> <a id="473" class="Symbol">→</a> <a id="475" href="Haskell.Prim.Alternative.html#379" class="Bound">f</a> <a id="477" href="Haskell.Prim.html#1218" class="Generalizable">a</a>
+    <a id="483" class="Keyword">overlap</a> <a id="491" class="Symbol">⦃</a> <a id="Alternative.super"></a><a id="493" href="Haskell.Prim.Alternative.html#493" class="Field">super</a> <a id="499" class="Symbol">⦄</a> <a id="501" class="Symbol">:</a> <a id="503" href="Haskell.Prim.Applicative.html#572" class="Record">Applicative</a> <a id="515" href="Haskell.Prim.Alternative.html#379" class="Bound">f</a>
+
+<a id="518" class="Comment">-- ** export</a>
+<a id="531" class="Keyword">open</a> <a id="536" href="Haskell.Prim.Alternative.html#366" class="Module">Alternative</a> <a id="548" class="Symbol">⦃...⦄</a> <a id="554" class="Keyword">public</a>
+<a id="561" class="Symbol">{-#</a> <a id="565" class="Keyword">COMPILE</a> <a id="573" class="Keyword">AGDA2HS</a> <a id="581" href="Haskell.Prim.Alternative.html#366" class="Record">Alternative</a> <a id="593" class="Pragma">existing-class</a> <a id="608" class="Symbol">#-}</a>
+
+<a id="613" class="Comment">-- ** instances</a>
+<a id="629" class="Keyword">module</a> <a id="Instances"></a><a id="636" href="Haskell.Prim.Alternative.html#636" class="Module">Instances</a> <a id="646" class="Keyword">where</a>
+  <a id="654" class="Keyword">instance</a>
+    <a id="Instances.iAlternativeList"></a><a id="667" href="Haskell.Prim.Alternative.html#667" class="Function">iAlternativeList</a> <a id="684" class="Symbol">:</a> <a id="686" href="Haskell.Prim.Alternative.html#366" class="Record">Alternative</a> <a id="698" href="Agda.Builtin.List.html#164" class="Datatype">List</a>
+    <a id="707" href="Haskell.Prim.Alternative.html#667" class="Function">iAlternativeList</a> <a id="724" class="Symbol">.</a><a id="725" href="Haskell.Prim.Alternative.html#439" class="Field">empty</a> <a id="731" class="Symbol">=</a> <a id="733" href="Agda.Builtin.List.html#201" class="InductiveConstructor">[]</a>
+    <a id="740" href="Haskell.Prim.Alternative.html#667" class="Function">iAlternativeList</a> <a id="757" class="Symbol">.</a><a id="758" href="Haskell.Prim.Alternative.html#455" class="Field Operator">_&lt;|&gt;_</a> <a id="764" class="Symbol">=</a> <a id="766" href="Haskell.Prim.List.html#134" class="Function Operator">_++_</a>
+
+    <a id="Instances.iAlternativeMaybe"></a><a id="776" href="Haskell.Prim.Alternative.html#776" class="Function">iAlternativeMaybe</a> <a id="794" class="Symbol">:</a> <a id="796" href="Haskell.Prim.Alternative.html#366" class="Record">Alternative</a> <a id="808" href="Haskell.Prim.Maybe.html#126" class="Datatype">Maybe</a>
+    <a id="818" href="Haskell.Prim.Alternative.html#776" class="Function">iAlternativeMaybe</a> <a id="836" class="Symbol">.</a><a id="837" href="Haskell.Prim.Alternative.html#439" class="Field">empty</a> <a id="843" class="Symbol">=</a> <a id="845" href="Haskell.Prim.Maybe.html#169" class="InductiveConstructor">Nothing</a>
+    <a id="857" href="Haskell.Prim.Alternative.html#776" class="Function">iAlternativeMaybe</a> <a id="875" class="Symbol">.</a><a id="876" href="Haskell.Prim.Alternative.html#455" class="Field Operator">_&lt;|&gt;_</a> <a id="882" class="Symbol">(</a><a id="883" href="Haskell.Prim.Maybe.html#189" class="InductiveConstructor">Just</a> <a id="888" href="Haskell.Prim.Alternative.html#888" class="Bound">x</a><a id="889" class="Symbol">)</a> <a id="891" class="Symbol">_</a> <a id="893" class="Symbol">=</a> <a id="895" href="Haskell.Prim.Maybe.html#189" class="InductiveConstructor">Just</a> <a id="900" href="Haskell.Prim.Alternative.html#888" class="Bound">x</a>
+    <a id="906" href="Haskell.Prim.Alternative.html#776" class="Function">iAlternativeMaybe</a> <a id="924" class="Symbol">.</a><a id="925" href="Haskell.Prim.Alternative.html#455" class="Field Operator">_&lt;|&gt;_</a> <a id="931" href="Haskell.Prim.Maybe.html#169" class="InductiveConstructor">Nothing</a>  <a id="940" href="Haskell.Prim.Alternative.html#940" class="Bound">y</a> <a id="942" class="Symbol">=</a> <a id="944" href="Haskell.Prim.Alternative.html#940" class="Bound">y</a>
+
+    <a id="Instances.iAlternativeIO"></a><a id="951" href="Haskell.Prim.Alternative.html#951" class="Function">iAlternativeIO</a> <a id="966" class="Symbol">:</a> <a id="968" href="Haskell.Prim.Alternative.html#366" class="Record">Alternative</a> <a id="980" href="Haskell.Prim.IO.html#130" class="Postulate">IO</a>
+    <a id="987" href="Haskell.Prim.Alternative.html#951" class="Function">iAlternativeIO</a> <a id="1002" class="Symbol">.</a><a id="1003" href="Haskell.Prim.Alternative.html#439" class="Field">empty</a> <a id="1009" class="Symbol">=</a> <a id="1011" href="Haskell.Prim.IO.html#744" class="Postulate">failIO</a> <a id="1018" class="String">&quot;mzero&quot;</a>
+    <a id="1030" href="Haskell.Prim.Alternative.html#951" class="Function">iAlternativeIO</a> <a id="1045" class="Symbol">.</a><a id="1046" href="Haskell.Prim.Alternative.html#455" class="Field Operator">_&lt;|&gt;_</a> <a id="1052" class="Symbol">=</a> <a id="1054" href="Haskell.Prim.IO.html#777" class="Postulate">mplusIO</a>
+
+<a id="1063" class="Keyword">open</a> <a id="1068" href="Haskell.Prim.Alternative.html#636" class="Module">Instances</a> <a id="1078" class="Keyword">public</a>
+</pre></body></html>
