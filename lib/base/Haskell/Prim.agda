@@ -8,44 +8,28 @@
 module Haskell.Prim where
 
 open import Agda.Primitive public
-  using (_⊔_; Level; LevelUniv; Prop; Propω; SSet; SSetω; Setω; lsuc; lzero)
   renaming (Set to Type)
 open import Agda.Builtin.Bool public
-  using (Bool; module Bool)
   renaming (true to True; false to False)
 open import Agda.Builtin.Int public
-  using (negsuc; pos; primShowInteger)
   renaming (Int to Integer)
 open import Agda.Builtin.Nat public
-  using (Nat; div-helper; mod-helper; suc; zero; module Nat)
   renaming (_==_ to eqNat; _<_ to ltNat; _+_ to addNat; _-_ to monusNat; _*_ to mulNat)
 open import Agda.Builtin.Char public
-  using (Char; primCharEquality; primIsAlpha; primIsAscii; primIsDigit;
-         primIsHexDigit; primIsLatin1; primIsLower; primIsPrint; primIsSpace;
-         primNatToChar; primToLower; primToUpper)
   renaming (primCharToNat to c2n)
 open import Agda.Builtin.Unit public
-  using (tt; ⊤; module ⊤)
 open import Agda.Builtin.Equality public
-  using (_≡_; refl; module _≡_)
+open import Agda.Builtin.Float public
+  renaming (Float to Double)
 open import Agda.Builtin.FromString public
-  using (IsString; fromString; module IsString)
 open import Agda.Builtin.FromNat public
-  using (Number; fromNat; module Number)
 open import Agda.Builtin.FromNeg public
-  using (Negative; fromNeg; module Negative)
 open import Agda.Builtin.String public
-  using (primShowChar; primShowNat; primShowString; primStringAppend;
-         primStringEquality; primStringFromList; primStringToList;
-         primStringUncons)
   renaming (String to AgdaString)
 open import Agda.Builtin.Word public
-  using (Word64)
   renaming (primWord64ToNat to w2n; primWord64FromNat to n2w)
 open import Agda.Builtin.Strict public
-  using (primForce; primForceLemma)
 open import Agda.Builtin.List public
-  using (_∷_; List; []; module List)
 
 
 variable
