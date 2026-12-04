@@ -3,6 +3,7 @@
 module Haskell.Prim.Thunk where
 
 open import Agda.Builtin.Size public
+  using (_⊔ˢ_; Size; Size<_; SizeUniv; ↑_; ∞)
 
 open import Haskell.Prim
 

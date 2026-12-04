@@ -1,8 +1,6 @@
 
 module Haskell.Prim.Double where
 
-open import Agda.Builtin.Float public renaming (Float to Double)
-
 open import Haskell.Prim
 
 instance
