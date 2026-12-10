@@ -11,33 +11,7 @@ Changes to agda2hs
   new code. agda2hs checks that the compiled definition matches the target;
   mismatches in the names of constructors or in the clauses of a function are
   reported as warnings, while other mismatches are errors (see issue #155).
-- Non-erased propositional equality in an instance argument is now compiled to
-  a Haskell equality constraint, e.g. `⦃ a ≡ b ⦄` becomes `a ~ b =>`
-  (see issue #140).
-- Each compiled module now has an explicit export list of the definitions that
-  are public in Agda and are not compiled away (for example inline,
-  transparent, unboxed, tuple, and compile-to definitions are omitted). The
-  `TypeOperators` extension is enabled automatically when the export list
-  contains a type operator (see issue #44).
-- The `inline` pragma can now be used on any function, not only on
-  single-clause functions that match on variables or transparent record
-  constructors. If a function marked `inline` is not inlined at a call site,
-  agda2hs reports an error (see issue #259).
-- Compiling two definitions with the same Haskell name is now rejected with a
-  proper error message. This can happen for definitions in local modules, since
-  Haskell does not have local modules (see issue #122).
-- Proper where-provenance so that subsequent anonymous modules with `module _`
-  are no longer mistaken for local `where` definitions (see issue #463).
-- The error message for clashing imports now includes the source location of
-  the definition that triggered the import (see issue #157).
-- The constructor of a record without an explicitly named constructor is now
-  imported together with the record type when used from another module
-  (see issue #454).
-- Pragma information (such as `inline` and `COMPILE ... to`) is now also
-  recorded for modules that are skipped because they are already up-to-date.
-  Previously this could result in names not being compiled away when
-  recompiling only a downstream module (see issue #486).
-- The `to` keyword of the `COMPILE AGDA2HS` pragma is now also supported for
+  The `to` keyword is also supported for
   instances. An instance for a type that is compiled to another type (either
   with a `to` pragma, or because it is an unboxed or tuple record) must itself
   be given a `to` pragma pointing to the corresponding instance of the target
@@ -49,43 +23,62 @@ Changes to agda2hs
   instance whose every clause just applies the method being defined to its
   arguments (such as `x == y = x == y`) is accepted, since it defers to the
   instance it is compiled to.
-- A datatype from a primitive module (such as `Bool` or `Maybe`) can now be
-  the target of a compile-to pragma without having a `COMPILE` pragma of its
-  own.
-- Postulates in a `where` block are now compiled to a runtime error instead of
-  crashing the compiler. Declarations other than functions and postulates are
-  rejected with a proper error message (see issue #443).
-- The `Traversable` instances in the Prelude are now defined directly using
-  copatterns and default instances instead of the `traverse=` helper, so that
-  they pass the instance validity check (see issue #457).
-- Exceptions can now only be thrown in the `MayThrow` monad. This monad is
-  compiled to the identity monad, i.e. `MayThrow e a` is compiled to just `a`
-  and its constructors are erased, so they cannot be pattern matched in
-  functions that are compiled to Haskell. Functions that may throw (such as
-  `assert` and `throw`) now return a value in this monad instead of taking an
-  erased `MayThrow` argument. Since a value of type `MayThrow e a` cannot be
-  used where an `a` is expected, a check can no longer be silently erased
-  (see issue #428).
-- The `TypeError` data type in `Haskell.Prim` has been renamed to
-  `UnsatisfiedConstraint`, to avoid a clash with the `TypeError` exception
-  type added to `Haskell.Control.Exception`.
-- Added the `existing` keyword to the `COMPILE AGDA2HS` pragma, which skips
-  code generation for a definition whose Haskell implementation is provided by
-  a `FOREIGN` pragma. Such definitions are still exported. The
-  `existing-class` keyword is now restricted to records (see issue #447).
+- Non-erased propositional equality in an instance argument is now compiled to
+  a Haskell equality constraint, e.g. `⦃ a ≡ b ⦄` becomes `a ~ b =>`
+  (see issue #140). To support making use of equality constraints on the Agda side,
+  forced (dot) patterns in non-erased positions are now only rejected if the
+  clause also matches a constructor in an erased position. This allows refining
+  types by matching on a non-erased equality constraint, while still rejecting
+  the unsafe coercion from issue #142 (see issue #494).
+- Each compiled module now has an explicit export list of the definitions that
+  are public in Agda and are not compiled away (for example inline,
+  transparent, unboxed, tuple, and compile-to definitions are omitted). The
+  `TypeOperators` extension is enabled automatically when the export list
+  contains a type operator (see issue #44).
+- `open import M public` is now compiled to `import M` and `module M` in the
+  export list, if the Haskell module of `M` exports something (see issue #483).
 - The Haskell selectors of a record are only exported if the record module is
   opened publicly (`open R public`) in the module that defines the record.
   Otherwise the record is still exported with its constructor, but a projection
   of one of its fields is rejected. This also applies to records marked with
   `existing`, so their fields can be kept private when the corresponding
   Haskell type does not export a selector.
+- The `inline` pragma can now be used on any function, not only on
+  single-clause functions that match on variables or transparent record
+  constructors. If a function marked `inline` is not inlined at a call site,
+  agda2hs reports an error (see issue #259).
+- Compiling two definitions with the same Haskell name is now rejected with a
+  proper error message. This can happen for definitions in local modules, since
+  Haskell does not have local modules (see issue #122).
+- Added the `existing` keyword to the `COMPILE AGDA2HS` pragma, which skips
+  code generation for a definition whose Haskell implementation is provided by
+  a `FOREIGN` pragma. Such definitions are still exported. The
+  `existing-class` keyword is now restricted to records (see issue #447).
 - Added the `gadt` keyword to the `COMPILE AGDA2HS` pragma, which compiles a
   datatype using Haskell GADT syntax, with the result type of each constructor
-  written out explicitly (see issue #242).
-- Forced (dot) patterns in non-erased positions are now only rejected if the
-  clause also matches a constructor in an erased position. This allows refining
-  types by matching on a non-erased equality constraint, while still rejecting
-  the unsafe coercion from issue #142 (see issue #494).
+  written out explicitly (see issue #242). Note that this does not yet add
+  support for real GADTs, only the syntax.
+- Modules under `Haskell.` are never written, and may not contain
+  `FOREIGN AGDA2HS` blocks. Items of modules under `Haskell.` must be
+  marked `existing` or `existing-class` to be used in compiled code.
+
+Bugfixes
+--------
+
+- Added proper where-provenance so that subsequent anonymous modules with `module _`
+  are no longer mistaken for local `where` definitions (see issue #463).
+- The error message for clashing imports now includes the source location of
+  the definition that triggered the import (see issue #157).
+- The constructor of a record without an explicitly named constructor is now
+  imported together with the record type when used from another module
+  (see issue #454).
+- Pragma information (such as `inline` and `COMPILE ... to`) is now also
+  recorded for modules that are skipped because they are already up-to-date.
+  Previously this could result in names not being compiled away when
+  recompiling only a downstream module (see issue #486).
+- Postulates in a `where` block are now compiled to a runtime error instead of
+  crashing the compiler. Declarations other than functions and postulates are
+  rejected with a proper error message (see issue #443).
 - The names of type variables in generated Haskell code are now checked to be
   valid Haskell identifiers. Previously an invalid name such as `A` could
   result in invalid Haskell code (see issue #467).
@@ -101,17 +94,10 @@ Changes to agda2hs
   This covers both instantiating a type variable with `Set` and datatypes
   indexed by `Set`, which previously produced invalid Haskell (see issues
   #437 and #449).
-- `open import M public` is now compiled to `import M` and `module M` in the
-  export list, if the Haskell module of `M` exports something (see issue #483).
-- Modules under `Haskell.` are never written, and may not contain
-  `FOREIGN AGDA2HS` blocks.
-- Items of modules under `Haskell.` must be marked `existing` or `existing-class` to be used in compiled code.
 - A reference to a renamed definition (for example `monusNat` for
   `Agda.Builtin.Nat._-_`) used inside a `where` block is now compiled to the
   name of the original definition instead of the concrete (renamed) name
   (see issue #529).
-
-See https://github.com/agda/agda2hs/issues?q=milestone%3A1.5+is%3Apr for the full list of changes.
 
 Additions to the agda2hs Prelude
 --------------------------------
@@ -128,6 +114,9 @@ Additions to the agda2hs Prelude
 - Added basic support for Haskell exceptions in `Haskell.Control.Exception`.
   A function that may raise an exception returns a value in the `MayThrow`
   monad, which records the exception type in its type (see issue #432).
+  This monad is a *transparent* monad, i.e. `MayThrow e a` is compiled to just `a`
+  and its constructors are erased, so they cannot be pattern matched in
+  functions that are compiled to Haskell.
   The corresponding monad transformer is `MayThrowT`, which compiles to the
   underlying monad. The monad morphism `runMayThrow : MayThrow e a → IO a`
   compiles to `return`. Note that `MayThrow` only makes `throw` sound on the
@@ -206,6 +195,13 @@ Changes to the agda2hs Prelude
   - Refactored the method set of `Foldable` to match the Haskell version (moving `any`, `all`, `and`, `or`, `concat`, `concatMap`, `notElem` to `Data.Foldable`)
 - Removed `toList`, `void`, `_<&>_`, and `_$>_` from `Haskell.Prelude`, since they are not part of Haskell's `Prelude`. They remain available from `Haskell.Data.Foldable` and `Haskell.Data.Functor`, respectively.
 - Updated imports and reexports throughout the codebase to reflect the new module structure
+- The `Traversable` instances in the Prelude are now defined directly using
+  copatterns and default instances instead of the `traverse=` helper, so that
+  they pass the instance validity check (see issue #457).
+- The `TypeError` data type in `Haskell.Prim` has been renamed to
+  `UnsatisfiedConstraint`, to avoid a clash with the `TypeError` exception
+  type added to `Haskell.Control.Exception`.
+
 
 Changes to agda2hs-containers
 -----------------------------
@@ -219,4 +215,4 @@ Changes to agda2hs-containers
 Fixed issues
 ------------
 
-See https://github.com/agda/agda2hs/issues?q=milestone%3A1.5+is%3Aissue for the full list of fixed issues.
+See https://github.com/agda/agda2hs/issues?q=milestone%3A1.5 for the full list of changes and fixed issues.
