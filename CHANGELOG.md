@@ -106,6 +106,10 @@ Changes to agda2hs
 - Modules under `Haskell.` are never written, and may not contain
   `FOREIGN AGDA2HS` blocks.
 - Items of modules under `Haskell.` must be marked `existing` or `existing-class` to be used in compiled code.
+- A reference to a renamed definition (for example `monusNat` for
+  `Agda.Builtin.Nat._-_`) used inside a `where` block is now compiled to the
+  name of the original definition instead of the concrete (renamed) name
+  (see issue #529).
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.5+is%3Apr for the full list of changes.
 

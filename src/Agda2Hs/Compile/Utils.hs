@@ -193,8 +193,11 @@ isErasedBaseType x = orM
   where b = El __DUMMY_SORT__ x
 
 -- | The Haskell name of an Agda name, ignoring module qualification.
+-- We use the canonical name rather than the concrete name so that a renamed
+-- reference (e.g. @monusNat@ for @Agda.Builtin.Nat._-_@) compiles to the name
+-- of the original definition. See Issue #529.
 compileName :: Name -> Hs.Name ()
-compileName = hsName . prettyShow . nameConcrete
+compileName = hsName . prettyShow . nameCanonical
 
 hasCompilePragma :: QName -> C Bool
 hasCompilePragma q = (/= NoPragma) <$> processPragma q
