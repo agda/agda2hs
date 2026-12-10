@@ -4,7 +4,7 @@ Release notes for agda2hs v1.5
 Changes to agda2hs
 ------------------
 
-- Increased the Agda base version to 2.9.0.
+- Increased the Agda base version to 2.9.0. Note that this version has a breaking change related to erasure that users of agda2hs are likely to run into. In particular, lambda expressions of erased function type now require an explicit `@0` annotation.
 - Increased bounds to support GHC 9.14.1.
 - Added support for `COMPILE AGDA2HS ... to ...` pragmas, which compile a
   datatype or function to an existing Haskell definition instead of generating
