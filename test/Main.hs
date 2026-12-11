@@ -259,8 +259,13 @@ warnTest testDir buildDir testName agdaFile goldenFile =
     -- Warnings are only printed at verbosity 1 or higher, so we cannot use -v0
     -- here. Instead we set the default verbosity to 0 and enable only warnings,
     -- so that the output consists of the warnings alone.
+    -- An optional configuration file with the same base name as the test is
+    -- passed to agda2hs, like in `succeedTest`.
+    let configFile = dropExtension agdaFile ++ ".yaml"
+    hasConfig <- doesFileExist configFile
+    let configArgs = if hasConfig then ["--config", configFile] else []
     (exitCode, stdout, stderr) <- runAgda2Hs warnDir
-      [agdaFile, "-o", outDir, "-v0", "-v", "warning:1", "-i" ++ warnDir]
+      ([agdaFile, "-o", outDir, "-v0", "-v", "warning:1", "-i" ++ warnDir] ++ configArgs)
 
     let output = stdout ++ stderr
         -- Relativize paths in the output

@@ -9,7 +9,6 @@ open import Haskell.Prelude hiding
 
 {-# FOREIGN AGDA2HS
 {-# LANGUAGE TypeSynonymInstances #-}
-import Prelude hiding (Show, show, showsPrec, showList, Ord, (<), (>))
 #-}
 
 -- ** Ord
