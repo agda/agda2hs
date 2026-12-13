@@ -42,18 +42,20 @@ mapDec : {@0 a b : Type}
        → @0 (a → b)
        → @0 (b → a)
        → Dec a → Dec b
-mapDec f g (True  ⟨ x ⟩) = True  ⟨ f x   ⟩
-mapDec f g (False ⟨ h ⟩) = False ⟨ h ∘ g ⟩
+mapDec f g (b ⟨ h ⟩) = b ⟨ mapReflects f g h ⟩
 {-# COMPILE AGDA2HS mapDec transparent #-}
 
 ifDec : Dec a → (@0 {{a}} → b) → (@0 {{a → ⊥}} → b) → b
-ifDec (b ⟨ p ⟩) x y = if b then (λ where {{refl}} → x {{p}}) else (λ where {{refl}} → y {{p}})
+ifDec (b ⟨ p ⟩) x y = if b then (x {{extractTrue p}}) else (y {{extractFalse p}})
 {-# COMPILE AGDA2HS ifDec inline #-}
 
 instance
   iDecIsTrue : {b : Bool} → Dec (IsTrue b)
-  iDecIsTrue {False} = False ⟨ (λ ()) ⟩
-  iDecIsTrue {True}  = True  ⟨ IsTrue.itsTrue ⟩
+  iDecIsTrue {b} = b ⟨ IsTrue-reflects-id ⟩
+    where
+      @0 IsTrue-reflects-id : ∀ {b} → Reflects (IsTrue b) b
+      IsTrue-reflects-id {False} = λ ()
+      IsTrue-reflects-id {True}  = IsTrue.itsTrue
   {-# COMPILE AGDA2HS iDecIsTrue transparent #-}
 
   iDecIsFalse : {b : Bool} → Dec (IsFalse b)
