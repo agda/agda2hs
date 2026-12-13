@@ -1212,12 +1212,16 @@ If `implicit` is `false`, Prelude gets imported explicitly, and only those ident
 # Emacs mode
 
 Since there is a full Agda typechecker in the `agda2hs` binary,
-you can readily use the Emacs mode of a pre-existing Agda installation by changing the binary that `agda-mode` uses to the path to `agda2hs` binary.
+you can readily use the Emacs mode of the Agda package downloaded by Cabal as a dependency.
 
-- First, check the version of the Agda typechecker in the `agda2hs` binary by calling `agda2hs --version`.
-- Install this version of Agda.
-- Run `agda-mode setup`.
-- In Emacs, set the `agda2-program-name` variable to `agda2hs` (use `M-x customize-variable`). Alternatively, you can also set it in your `~/.emacs` file by hand.
+- Run `agda2hs --emacs-mode locate` and `which agda2hs` from the terminal.
+- Add the following to your `~/.emacs` file, with the output of the previous commands pasted to the locations marked. If you have already have other `custom-set-variables`, add the `agda2-program-name` variable to the list accordingly.
+```lisp
+(load-file (let ((coding-system-for-read 'utf-8))
+             "<OUTPUT OF AGDA2HS COMMAND>"))
+(custom-set-variables
+ '(agda2-program-name "<OUTPUT OF WHICH COMMAND>"))
+```
 - With `C-c C-x C-c`, you will now be able call the `agda2hs` backend from inside Emacs; all the other built-in backends still remain available.
 
 ## Known issues
