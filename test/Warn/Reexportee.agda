@@ -1,4 +1,4 @@
-module NestedReexportee where
+module Reexportee where
 
 open import Haskell.Prelude
 
