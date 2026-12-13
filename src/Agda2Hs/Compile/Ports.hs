@@ -160,7 +160,7 @@ collectReexports topInfo = go False $ insideDecls topInfo
         | nested ->
             [] <$ warnDropReexport minfo m "reexports inside nested modules are not supported"
         | not (null (impRenaming dir)) ->
-            badReexport minfo m "'renaming' directive is not supported"
+            [] <$ warnDropReexport minfo m "'renaming' directive is not supported"
         | not (Null.null dir) -> do
             -- TODO(satoshi): support 'using' and 'hiding'
             [] <$ warnDropReexport minfo m "'using' and 'hiding' are not supported yet"
@@ -171,7 +171,7 @@ collectReexports topInfo = go False $ insideDecls topInfo
       -- 'import M' followed by a separate 'open M public'
       A.Open minfo m dir@(isOpenPublic -> True)
         | not (isInCurrMod m) ->
-            badReexport minfo m "reexporting with a separate 'open ... public' is not supported"
+            [] <$ warnDropReexport minfo m "reexporting with a separate 'open ... public' is not supported"
 
       _ -> pure []
 

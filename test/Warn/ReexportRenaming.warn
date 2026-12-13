@@ -1,0 +1,4 @@
+
+test/Warn/ReexportRenaming.agda:3.1-52: warning: -W[no]CustomBackendWarning
+agda2hs:
+  Dropping reexport of Reexportee: 'renaming' directive is not supported

@@ -1,0 +1,4 @@
+
+test/Warn/ReexportSeparateOpen.agda:4.1-23: warning: -W[no]CustomBackendWarning
+agda2hs:
+  Dropping reexport of Reexportee: reexporting with a separate 'open ... public' is not supported
