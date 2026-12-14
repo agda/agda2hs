@@ -1236,12 +1236,18 @@ The format is the following:</p>
 <section id="emacs-mode">
 <h1>Emacs mode<a class="headerlink" href="#emacs-mode" title="Link to this heading"></a></h1>
 <p>Since there is a full Agda typechecker in the <code class="docutils literal notranslate"><span class="pre">agda2hs</span></code> binary,
-you can readily use the Emacs mode of a pre-existing Agda installation by changing the binary that <code class="docutils literal notranslate"><span class="pre">agda-mode</span></code> uses to the path to <code class="docutils literal notranslate"><span class="pre">agda2hs</span></code> binary.</p>
+you can readily use the Emacs mode of the Agda package downloaded by Cabal as a dependency.</p>
 <ul class="simple">
-<li><p>First, check the version of the Agda typechecker in the <code class="docutils literal notranslate"><span class="pre">agda2hs</span></code> binary by calling <code class="docutils literal notranslate"><span class="pre">agda2hs</span> <span class="pre">--version</span></code>.</p></li>
-<li><p>Install this version of Agda.</p></li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">agda-mode</span> <span class="pre">setup</span></code>.</p></li>
-<li><p>In Emacs, set the <code class="docutils literal notranslate"><span class="pre">agda2-program-name</span></code> variable to <code class="docutils literal notranslate"><span class="pre">agda2hs</span></code> (use <code class="docutils literal notranslate"><span class="pre">M-x</span> <span class="pre">customize-variable</span></code>). Alternatively, you can also set it in your <code class="docutils literal notranslate"><span class="pre">~/.emacs</span></code> file by hand.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">agda2hs</span> <span class="pre">--emacs-mode</span> <span class="pre">locate</span></code> and <code class="docutils literal notranslate"><span class="pre">which</span> <span class="pre">agda2hs</span></code> from the terminal.</p></li>
+<li><p>Add the following to your <code class="docutils literal notranslate"><span class="pre">~/.emacs</span></code> file, with the output of the previous commands pasted to the locations marked. If you have already have other <code class="docutils literal notranslate"><span class="pre">custom-set-variables</span></code>, add the <code class="docutils literal notranslate"><span class="pre">agda2-program-name</span></code> variable to the list accordingly.</p></li>
+</ul>
+<div class="highlight-lisp notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="nv">load-file</span><span class="w"> </span><span class="p">(</span><span class="k">let</span><span class="w"> </span><span class="p">((</span><span class="nv">coding-system-for-read</span><span class="w"> </span><span class="ss">'utf-8</span><span class="p">))</span>
+<span class="w">             </span><span class="s">"&lt;OUTPUT OF AGDA2HS COMMAND&gt;"</span><span class="p">))</span>
+<span class="p">(</span><span class="nv">custom-set-variables</span>
+<span class="w"> </span><span class="o">'</span><span class="p">(</span><span class="nv">agda2-program-name</span><span class="w"> </span><span class="s">"&lt;OUTPUT OF WHICH COMMAND&gt;"</span><span class="p">))</span>
+</pre></div>
+</div>
+<ul class="simple">
 <li><p>With <code class="docutils literal notranslate"><span class="pre">C-c</span> <span class="pre">C-x</span> <span class="pre">C-c</span></code>, you will now be able call the <code class="docutils literal notranslate"><span class="pre">agda2hs</span></code> backend from inside Emacs; all the other built-in backends still remain available.</p></li>
 </ul>
 <section id="id1">
