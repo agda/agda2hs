@@ -4,7 +4,10 @@ Release notes for agda2hs v1.5
 Changes to agda2hs
 ------------------
 
-- Increased the Agda base version to 2.9.0. Note that this version has a breaking change related to erasure that users of agda2hs are likely to run into. In particular, lambda expressions of erased function type now require an explicit `@0` annotation.
+- Increased the Agda base version to 2.9.0. Note that this version has a
+  breaking change related to erasure that users of agda2hs are likely to run
+  into. In particular, lambda expressions of erased function type now require
+  an explicit `@0` annotation.
 - Increased bounds to support GHC 9.14.1.
 - Added support for `COMPILE AGDA2HS ... to ...` pragmas, which compile a
   datatype or function to an existing Haskell definition instead of generating
@@ -25,18 +28,19 @@ Changes to agda2hs
   instance it is compiled to.
 - Non-erased propositional equality in an instance argument is now compiled to
   a Haskell equality constraint, e.g. `⦃ a ≡ b ⦄` becomes `a ~ b =>`
-  (see issue #140). To support making use of equality constraints on the Agda side,
-  forced (dot) patterns in non-erased positions are now only rejected if the
-  clause also matches a constructor in an erased position. This allows refining
-  types by matching on a non-erased equality constraint, while still rejecting
-  the unsafe coercion from issue #142 (see issue #494).
+  (see issue #140). To support making use of equality constraints on the Agda
+  side, forced (dot) patterns in non-erased positions are now only rejected if
+  the clause also matches a constructor in an erased position. This allows
+  refining types by matching on a non-erased equality constraint, while still
+  rejecting the unsafe coercion from issue #142 (see issue #494).
 - Each compiled module now has an explicit export list of the definitions that
   are public in Agda and are not compiled away (for example inline,
   transparent, unboxed, tuple, and compile-to definitions are omitted). The
   `TypeOperators` extension is enabled automatically when the export list
   contains a type operator (see issue #44).
 - `open import M public` is now compiled to `import M` and `module M` in the
-  export list, if the Haskell module of `M` exports something (see issue #483).
+  export list, if the Haskell module of `M` exports something
+  (see issue #483).
 - The Haskell selectors of a record are only exported if the record module is
   opened publicly (`open R public`) in the module that defines the record.
   Otherwise the record is still exported with its constructor, but a projection
@@ -65,8 +69,9 @@ Changes to agda2hs
 Bugfixes
 --------
 
-- Added proper where-provenance so that subsequent anonymous modules with `module _`
-  are no longer mistaken for local `where` definitions (see issue #463).
+- Added proper where-provenance so that subsequent anonymous modules with
+  `module _` are no longer mistaken for local `where` definitions
+  (see issue #463).
 - The error message for clashing imports now includes the source location of
   the definition that triggered the import (see issue #157).
 - The constructor of a record without an explicitly named constructor is now
@@ -114,8 +119,8 @@ Additions to the agda2hs Prelude
 - Added basic support for Haskell exceptions in `Haskell.Control.Exception`.
   A function that may raise an exception returns a value in the `MayThrow`
   monad, which records the exception type in its type (see issue #432).
-  This monad is a *transparent* monad, i.e. `MayThrow e a` is compiled to just `a`
-  and its constructors are erased, so they cannot be pattern matched in
+  This monad is a *transparent* monad, i.e. `MayThrow e a` is compiled to just
+   `a` and its constructors are erased, so they cannot be pattern matched in
   functions that are compiled to Haskell.
   The corresponding monad transformer is `MayThrowT`, which compiles to the
   underlying monad. The monad morphism `runMayThrow : MayThrow e a → IO a`
@@ -145,19 +150,28 @@ Additions to the agda2hs Prelude
   - Added `Data.Traversable`
   - Added `Control.Applicative`
 - Added additional definitions for type classes and instances
-  - Added `Alternative` class record and instances (defined in new module `Prim.Alternative`)
-  - Added `MonadPlus` class record and instances (defined in new module `Prim.MonadPlus`)
+  - Added `Alternative` class record and instances (defined in new module
+    `Prim.Alternative`)
+  - Added `MonadPlus` class record and instances (defined in new module
+    `Prim.MonadPlus`)
   - Added `MonoidFirst` and `MonoidLast` `Monoid` instances in `Prim.Monoid`
-  - Added additional `liftA2` method with corresponding default record to `Applicative`
-  - Added `fold`, `foldMap'`, `foldr'`, `foldl'`, `foldr1`, `foldl1`, `maximum`, `minimum` to `Foldable`
-- Expanded several modules with additional definitions ported from Haskell (still missing definitions are listed in a comment at the end of the respective file):
-  - Expanded `Control.Monad` (also changed signature of existing `guard` definition to match the Haskell version)
-  - Expanded `Data.List` (also updated the definition of `nub` and removed some property proofs based on the outdated definition)
+  - Added additional `liftA2` method with corresponding default record to
+    `Applicative`
+  - Added `fold`, `foldMap'`, `foldr'`, `foldl'`, `foldr1`, `foldl1`,
+    `maximum`, `minimum` to `Foldable`
+- Expanded several modules with additional definitions ported from Haskell
+  (still missing definitions are listed in a comment at the end of the
+  respective file):
+  - Expanded `Control.Monad` (also changed signature of existing `guard`
+    definition to match the Haskell version)
+  - Expanded `Data.List` (also updated the definition of `nub` and removed some
+    property proofs based on the outdated definition)
   - Ported `Data.Functor`
   - Ported `Data.Foldable`
   - Ported `Data.Traversable`
   - Ported `Control.Applicative`
-  - Expanded `Prelude` by updating module imports (also updated documentation of missing definitions from the Haskell prelude)
+  - Expanded `Prelude` by updating module imports (also updated documentation
+    of missing definitions from the Haskell prelude)
 
 Changes to the agda2hs Prelude
 ------------------------------
@@ -180,21 +194,38 @@ Changes to the agda2hs Prelude
   (`NaN <= NaN` and `NaN == NaN` are both `False`) and could be used to prove
   `⊥` (see issue #488).
 - Bindings to existing Haskell definitions are now marked `existing`.
-- Refactored `Prim` modules so they mainly contain class definitions and minimal primitive functionality:
-  - Moved `_<$>_`, `_<&>_`, `_$>_`, `void` from `Prim.Functor` to `Data.Functor`
-  - Moved `Semigroup` and its instances from `Prim.Monoid` into their own module `Prim.Semigroup`
-  - Moved `_=<<_`, `mapM₋`, `sequence₋` from `Prim.Monad` to `Control.Monad` and `Data.Foldable` and moved `bindIO` from `Prim.Monad` to `Prim.IO`
-  - Moved `lines`, `words`, `unlines`, `unwords` from `Prim.String` to `Data.String`
-  - Moved all functions in `Prim.List` except `_++_`, `head`, `last`, `tail`, `init`, `map` to `Data.List`
+- Refactored `Prim` modules so they mainly contain class definitions and
+  minimal primitive functionality:
+  - Moved `_<$>_`, `_<&>_`, `_$>_`, `void` from `Prim.Functor` to
+    `Data.Functor`
+  - Moved `Semigroup` and its instances from `Prim.Monoid` into their own
+    module `Prim.Semigroup`
+  - Moved `_=<<_`, `mapM₋`, `sequence₋` from `Prim.Monad` to `Control.Monad`
+    and `Data.Foldable` and moved `bindIO` from `Prim.Monad` to `Prim.IO`
+  - Moved `lines`, `words`, `unlines`, `unwords` from `Prim.String` to
+    `Data.String`
+  - Moved all functions in `Prim.List` except `_++_`, `head`, `last`, `tail`,
+    `init`, `map` to `Data.List`
   - Moved `lengthNat` from `Prim` to `Prim.List`
   - Moved `reverse`, `_!!ᴺ_`, `_!!_`, `lookup` from `Prelude` to `Data.List`
 - Refactored existing type class definitions:
-  - Renamed `DefaultApplicative` to `ApplicativeFrom<*>` and added `ApplicativeFromLiftA2`, a new default record for defining `Applicative` instances from `liftA2`
-  - Reworked `IO` instances (`Functor`, `Applicative`, `Monad`) so they are now defined explicitly in terms of the new `bindIO` and `returnIO` postulates, and added the `failIO` and `mplusIO` postulates used by the `IO` instances of `MonadFail` and `MonadPlus`
-  - Moved `MonadFail` from `Prim.Monad` into its own module `Prim.MonadFail` and added instance for `IO`
-  - Refactored the method set of `Foldable` to match the Haskell version (moving `any`, `all`, `and`, `or`, `concat`, `concatMap`, `notElem` to `Data.Foldable`)
-- Removed `toList`, `void`, `_<&>_`, and `_$>_` from `Haskell.Prelude`, since they are not part of Haskell's `Prelude`. They remain available from `Haskell.Data.Foldable` and `Haskell.Data.Functor`, respectively.
-- Updated imports and reexports throughout the codebase to reflect the new module structure
+  - Renamed `DefaultApplicative` to `ApplicativeFrom<*>` and added
+    `ApplicativeFromLiftA2`, a new default record for defining `Applicative`
+    instances from `liftA2`
+  - Reworked `IO` instances (`Functor`, `Applicative`, `Monad`) so they are
+    now defined explicitly in terms of the new `bindIO` and `returnIO`
+    postulates, and added the `failIO` and `mplusIO` postulates used by the
+    `IO` instances of `MonadFail` and `MonadPlus`
+  - Moved `MonadFail` from `Prim.Monad` into its own module `Prim.MonadFail`
+    and added instance for `IO`
+  - Refactored the method set of `Foldable` to match the Haskell version
+    (moving `any`, `all`, `and`, `or`, `concat`, `concatMap`, `notElem` to
+    `Data.Foldable`)
+- Removed `toList`, `void`, `_<&>_`, and `_$>_` from `Haskell.Prelude`, since
+  they are not part of Haskell's `Prelude`. They remain available from
+  `Haskell.Data.Foldable` and `Haskell.Data.Functor`, respectively.
+- Updated imports and reexports throughout the codebase to reflect the new
+  module structure
 - The `Traversable` instances in the Prelude are now defined directly using
   copatterns and default instances instead of the `traverse=` helper, so that
   they pass the instance validity check (see issue #457).
@@ -215,4 +246,5 @@ Changes to agda2hs-containers
 Fixed issues
 ------------
 
-See https://github.com/agda/agda2hs/issues?q=milestone%3A1.5 for the full list of changes and fixed issues.
+See https://github.com/agda/agda2hs/issues?q=milestone%3A1.5 for the full list
+of changes and fixed issues.
