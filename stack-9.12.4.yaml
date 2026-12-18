@@ -1,0 +1,14 @@
+resolver: nightly-2026-11-14
+compiler: ghc-9.12.4
+compiler-check: match-exact
+
+# Local packages specified by relative directory name.
+packages:
+- '.'
+- './lib/containers'
+
+# If you want to build Agda with debugging support (`-v xx.yy:NN` flags),
+# uncomment these flags:
+# flags:
+#   Agda:
+#     debug: true

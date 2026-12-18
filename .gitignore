@@ -15,3 +15,9 @@ docs/build/
 .direnv/**
 .envrc
 result
+
+# For Stack users
+hie.yaml
+stack.yaml
+.stack-work
+stack.yaml.lock
