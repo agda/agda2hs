@@ -7,7 +7,7 @@
 - [Haskell programming language](https://www.haskell.org)
 - [Haskell Cabal](https://www.haskell.org/cabal/)
 - [Agda programming language](https://github.com/agda/agda)
-  - version >= 2.6.4 && < 2.6.5
+  - version >= 2.9.0 && < 2.10
 - [Agda standard library](https://github.com/agda/agda-stdlib)
 - Agda library `agda2hs-base`
   - this Agda library is included in the `agda2hs` repository; see
@@ -28,13 +28,20 @@ Once installed, the agda2hs prelude bundled with agda2hs
 can be registered in the Agda config using the `agda2hs locate` command:
 
 ```sh
-agda2hs locate >> ~/.agda/libraries
+agda2hs locate >> ~/.config/agda/libraries-2.9.0
+```
+
+where `~/.config/agda` is the Agda configuration directory and `2.9.0`
+is the Agda version. These values can be obtained from agda2hs itself:
+
+```sh
+agda2hs locate >> "$(agda2hs --print-agda-app-dir)/libraries-$(agda2hs --numeric-version)"
 ```
 
 Optionally, the `base.agda-lib` library can also be added as a default global import:
 
 ```sh
-echo agda2hs-base >> ~/.agda/defaults
+echo agda2hs-base >> ~/.config/agda/defaults-2.9.0
 ```
 
 ### Manual installation
@@ -49,9 +56,9 @@ cd agda2hs
 cabal install
 
 # register the base Agda library
-echo $(pwd)/lib/base/base.agda-lib >> ~/.agda/libraries
+echo $(pwd)/lib/base/base.agda-lib >> ~/.config/agda/libraries
 # register the base Agda library as a default
-echo agda2hs-base >> ~/.agda/defaults
+echo agda2hs-base >> ~/.config/agda/defaults
 ```
 
 ### Running `agda2hs`
