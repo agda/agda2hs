@@ -6,6 +6,7 @@ open import Haskell.Prim.Foldable
 open import Haskell.Data.Foldable
 
 open import Haskell.Prim.String public
+  using (String; iIsStringString)
 
 
 module Helpers where

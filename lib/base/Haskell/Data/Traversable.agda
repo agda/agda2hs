@@ -7,6 +7,12 @@ open import Haskell.Prim.Applicative
 open import Haskell.Prim.Monad
 
 open import Haskell.Prim.Traversable public
+  using (DefaultTraversable; Traversable; foldable; functor;
+         iDefaultTraversableEither; iDefaultTraversableList;
+         iDefaultTraversableMaybe; iDefaultTraversablePair; iTraversableEither;
+         iTraversableList; iTraversableMaybe; iTraversablePair; mapM; sequence;
+         sequenceA; traverse; module DefaultTraversable; module Instances;
+         module Traversable)
 
 
 private variable s : Type

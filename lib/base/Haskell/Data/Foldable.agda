@@ -12,6 +12,12 @@ open import Haskell.Prim.Monad
 open import Haskell.Prim.MonadPlus
 
 open import Haskell.Prim.Foldable public
+  using (DefaultFoldable; Foldable; elem; fold; foldMap; foldMap'; foldl;
+         foldl'; foldl1; foldr; foldr'; foldr1; iDefaultFoldableEither;
+         iDefaultFoldableList; iDefaultFoldableMaybe; iDefaultFoldablePair;
+         iFoldableEither; iFoldableList; iFoldableMaybe; iFoldablePair; length;
+         maximum; minimum; null; product; sum; toList; module DefaultFoldable;
+         module Foldable; module Instances)
 
 
 foldrM : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (a → b → m b) → b → t a → m b

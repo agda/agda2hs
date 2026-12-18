@@ -4,6 +4,12 @@ open import Haskell.Prim
 open import Haskell.Prim.Tuple
 
 open import Haskell.Prim.Functor public
+  using (_<$_; DefaultFunctor; Functor; fmap; iDefaultFunctorEither;
+         iDefaultFunctorFun; iDefaultFunctorIO; iDefaultFunctorList;
+         iDefaultFunctorMaybe; iDefaultFunctorTuple₂; iDefaultFunctorTuple₃;
+         iFunctorEither; iFunctorFun; iFunctorIO; iFunctorList; iFunctorMaybe;
+         iFunctorTuple₂; iFunctorTuple₃; module DefaultFunctor; module Functor;
+         module Instances)
 
 
 infixl 4 _$>_

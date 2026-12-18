@@ -12,10 +12,27 @@ open import Haskell.Data.Foldable using (sequenceA₋; foldlM)
 open import Haskell.Data.List using (unzip; zipWith)
 open import Haskell.Extra.Erase
 
-open import Haskell.Prim.Functor public hiding (module Instances)
-open import Haskell.Prim.Monad public hiding (module Instances)
-open import Haskell.Prim.MonadFail public hiding (module Instances)
-open import Haskell.Prim.MonadPlus public hiding (module Instances)
+open import Haskell.Prim.Functor public
+  using (_<$_; DefaultFunctor; Functor; fmap; iDefaultFunctorEither;
+         iDefaultFunctorFun; iDefaultFunctorIO; iDefaultFunctorList;
+         iDefaultFunctorMaybe; iDefaultFunctorTuple₂; iDefaultFunctorTuple₃;
+         iFunctorEither; iFunctorFun; iFunctorIO; iFunctorList; iFunctorMaybe;
+         iFunctorTuple₂; iFunctorTuple₃; module DefaultFunctor; module Functor)
+open import Haskell.Prim.Monad public
+  using (_>>_; _>>=_; DefaultMonad; Monad; iDefaultMonadEither;
+         iDefaultMonadFun; iDefaultMonadIO; iDefaultMonadList;
+         iDefaultMonadMaybe; iDefaultMonadTuple₂; iDefaultMonadTuple₃;
+         iMonadEither; iMonadFun; iMonadIO; iMonadList; iMonadMaybe;
+         iMonadTuple₂; iMonadTuple₃; return; super; module DefaultMonad;
+         module Do; module Dont; module Monad)
+open import Haskell.Prim.MonadFail public
+  using (MonadFail; MonadFailList; MonadFailMaybe; fail; iMonadFailIO; super;
+         module MonadFail)
+open import Haskell.Prim.MonadPlus public
+  using (DefaultMonadPlus; MonadPlus; iDefaultMonadPlusIO;
+         iDefaultMonadPlusList; iDefaultMonadPlusMaybe; iMonadPlusIO;
+         iMonadPlusList; iMonadPlusMaybe; mplus; mzero; super₁; super₂;
+         module DefaultMonadPlus; module MonadPlus)
 open import Haskell.Prim.Traversable public using (mapM; sequence)
 open import Haskell.Data.Traversable public using (forM)
 open import Haskell.Data.Foldable public using (mapM₋; forM₋; sequence₋; msum)

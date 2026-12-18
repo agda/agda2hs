@@ -7,20 +7,29 @@
 
 module Haskell.Prim where
 
-open import Agda.Primitive          public renaming (Set to Type)
-open import Agda.Builtin.Bool       public renaming (true to True; false to False)
-open import Agda.Builtin.Int        public renaming (Int to Integer)
-open import Agda.Builtin.Nat        public renaming (_==_ to eqNat; _<_ to ltNat; _+_ to addNat; _-_ to monusNat; _*_ to mulNat)
-open import Agda.Builtin.Char       public renaming (primCharToNat to c2n)
-open import Agda.Builtin.Unit       public
-open import Agda.Builtin.Equality   public
+open import Agda.Primitive public
+  renaming (Set to Type)
+open import Agda.Builtin.Bool public
+  renaming (true to True; false to False)
+open import Agda.Builtin.Int public
+  renaming (Int to Integer)
+open import Agda.Builtin.Nat public
+  renaming (_==_ to eqNat; _<_ to ltNat; _+_ to addNat; _-_ to monusNat; _*_ to mulNat)
+open import Agda.Builtin.Char public
+  renaming (primCharToNat to c2n)
+open import Agda.Builtin.Unit public
+open import Agda.Builtin.Equality public
+open import Agda.Builtin.Float public
+  renaming (Float to Double)
 open import Agda.Builtin.FromString public
-open import Agda.Builtin.FromNat    public
-open import Agda.Builtin.FromNeg    public
-open import Agda.Builtin.String     public renaming (String to AgdaString)
-open import Agda.Builtin.Word       public renaming (primWord64ToNat to w2n; primWord64FromNat to n2w)
-open import Agda.Builtin.Strict     public
-open import Agda.Builtin.List       public
+open import Agda.Builtin.FromNat public
+open import Agda.Builtin.FromNeg public
+open import Agda.Builtin.String public
+  renaming (String to AgdaString)
+open import Agda.Builtin.Word public
+  renaming (primWord64ToNat to w2n; primWord64FromNat to n2w)
+open import Agda.Builtin.Strict public
+open import Agda.Builtin.List public
 
 
 variable

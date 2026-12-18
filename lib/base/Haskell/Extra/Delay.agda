@@ -3,6 +3,7 @@
 module Haskell.Extra.Delay where
 
 open import Agda.Builtin.Size public
+  using (_⊔ˢ_; Size; Size<_; SizeUniv; ↑_; ∞)
 
 open import Haskell.Prelude
 

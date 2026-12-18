@@ -3,8 +3,18 @@ module Haskell.Control.Applicative where
 open import Haskell.Prim
 open import Haskell.Prim.Maybe
 
-open import Haskell.Prim.Applicative public hiding (module Instances)
-open import Haskell.Prim.Alternative public hiding (module Instances)
+open import Haskell.Prim.Applicative public
+  using (_*>_; _<*_; _<*>_; Applicative; ApplicativeFrom<*>;
+         ApplicativeFromLiftA2; iApplicativeEither; iApplicativeFun;
+         iApplicativeIO; iApplicativeList; iApplicativeMaybe;
+         iApplicativeTuple₂; iApplicativeTuple₃; iDefaultApplicativeEither;
+         iDefaultApplicativeFun; iDefaultApplicativeIO; iDefaultApplicativeList;
+         iDefaultApplicativeMaybe; iDefaultApplicativeTuple₂;
+         iDefaultApplicativeTuple₃; liftA2; mk; pure; super; module Applicative;
+         module ApplicativeFrom<*>; module ApplicativeFromLiftA2)
+open import Haskell.Prim.Alternative public
+  using (_<|>_; Alternative; empty; iAlternativeIO; iAlternativeList;
+         iAlternativeMaybe; super; module Alternative)
 open import Haskell.Data.Functor public using (_<$>_)
 open import Haskell.Data.Foldable public using (asum)
 
