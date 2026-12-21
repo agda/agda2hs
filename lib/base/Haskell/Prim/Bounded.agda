@@ -67,18 +67,22 @@ module Instances where
     iBoundedAboveUnit : BoundedAbove ⊤
     iBoundedAboveUnit .maxBound = tt
 
-    iBoundedBelowTuple₂ : ∀ {@0 ℓ} {a b : Type ℓ} → ⦃ BoundedBelow a ⦄ → ⦃ BoundedBelow b ⦄
-                        → BoundedBelow (a × b)
+    iBoundedBelowTuple₂ : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂}
+                        → ⦃ BoundedBelow {ℓ₁} a ⦄ → ⦃ BoundedBelow {ℓ₂} b ⦄
+                        → BoundedBelow {ℓ₁ ⊔ ℓ₂} (_×_ {ℓ₁} {ℓ₂} a b)
     iBoundedBelowTuple₂ .minBound = minBound , minBound
-    iBoundedAboveTuple₂ : ∀ {@0 ℓ} {a b : Type ℓ} → ⦃ BoundedAbove a ⦄ → ⦃ BoundedAbove b ⦄
-                        → BoundedAbove (a × b)
+    iBoundedAboveTuple₂ : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂}
+                        → ⦃ BoundedAbove {ℓ₁} a ⦄ → ⦃ BoundedAbove {ℓ₂} b ⦄
+                        → BoundedAbove {ℓ₁ ⊔ ℓ₂} (_×_ {ℓ₁} {ℓ₂} a b)
     iBoundedAboveTuple₂ .maxBound = maxBound , maxBound
 
-    iBoundedBelowTuple₃ : ∀ {@0 ℓ} {a b c : Type ℓ} → ⦃ BoundedBelow a ⦄ → ⦃ BoundedBelow b ⦄ → ⦃ BoundedBelow c ⦄
-                        → BoundedBelow (a × b × c)
+    iBoundedBelowTuple₃ : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {a : Type ℓ₁} {b : Type ℓ₂} {c : Type ℓ₃}
+                        → ⦃ BoundedBelow {ℓ₁} a ⦄ → ⦃ BoundedBelow {ℓ₂} b ⦄ → ⦃ BoundedBelow {ℓ₃} c ⦄
+                        → BoundedBelow {ℓ₁ ⊔ ℓ₂ ⊔ ℓ₃} (_×_×_ {ℓ₁} {ℓ₂} {ℓ₃} a b c)
     iBoundedBelowTuple₃ .minBound = minBound , minBound , minBound
-    iBoundedAboveTuple₃ : ∀ {@0 ℓ} {a b c : Type ℓ} → ⦃ BoundedAbove a ⦄ → ⦃ BoundedAbove b ⦄ → ⦃ BoundedAbove c ⦄
-                        → BoundedAbove (a × b × c)
+    iBoundedAboveTuple₃ : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {a : Type ℓ₁} {b : Type ℓ₂} {c : Type ℓ₃}
+                        → ⦃ BoundedAbove {ℓ₁} a ⦄ → ⦃ BoundedAbove {ℓ₂} b ⦄ → ⦃ BoundedAbove {ℓ₃} c ⦄
+                        → BoundedAbove {ℓ₁ ⊔ ℓ₂ ⊔ ℓ₃} (_×_×_ {ℓ₁} {ℓ₂} {ℓ₃} a b c)
     iBoundedAboveTuple₃ .maxBound = maxBound , maxBound , maxBound
 
     iBoundedBelowOrdering : BoundedBelow Ordering

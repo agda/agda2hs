@@ -18,7 +18,7 @@ record Integral {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
     overlap ⦃ enum ⦄ : Enum a
 
     quot rem div mod : a → a → a
-    quotRem divMod   : a → a → _×_ {ℓ = ℓ} a a
+    quotRem divMod   : a → a → _×_ {ℓ₁ = ℓ} {ℓ₂ = ℓ} a a
     toInteger        : a → Integer
 open Integral ⦃...⦄ public hiding (real; enum)
 

@@ -30,20 +30,26 @@ module Instances where
     iSemigroupMaybe ._<>_ m        Nothing   = m
     iSemigroupMaybe ._<>_ (Just x) (Just y)  = Just (x <> y)
 
-    iSemigroupEither : ∀ {@0 ℓ} {a b : Type ℓ} → Semigroup (Either a b)
+    iSemigroupEither : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂}
+                     → Semigroup {ℓ₁ ⊔ ℓ₂} (Either {ℓ₁} {ℓ₂} a b)
     iSemigroupEither ._<>_ (Left _) e = e
     iSemigroupEither ._<>_ e        _ = e
 
-    iSemigroupFun : ∀ {@0 ℓ} {a b : Type ℓ} → ⦃ Semigroup b ⦄ → Semigroup (a → b)
+    iSemigroupFun : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂}
+                  → ⦃ Semigroup {ℓ₂} b ⦄ → Semigroup {ℓ₁ ⊔ ℓ₂} (a → b)
     iSemigroupFun ._<>_ f g x = f x <> g x
 
     iSemigroupUnit : Semigroup ⊤
     iSemigroupUnit ._<>_ _ _ = tt
 
-    iSemigroupTuple₂ : ∀ {@0 ℓ} {a b : Type ℓ} → ⦃ Semigroup a ⦄ → ⦃ Semigroup b ⦄ → Semigroup (a × b)
+    iSemigroupTuple₂ : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂}
+                     → ⦃ Semigroup {ℓ₁} a ⦄ → ⦃ Semigroup {ℓ₂} b ⦄
+                     → Semigroup {ℓ₁ ⊔ ℓ₂} (_×_ {ℓ₁} {ℓ₂} a b)
     iSemigroupTuple₂ ._<>_ (x₁ , y₁) (x₂ , y₂) = x₁ <> x₂ , y₁ <> y₂
 
-    iSemigroupTuple₃ : ∀ {@0 ℓ} {a b c : Type ℓ} → ⦃ Semigroup a ⦄ → ⦃ Semigroup b ⦄ → ⦃ Semigroup c ⦄ → Semigroup (a × b × c)
+    iSemigroupTuple₃ : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {a : Type ℓ₁} {b : Type ℓ₂} {c : Type ℓ₃}
+                     → ⦃ Semigroup {ℓ₁} a ⦄ → ⦃ Semigroup {ℓ₂} b ⦄ → ⦃ Semigroup {ℓ₃} c ⦄
+                     → Semigroup {ℓ₁ ⊔ ℓ₂ ⊔ ℓ₃} (_×_×_ {ℓ₁} {ℓ₂} {ℓ₃} a b c)
     iSemigroupTuple₃ ._<>_ (x₁ , y₁ , z₁) (x₂ , y₂ , z₂) = x₁ <> x₂ , y₁ <> y₂ , z₁ <> z₂
 
 open Instances public

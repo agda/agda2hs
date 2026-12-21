@@ -18,7 +18,7 @@ record RealFrac {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
     overlap ⦃ real ⦄ : Real a
     overlap ⦃ fractional ⦄ : Fractional a
 
-    properFraction               : ∀ {b : Type ℓ} → ⦃ Integral b ⦄ → a → _×_ {ℓ = ℓ} b a
+    properFraction               : ∀ {b : Type ℓ} → ⦃ Integral b ⦄ → a → _×_ {ℓ₁ = ℓ} {ℓ₂ = ℓ} b a
     truncate round ceiling floor : ∀ {b : Type ℓ} → ⦃ Integral b ⦄ → a → b
 open RealFrac ⦃...⦄ public hiding (real; fractional)
 
