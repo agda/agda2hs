@@ -743,6 +743,9 @@ checkInstance u = do
       -- itself have a compile-to pragma, so that we know which existing Haskell
       -- instance it corresponds to.
       requireCompileToInstancePragma def
+      -- A user-defined instance must have a COMPILE pragma so that a
+      -- corresponding Haskell instance is generated or bound.
+      requireCompilePragmaForInstance def
       -- An instance that is compiled away is imported from the module of the
       -- instance it is compiled to.
       f <- fromMaybe f <$> getCompileToName f

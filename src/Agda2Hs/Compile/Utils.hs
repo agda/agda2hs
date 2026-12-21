@@ -408,6 +408,27 @@ requireCompileToInstancePragma def =
           <+> "which is compiled to another Haskell type, so it must also have a"
           <+> "`to` pragma."
 
+-- | Require that an instance defined in a compiled module has a COMPILE
+--   pragma, so that a corresponding Haskell instance is generated, derived,
+--   bound to an existing Haskell definition, or redirected via a compile-to
+--   pragma. Instances from primitive or Haskell modules are trusted instead.
+requireCompilePragmaForInstance :: Definition -> C ()
+requireCompilePragmaForInstance def =
+  when (isCompiledModule (qnameModule $ defName def)) $
+    processPragma (defName def) >>= \case
+      DefaultPragma{} -> return ()
+      DerivePragma{}  -> return ()
+      CompileToPragma{} -> return ()
+      ExistingPragma  -> return ()
+      NoPragma -> agda2hsErrorM $
+        "The instance" <+> prettyTCM (defName def)
+          <+> "is used in compiled code, but it has no COMPILE pragma, so no"
+          <+> "corresponding Haskell instance is generated. Add a COMPILE"
+          <+> "pragma to the instance."
+      _ -> agda2hsErrorM $
+        "The instance" <+> prettyTCM (defName def)
+          <+> "has a COMPILE pragma that does not generate a Haskell instance."
+
 -- | Whether agda2hs compiles code for the given module. Definitions in
 --   primitive or Haskell modules (such as the Prelude) are trusted instead.
 isCompiledModule :: ModuleName -> Bool

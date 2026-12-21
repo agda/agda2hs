@@ -22,5 +22,11 @@ Fixed issues
 ------------
 
 - Fixed `agda2hs locate` when using the Nix-wrapped executable (see issue #384).
+- User-defined instances used in compiled code now require a `COMPILE AGDA2HS`
+  pragma; previously an instance without a pragma could silently generate
+  invalid Haskell code. Instances defined in a `where` block are now rejected
+  with a clear error (see issue #534).
+- The `Alternative` class is now also imported from `Control.Applicative` when
+  it is used in a generated instance declaration (see issue #534).
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Aissue for the full list of fixed issues.

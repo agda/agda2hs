@@ -437,6 +437,12 @@ instance Eq Circle where
     MkCircle r1 == MkCircle r2 = r1 == r2
 ```
 
+Any instance that is used in compiled code must have a `COMPILE AGDA2HS`
+pragma, just like other definitions. Instances from primitive
+(`Haskell.Prim.*`, `Haskell.Prelude`, `Agda.Builtin.*`) or existing Haskell
+(`Haskell.*`) modules are trusted and do not need a pragma. Instances defined
+in a `where` block are not supported.
+
 In some cases (especially when writing proofs), it might be necessary to use the properties (laws) that a type class instance should uphold.
 In this case, you can also implement the `IsLawful` instance for the data type and use it's (erased) properties.
 
