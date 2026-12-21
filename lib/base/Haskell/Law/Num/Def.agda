@@ -116,10 +116,10 @@ map-IsLawfulNum {a} {b} {{numa}} {{numb}} f g proj lawb =
     map-neg-inv : ∀ (x : a) ⦃ @0 _ : Num.NegateOK numa x ⦄
       → x +ᵃ negateᵃ x ≡ 0ᵃ
     map-neg-inv x =
-      x +ᵃ negateᵃ x           ≡˘⟨ embed (x +ᵃ negateᵃ x) ⟩
+      x +ᵃ negateᵃ x           ≡⟨ embed (x +ᵃ negateᵃ x) ⟨
       g (f (x +ᵃ negateᵃ x))   ≡⟨ cong g (+-hom x (negateᵃ x)) ⟩
       g (f x +ᵇ f (negateᵃ x)) ≡⟨ cong g (cong (f x +ᵇ_) (negate-hom x)) ⟩
       g (f x +ᵇ negateᵇ (f x) ⦃ negate-ok ⦄) ≡⟨ cong g (neg-inv lawb (f x) ⦃ negate-ok ⦄ ) ⟩
-      g 0ᵇ                     ≡˘⟨ cong g 0-hom ⟩
+      g 0ᵇ                     ≡⟨ cong g 0-hom ⟨
       g (f 0ᵃ)                 ≡⟨ embed 0ᵃ ⟩
       0ᵃ ∎
