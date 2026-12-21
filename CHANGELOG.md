@@ -13,4 +13,6 @@ Additions to the agda2hs Prelude
 Fixed issues
 ------------
 
+- Fixed `agda2hs locate` when using the Nix-wrapped executable (see issue #384).
+
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Aissue for the full list of fixed issues.
