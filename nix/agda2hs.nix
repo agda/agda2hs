@@ -47,6 +47,13 @@ let
       library-file = mkLibraryFile pkgs;
       pname = "agda2hsWithPackages";
       version = agda2hs.version;
+      # Issue #384: `agda2hs locate` only triggers when it is the sole
+      # argument, so invoke the unwrapped binary without the wrapper flags.
+      locateRun = ''
+        if [ "$#" -eq 1 ] && [ "$1" = locate ]; then
+          exec ${agda2hs}/bin/agda2hs "$@"
+        fi
+      '';
     in
     runCommand "${pname}-${version}"
       {
@@ -63,6 +70,7 @@ let
       ''
         mkdir -p $out/bin
         makeWrapper ${agda2hs}/bin/agda2hs $out/bin/agda2hs \
+          --run ${lib.escapeShellArg locateRun} \
           ${lib.optionalString (ghc != null) ''--add-flags "--with-compiler=${ghc}/bin/ghc"''} \
           --add-flags "--library-file=${library-file}"
       '';

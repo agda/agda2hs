@@ -68,13 +68,13 @@ map-comm : ∀ {a b : Type} (_+ᵃ_ : a → a → a) (_+ᵇ_ : b → b → b) (�
 map-comm _+ᵃ_ _+ᵇ_ φ φ⁻¹ proj comm x y =
   begin
     x +ᵃ y
-  ≡˘⟨ embed (x +ᵃ y) ⟩
+  ≡⟨ embed (x +ᵃ y) ⟨
     φ⁻¹ (φ (x +ᵃ y))
   ≡⟨ cong φ⁻¹ (hom x y) ⟩
     φ⁻¹ (φ x +ᵇ φ y)
   ≡⟨ cong φ⁻¹ (comm (φ x) (φ y)) ⟩
     φ⁻¹ (φ y +ᵇ φ x)
-  ≡˘⟨ cong φ⁻¹ (hom y x) ⟩
+  ≡⟨ cong φ⁻¹ (hom y x) ⟨
     φ⁻¹ (φ (y +ᵃ x))
   ≡⟨ embed (y +ᵃ x) ⟩
     y +ᵃ x
@@ -148,25 +148,25 @@ module _ {a b : Type}
 
   map-distributeˡ : Distributiveˡ _+ᵇ_ _*ᵇ_ → Distributiveˡ _+ᵃ_ _*ᵃ_
   map-distributeˡ distributeˡ-b x y z =
-    x *ᵃ (y +ᵃ z)                    ≡˘⟨ embed (x *ᵃ (y +ᵃ z)) ⟩
+    x *ᵃ (y +ᵃ z)                    ≡⟨ embed (x *ᵃ (y +ᵃ z)) ⟨
     g (f (x *ᵃ (y +ᵃ z)))            ≡⟨ cong g (*-hom x (y +ᵃ z)) ⟩
     g (f x *ᵇ f (y +ᵃ z))            ≡⟨ cong g (cong (f x *ᵇ_) (+-hom y z)) ⟩
     g (f x *ᵇ (f y +ᵇ f z))          ≡⟨ cong g (distributeˡ-b (f x) (f y) (f z)) ⟩
-    g ((f x *ᵇ f y) +ᵇ (f x *ᵇ f z)) ≡˘⟨ cong g (cong (_+ᵇ (f x *ᵇ f z)) (*-hom x y)) ⟩
-    g (f (x *ᵃ y) +ᵇ (f x *ᵇ f z))   ≡˘⟨ cong g (cong (f (x *ᵃ y) +ᵇ_) (*-hom x z)) ⟩
-    g (f (x *ᵃ y) +ᵇ f (x *ᵃ z))     ≡˘⟨ cong g (+-hom (x *ᵃ y) (x *ᵃ z)) ⟩
+    g ((f x *ᵇ f y) +ᵇ (f x *ᵇ f z)) ≡⟨ cong g (cong (_+ᵇ (f x *ᵇ f z)) (*-hom x y)) ⟨
+    g (f (x *ᵃ y) +ᵇ (f x *ᵇ f z))   ≡⟨ cong g (cong (f (x *ᵃ y) +ᵇ_) (*-hom x z)) ⟨
+    g (f (x *ᵃ y) +ᵇ f (x *ᵃ z))     ≡⟨ cong g (+-hom (x *ᵃ y) (x *ᵃ z)) ⟨
     g (f ((x *ᵃ y) +ᵃ (x *ᵃ z)))     ≡⟨ embed ((x *ᵃ y) +ᵃ (x *ᵃ z)) ⟩
     (x *ᵃ y) +ᵃ (x *ᵃ z)             ∎
 
   map-distributeʳ : Distributiveʳ _+ᵇ_ _*ᵇ_ → Distributiveʳ _+ᵃ_ _*ᵃ_
   map-distributeʳ distributeʳ-b x y z =
-    (y +ᵃ z) *ᵃ x                    ≡˘⟨ embed ((y +ᵃ z) *ᵃ x) ⟩
+    (y +ᵃ z) *ᵃ x                    ≡⟨ embed ((y +ᵃ z) *ᵃ x) ⟨
     g (f ((y +ᵃ z) *ᵃ x))            ≡⟨ cong g (*-hom (y +ᵃ z) x) ⟩
     g (f (y +ᵃ z) *ᵇ f x)            ≡⟨ cong g (cong (_*ᵇ f x) (+-hom y z)) ⟩
     g ((f y +ᵇ f z) *ᵇ f x)          ≡⟨ cong g (distributeʳ-b (f x) (f y) (f z)) ⟩
-    g ((f y *ᵇ f x) +ᵇ (f z *ᵇ f x)) ≡˘⟨ cong g (cong (_+ᵇ (f z *ᵇ f x)) (*-hom y x)) ⟩
-    g (f (y *ᵃ x) +ᵇ (f z *ᵇ f x))   ≡˘⟨ cong g (cong (f (y *ᵃ x) +ᵇ_) (*-hom z x)) ⟩
-    g (f (y *ᵃ x) +ᵇ f (z *ᵃ x))     ≡˘⟨ cong g (+-hom (y *ᵃ x) (z *ᵃ x)) ⟩
+    g ((f y *ᵇ f x) +ᵇ (f z *ᵇ f x)) ≡⟨ cong g (cong (_+ᵇ (f z *ᵇ f x)) (*-hom y x)) ⟨
+    g (f (y *ᵃ x) +ᵇ (f z *ᵇ f x))   ≡⟨ cong g (cong (f (y *ᵃ x) +ᵇ_) (*-hom z x)) ⟨
+    g (f (y *ᵃ x) +ᵇ f (z *ᵃ x))     ≡⟨ cong g (+-hom (y *ᵃ x) (z *ᵃ x)) ⟨
     g (f ((y *ᵃ x) +ᵃ (z *ᵃ x)))     ≡⟨ embed ((y *ᵃ x) +ᵃ (z *ᵃ x)) ⟩
     (y *ᵃ x) +ᵃ (z *ᵃ x)             ∎
 
@@ -194,11 +194,11 @@ map-comm-surj : ∀ {a b : Type} (_+ᵃ_ : a → a → a) (_+ᵇ_ : b → b → 
 map-comm-surj _+ᵃ_ _+ᵇ_ φ φ⁻¹ proj comm x y =
   begin
     x +ᵇ y
-  ≡˘⟨ cong (λ z → z +ᵇ y) (section x) ⟩
+  ≡⟨ cong (λ z → z +ᵇ y) (section x) ⟨
     φ (φ⁻¹ x) +ᵇ y
-  ≡˘⟨ cong (φ (φ⁻¹ x) +ᵇ_) (section y) ⟩
+  ≡⟨ cong (φ (φ⁻¹ x) +ᵇ_) (section y) ⟨
     φ (φ⁻¹ x) +ᵇ φ (φ⁻¹ y)
-  ≡˘⟨ hom (φ⁻¹ x) (φ⁻¹ y) ⟩
+  ≡⟨ hom (φ⁻¹ x) (φ⁻¹ y) ⟨
     φ (φ⁻¹ x +ᵃ φ⁻¹ y)
   ≡⟨ cong φ (comm (φ⁻¹ x) (φ⁻¹ y)) ⟩
     φ (φ⁻¹ y +ᵃ φ⁻¹ x)
@@ -219,15 +219,15 @@ map-assoc-surj : ∀ {a b : Type} (_+ᵃ_ : a → a → a) (_+ᵇ_ : b → b →
 map-assoc-surj _+ᵃ_ _+ᵇ_ φ φ⁻¹ proj assoc x y z =
   begin
     (x +ᵇ y) +ᵇ z
-  ≡˘⟨ cong (λ w → (w +ᵇ y) +ᵇ z) (section x) ⟩
+  ≡⟨ cong (λ w → (w +ᵇ y) +ᵇ z) (section x) ⟨
     (φ (φ⁻¹ x) +ᵇ y) +ᵇ z
-  ≡˘⟨ cong (λ w → (φ (φ⁻¹ x) +ᵇ w) +ᵇ z) (section y) ⟩
+  ≡⟨ cong (λ w → (φ (φ⁻¹ x) +ᵇ w) +ᵇ z) (section y) ⟨
     (φ (φ⁻¹ x) +ᵇ φ (φ⁻¹ y)) +ᵇ z
-  ≡˘⟨ cong (λ w → (φ (φ⁻¹ x) +ᵇ φ (φ⁻¹ y)) +ᵇ w) (section z) ⟩
+  ≡⟨ cong (λ w → (φ (φ⁻¹ x) +ᵇ φ (φ⁻¹ y)) +ᵇ w) (section z) ⟨
     (φ (φ⁻¹ x) +ᵇ φ (φ⁻¹ y)) +ᵇ φ (φ⁻¹ z)
-  ≡˘⟨ cong (_+ᵇ φ (φ⁻¹ z)) (hom (φ⁻¹ x) (φ⁻¹ y)) ⟩
+  ≡⟨ cong (_+ᵇ φ (φ⁻¹ z)) (hom (φ⁻¹ x) (φ⁻¹ y)) ⟨
     φ (φ⁻¹ x +ᵃ φ⁻¹ y) +ᵇ φ (φ⁻¹ z)
-  ≡˘⟨ hom (φ⁻¹ x +ᵃ φ⁻¹ y) (φ⁻¹ z) ⟩
+  ≡⟨ hom (φ⁻¹ x +ᵃ φ⁻¹ y) (φ⁻¹ z) ⟨
     φ ((φ⁻¹ x +ᵃ φ⁻¹ y) +ᵃ φ⁻¹ z)
   ≡⟨ cong φ (assoc (φ⁻¹ x) (φ⁻¹ y) (φ⁻¹ z)) ⟩
     φ (φ⁻¹ x +ᵃ (φ⁻¹ y +ᵃ φ⁻¹ z))
@@ -252,11 +252,11 @@ map-idˡ-surj : ∀ {a b : Type} (_+ᵃ_ : a → a → a) (_+ᵇ_ : b → b → 
 map-idˡ-surj _+ᵃ_ _+ᵇ_ φ φ⁻¹ 0ᵃ 0ᵇ membed idˡ x =
   begin
     0ᵇ +ᵇ x
-  ≡˘⟨ cong (λ w → w +ᵇ x) 0-hom ⟩
+  ≡⟨ cong (λ w → w +ᵇ x) 0-hom ⟨
     φ 0ᵃ +ᵇ x
-  ≡˘⟨ cong (φ 0ᵃ +ᵇ_) (section x) ⟩
+  ≡⟨ cong (φ 0ᵃ +ᵇ_) (section x) ⟨
     φ 0ᵃ +ᵇ φ (φ⁻¹ x)
-  ≡˘⟨ hom 0ᵃ (φ⁻¹ x) ⟩
+  ≡⟨ hom 0ᵃ (φ⁻¹ x) ⟨
     φ (0ᵃ +ᵃ φ⁻¹ x)
   ≡⟨ cong φ (idˡ (φ⁻¹ x)) ⟩
     φ (φ⁻¹ x)
@@ -274,11 +274,11 @@ map-idʳ-surj : ∀ {a b : Type} (_+ᵃ_ : a → a → a) (_+ᵇ_ : b → b → 
 map-idʳ-surj _+ᵃ_ _+ᵇ_ φ φ⁻¹ 0ᵃ 0ᵇ membed idʳ x =
   begin
     x +ᵇ 0ᵇ
-  ≡˘⟨ cong (x +ᵇ_) 0-hom ⟩
+  ≡⟨ cong (x +ᵇ_) 0-hom ⟨
     x +ᵇ φ 0ᵃ
-  ≡˘⟨ cong (_+ᵇ φ 0ᵃ) (section x) ⟩
+  ≡⟨ cong (_+ᵇ φ 0ᵃ) (section x) ⟨
     φ (φ⁻¹ x) +ᵇ φ 0ᵃ
-  ≡˘⟨ hom (φ⁻¹ x) 0ᵃ ⟩
+  ≡⟨ hom (φ⁻¹ x) 0ᵃ ⟨
     φ (φ⁻¹ x +ᵃ 0ᵃ)
   ≡⟨ cong φ (idʳ (φ⁻¹ x)) ⟩
     φ (φ⁻¹ x)
@@ -300,11 +300,11 @@ module _ {a b : Type}
 
   map-distributeˡ-surj : Distributiveˡ _+ᵃ_ _*ᵃ_ → Distributiveˡ _+ᵇ_ _*ᵇ_
   map-distributeˡ-surj distributeˡ-a x y z =
-    x *ᵇ (y +ᵇ z)                     ≡˘⟨ cong (λ w → w *ᵇ (y +ᵇ z)) (section x) ⟩
-    f (g x) *ᵇ (y +ᵇ z)               ≡˘⟨ cong (f (g x) *ᵇ_) (cong (λ w → w +ᵇ z) (section y)) ⟩
-    f (g x) *ᵇ (f (g y) +ᵇ z)         ≡˘⟨ cong (f (g x) *ᵇ_) (cong (f (g y) +ᵇ_) (section z)) ⟩
-    f (g x) *ᵇ (f (g y) +ᵇ f (g z))   ≡˘⟨ cong (f (g x) *ᵇ_) (+-hom (g y) (g z)) ⟩
-    f (g x) *ᵇ f (g y +ᵃ g z)         ≡˘⟨ *-hom (g x) (g y +ᵃ g z) ⟩
+    x *ᵇ (y +ᵇ z)                     ≡⟨ cong (λ w → w *ᵇ (y +ᵇ z)) (section x) ⟨
+    f (g x) *ᵇ (y +ᵇ z)               ≡⟨ cong (f (g x) *ᵇ_) (cong (λ w → w +ᵇ z) (section y)) ⟨
+    f (g x) *ᵇ (f (g y) +ᵇ z)         ≡⟨ cong (f (g x) *ᵇ_) (cong (f (g y) +ᵇ_) (section z)) ⟨
+    f (g x) *ᵇ (f (g y) +ᵇ f (g z))   ≡⟨ cong (f (g x) *ᵇ_) (+-hom (g y) (g z)) ⟨
+    f (g x) *ᵇ f (g y +ᵃ g z)         ≡⟨ *-hom (g x) (g y +ᵃ g z) ⟨
     f (g x *ᵃ (g y +ᵃ g z))           ≡⟨ cong f (distributeˡ-a (g x) (g y) (g z)) ⟩
     f ((g x *ᵃ g y) +ᵃ (g x *ᵃ g z))  ≡⟨ +-hom (g x *ᵃ g y) (g x *ᵃ g z) ⟩
     f (g x *ᵃ g y) +ᵇ f (g x *ᵃ g z)  ≡⟨ cong (_+ᵇ f (g x *ᵃ g z)) (*-hom (g x) (g y)) ⟩
@@ -317,11 +317,11 @@ module _ {a b : Type}
 
   map-distributeʳ-surj : Distributiveʳ _+ᵃ_ _*ᵃ_ → Distributiveʳ _+ᵇ_ _*ᵇ_
   map-distributeʳ-surj distributeʳ-a x y z =
-    (y +ᵇ z) *ᵇ x                     ≡˘⟨ cong (λ w → w *ᵇ x) (cong (λ w → w +ᵇ z) (section y)) ⟩
-    (f (g y) +ᵇ z) *ᵇ x              ≡˘⟨ cong (λ w → (f (g y) +ᵇ w) *ᵇ x) (section z) ⟩
-    (f (g y) +ᵇ f (g z)) *ᵇ x        ≡˘⟨ cong (_*ᵇ x) (+-hom (g y) (g z)) ⟩
-    f (g y +ᵃ g z) *ᵇ x              ≡˘⟨ cong (f (g y +ᵃ g z) *ᵇ_) (section x) ⟩
-    f (g y +ᵃ g z) *ᵇ f (g x)        ≡˘⟨ *-hom (g y +ᵃ g z) (g x) ⟩
+    (y +ᵇ z) *ᵇ x                     ≡⟨ cong (λ w → w *ᵇ x) (cong (λ w → w +ᵇ z) (section y)) ⟨
+    (f (g y) +ᵇ z) *ᵇ x              ≡⟨ cong (λ w → (f (g y) +ᵇ w) *ᵇ x) (section z) ⟨
+    (f (g y) +ᵇ f (g z)) *ᵇ x        ≡⟨ cong (_*ᵇ x) (+-hom (g y) (g z)) ⟨
+    f (g y +ᵃ g z) *ᵇ x              ≡⟨ cong (f (g y +ᵃ g z) *ᵇ_) (section x) ⟨
+    f (g y +ᵃ g z) *ᵇ f (g x)        ≡⟨ *-hom (g y +ᵃ g z) (g x) ⟨
     f ((g y +ᵃ g z) *ᵃ g x)          ≡⟨ cong f (distributeʳ-a (g x) (g y) (g z)) ⟩
     f ((g y *ᵃ g x) +ᵃ (g z *ᵃ g x)) ≡⟨ +-hom (g y *ᵃ g x) (g z *ᵃ g x) ⟩
     f (g y *ᵃ g x) +ᵇ f (g z *ᵃ g x) ≡⟨ cong (_+ᵇ f (g z *ᵃ g x)) (*-hom (g y) (g x)) ⟩

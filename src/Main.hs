@@ -45,6 +45,11 @@ configOpt src opts = return opts { optConfigFile = Just src }
 extensionOpt :: String -> Flag Options
 extensionOpt ext opts = return opts { optExtensions = Hs.parseExtension ext : optExtensions opts }
 
+-- | Handled in 'main' before Agda parses the command line; listed here so it
+--   shows up in @agda2hs --help@.
+locateOpt :: Flag Options
+locateOpt opts = return opts
+
 
 backend :: Backend' Options GlobalEnv ModuleEnv ModuleRes (CompiledDef, CompileOutput)
 backend = Backend'
@@ -62,6 +67,9 @@ backend = Backend'
           "Enable Haskell language EXTENSION. Affects parsing of Haskell code in FOREIGN blocks."
       , Option [] ["config"] (ReqArg configOpt "FILE")
           "Provide additional configuration to agda2hs with a YAML file."
+      , Option [] ["locate"] (NoArg locateOpt)
+          "Print the path to the prelude agda-lib file and exit. \
+          \Can also be invoked as 'agda2hs locate'."
       ]
   , isEnabled             = optIsEnabled
   , preCompile            = globalSetup
@@ -98,8 +106,9 @@ shouldDisable = any isDisablingFlag <$> getArgs
 main = do
   args <- getArgs
 
-  -- Issue #370: `agda2hs locate` will print out the path to the prelude agda-lib file
-  if args == ["locate"] then
+  -- Issue #370 / #383: `agda2hs locate` (or `--locate`) prints out the path
+  -- to the prelude agda-lib file.
+  if args == ["locate"] || "--locate" `elem` args then
     putStrLn =<< getDataFileName "lib/base/base.agda-lib"
   else do
     -- Issue #201: disable backend when run in interactive mode
