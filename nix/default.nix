@@ -5,7 +5,6 @@
 }:
 let
   lib = import ./lib.nix { inherit pkgs agdaSrc; };
-  version = "1.3";
 
   base-lib = lib.mkDerivation {
     pname = "base";
