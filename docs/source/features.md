@@ -644,6 +644,31 @@ data Planet = Mercury
                 deriving (Read)
 ```
 
+A deriving strategy (`stock`, `newtype`, `anyclass`, or `via`) can also be
+specified in the deriving clause:
+
+Agda:
+```agda
+record B : Type where
+  no-eta-equality
+  field
+    unB : Bool
+
+{-# COMPILE AGDA2HS B newtype deriving newtype (Eq, Show) #-}
+```
+
+Haskell:
+```hs
+{-# LANGUAGE DerivingStrategies, GeneralizedNewtypeDeriving #-}
+
+newtype B = B{unB :: Bool}
+              deriving newtype (Eq, Show)
+```
+
+Agda2hs automatically enables the required Haskell language extensions
+(`DerivingStrategies`, `GeneralizedNewtypeDeriving`, `DeriveAnyClass`, or
+`DerivingVia`) when a deriving strategy is used.
+
 It is also possible to include a standalone `deriving` clause which makes the instance available on the Agda side by
 * adding the `derive` pragma to an implemented instance,
 * or postulating the instance.
@@ -700,7 +725,7 @@ data Optional a = Of a
 deriving instance (Eq a) => Eq (Optional a)
 ```
 
-Or even with deriving strategies, by specifying them within the derive pragma (Agda2HS will also automatically set the language flags):
+Or even with deriving strategies, by specifying them within the derive pragma (`stock`, `newtype`, `anyclass`, or `via` followed by a type; Agda2HS will also automatically set the language flags):
 
 Agda:
 ```agda

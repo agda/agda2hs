@@ -36,6 +36,7 @@ checkNewtype name cs = do
 
 compileData :: DataTarget -> [Hs.Deriving ()] -> Definition -> C [Hs.Decl ()]
 compileData target ds def = do
+  enableDerivingExtensions ds
   let d = compileName (qnameName $ defName def)
   checkValidTypeName d
   tellTypeOperators d
