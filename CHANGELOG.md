@@ -9,6 +9,11 @@ See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the ful
 Additions to the agda2hs Prelude
 --------------------------------
 
+- Added the proof-carrying `when` and `unless` from `Haskell.Control.Monad`,
+  together with other commonly used `Control.Monad` functions (`join`,
+  `filterM`, `mapAndUnzipM`, `zipWithM`, `foldM`, `replicateM`, `guard`,
+  etc.), to `Haskell.Prelude`. Also re-exported the `Alternative` and
+  `MonadPlus` classes and instances from the Prelude.
 
 Fixed issues
 ------------

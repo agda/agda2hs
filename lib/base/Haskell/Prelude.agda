@@ -59,15 +59,29 @@ _<$>_ = Haskell.Data.Functor._<$>_
 -------------------------------------------------
 
 open import Haskell.Prim.Applicative public  hiding (module Instances)
+open import Haskell.Prim.Alternative public  hiding (module Instances)
 
 -------------------------------------------------
 
 open import Haskell.Prim.Monad public  hiding (module Instances)
 open import Haskell.Prim.MonadFail public  hiding (module Instances)
+open import Haskell.Prim.MonadPlus public  hiding (module Instances)
 
 infixr 1 _=<<_
 _=<<_ : ⦃ Monad m ⦄ → (a → m b) → m a → m b
 _=<<_ = Haskell.Control.Monad._=<<_
+
+open Haskell.Control.Monad public using
+  ( _>=>_; _<=<_
+  ; join
+  ; mfilter; filterM; mapAndUnzipM
+  ; zipWithM; zipWithM₋
+  ; foldM; foldM₋
+  ; replicateM; replicateM₋
+  ; guard; when; unless
+  ; liftM; liftM2; liftM3; liftM4; liftM5
+  ; ap; _<$!>_
+  ; forM; forM₋; msum)
 
 -------------------------------------------------
 
@@ -291,8 +305,10 @@ open Haskell.Prim.Semigroup.Instances   public
 open Haskell.Prim.Monoid.Instances      public
 open Haskell.Prim.Functor.Instances     public
 open Haskell.Prim.Applicative.Instances public
+open Haskell.Prim.Alternative.Instances public
 open Haskell.Prim.Monad.Instances       public
 open Haskell.Prim.MonadFail.Instances   public
+open Haskell.Prim.MonadPlus.Instances   public
 open Haskell.Prim.Foldable.Instances    public
 open Haskell.Prim.Traversable.Instances public
 
