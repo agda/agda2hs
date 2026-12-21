@@ -8,7 +8,7 @@ open import Haskell.Prelude
 
 open import Haskell.Data.Maybe
 open import Haskell.Extra.Refinement
-open import Haskell.Prim.Thunk
+open import Haskell.Prim.Thunk public
 
 private variable
   x y z : a

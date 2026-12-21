@@ -3,19 +3,21 @@
 module Haskell.Prelude where
 
 open import Haskell.Prim                public
-  using (Type;
+  using (Type; Level; ℓ; ℓ′; _⊔_;
          Bool; True; False; Char; Integer;
          List; []; _∷_; Nat; zero; suc; ⊤; tt;
          UnsatisfiedConstraint; ⊥; iNumberNat;
-         IsTrue; IsFalse; NonEmpty;
+         IsTrue; itsTrue; IsFalse; itsFalse; NonEmpty; itsNonEmpty;
+         magic;
          All; allNil; allCons;
          Any; anyHere; anyThere;
          id; _∘_; _$_; flip; const;
-         if_then_else_; case_of_;
+         if_then_else_; case_of_; the;
          Number; fromNat; Negative; fromNeg;
          IsString; fromString;
          _≡_; refl;
          a; b; c; d; e; f; m; s; t)
+open import Haskell.Prim.Strict         public
 open import Haskell.Prim.Absurd         public
 open import Haskell.Prim.Bool           public
 open import Haskell.Prim.Bounded        public hiding (module Instances)

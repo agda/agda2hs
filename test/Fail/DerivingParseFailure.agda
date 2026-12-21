@@ -1,6 +1,6 @@
 module DerivingParseFailure where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 record Example : Type where
 {-# COMPILE AGDA2HS Example deriving !& #-}

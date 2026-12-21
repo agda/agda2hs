@@ -2,7 +2,7 @@
 {-# LANGUAGE Haskell98 #-}
 #-}
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude
 
 data MyBool : Type where
     MyTrue : MyBool

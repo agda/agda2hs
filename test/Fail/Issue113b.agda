@@ -2,7 +2,7 @@
 
 module Issue113b where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 postulate A : Type
 

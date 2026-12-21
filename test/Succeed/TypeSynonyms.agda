@@ -1,4 +1,4 @@
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 data Nat : Type where
   Zero : Nat

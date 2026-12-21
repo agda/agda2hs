@@ -1,7 +1,7 @@
 {-# OPTIONS --no-auto-inline #-}
 module DefaultMethods where
 
-open import Haskell.Prim using (ltNat)
+open import Agda.Builtin.Nat renaming (_<_ to ltNat)
 open import Haskell.Prelude hiding
   ( Show; Show₁; Show₂; show; showsPrec; showList; defaultShowList
   ; Ord; _<_; _>_

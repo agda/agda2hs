@@ -1,6 +1,6 @@
 module QualifiedRecordProjections where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 record Test (a : Type) : Type where
   no-eta-equality

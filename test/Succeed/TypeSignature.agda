@@ -1,7 +1,7 @@
 module TypeSignature where
 
 open import Agda.Builtin.Nat
-open import Haskell.Prim
+open import Haskell.Prelude
 
 five : Nat
 five = the (Nat -> Nat) id 5

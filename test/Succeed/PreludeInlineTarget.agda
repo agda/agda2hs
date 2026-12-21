@@ -1,6 +1,6 @@
 module PreludeInlineTarget where
 
-open import Haskell.Prim
+open import Haskell.Prelude
 
 inlineId : a → a
 inlineId = id

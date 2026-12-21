@@ -1,0 +1,3 @@
+test/Fail/DirectPrimImport.agda:3.1-25: error: [CustomBackendError]
+agda2hs:
+  Cannot import Haskell.Prim directly. Import Haskell.Prelude instead.

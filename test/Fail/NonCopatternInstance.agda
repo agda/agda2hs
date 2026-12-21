@@ -1,7 +1,7 @@
 
 module NonCopatternInstance where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 record HasId (a : Type) : Type where
   field id : a → a

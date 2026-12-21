@@ -1,6 +1,6 @@
 module Issue125 where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 data A (a : Type) : Type where
   ACtr : a -> A a

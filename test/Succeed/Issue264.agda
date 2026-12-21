@@ -1,4 +1,4 @@
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude
 
 module Issue264 (@0 name : Type) where
 

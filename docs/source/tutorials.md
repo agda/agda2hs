@@ -286,7 +286,7 @@ helper₁ x xs h₁ | False = refl
 ```
 Here is a helper method for the inductive hypothesis. Notice that where in the predicate syntax we were able to pattern-match on the different constructor, when working with a function, the only way to narrow down to different cases is to pattern match on the possible values of the function output. The [`with ... in` syntax](https://agda.readthedocs.io/en/latest/language/with-abstraction.html) can be used in such cases. In the first usage of the syntax, the output of the function is needed to be applied in the proof, so it needs to be saved *in* a value to be accessed in the context. This is what applying `in h₂` achieves. In the second usage, Agda manages to simplify the necessary arguments automatically, so it is not necessary to add the assertion to the syntax.
 
-The applied `absurd₁` function can be given as input argument to the `magic` function to resolve the internal contradiction. `magic` lives in `Haskell.Prim` which also needs to be imported.
+The applied `absurd₁` function can be given as input argument to the `magic` function to resolve the internal contradiction. `magic` is reexported by `Haskell.Prelude`.
 
 ```agda
 --proof for (function returns true) → predicate holds

@@ -1,6 +1,6 @@
 module PreludeInlineUse where
 
-open import Haskell.Prim.Int
+open import Haskell.Prelude
 open import PreludeInlineTarget
 
 useId : Int → Int
