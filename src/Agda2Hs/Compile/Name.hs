@@ -60,9 +60,10 @@ isSpecialCon = prettyShow >>> \case
   where special c = Just (Hs.Special () $ c ())
 
 -- | Convert identifier and import module strings into the Haskell equivalent syntax.
+-- The namespace of the import is filled in by 'compileQName' once the Agda
+-- definition is known.
 
 -- FIXME(satoshi): support constructors in rewrite rules. currently we assume there the identifier is not constructor by 'Nothing'
--- FIXME(satoshi): support type operators in rewrite rules. currently we assume the identifier is not a type operator by 'Hs.NoNamespace'
 toNameImport :: String -> Maybe String -> (Hs.Name (), Maybe Import)
 toNameImport x Nothing = (hsName x, Nothing)
 toNameImport x (Just mod) =
@@ -129,6 +130,9 @@ compileQName f = do
     special <- isSpecialName f
     let (hf, mimpSpecial) = fromMaybe (hf0, Nothing) special
     hf <- computeNamespacedName f hf
+    -- The rewrite rule does not know whether the target is a type operator,
+    -- so use the namespace computed from the Agda name.
+    let mimpSpecial' = fmap (\imp -> imp { _importName = hf }) mimpSpecial
 
     (parent, proj) <- case mparent of
       Just p  -> return (Just p, False)
@@ -184,7 +188,7 @@ compileQName f = do
 
     -- add (possibly qualified) import
     whenM (asks writeImports) $
-      whenJust (mimpSpecial <|> mimp) $ \imp -> do
+      whenJust (mimpSpecial' <|> mimp) $ \imp -> do
         tellImport imp
         tellTypeOperatorsImport imp
 
