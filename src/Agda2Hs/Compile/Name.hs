@@ -342,7 +342,7 @@ compileNameInfo rules f = do
       special = Map.lookup (prettyShow f) rules
       (hf, importMod) = case special of
         Just (hf, Just imp) -> (hf, importModule imp)
-        Just (hf, Nothing)  -> (hf, Hs.prelude_mod ())
+        Just (hf, Nothing)  -> (hf, mod)
         Nothing             -> (hf0, mod)
   return NameInfo
     { nameInfoName    = hf

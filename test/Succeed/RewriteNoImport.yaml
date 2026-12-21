@@ -1,0 +1,5 @@
+# A rewrite rule without an explicit `importing` module keeps importing
+# from the defining module of the Agda name.
+rewrites:
+  - from: "RewriteNoImportTarget.foo"
+    to: "bar"
