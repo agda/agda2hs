@@ -517,6 +517,11 @@ repeat<span class="w"> </span>x<span class="w"> </span><span class="ow">=</span>
 <span class="w">    </span><span class="kt">MkCircle</span><span class="w"> </span><span class="n">r1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kt">MkCircle</span><span class="w"> </span><span class="n">r2</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">r1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">r2</span>
 </pre></div>
 </div>
+<p>Any instance that is used in compiled code must have a <code class="docutils literal notranslate"><span class="pre">COMPILE</span> <span class="pre">AGDA2HS</span></code>
+pragma, just like other definitions. Instances from primitive
+(<code class="docutils literal notranslate"><span class="pre">Haskell.Prim.*</span></code>, <code class="docutils literal notranslate"><span class="pre">Haskell.Prelude</span></code>, <code class="docutils literal notranslate"><span class="pre">Agda.Builtin.*</span></code>) or existing Haskell
+(<code class="docutils literal notranslate"><span class="pre">Haskell.*</span></code>) modules are trusted and do not need a pragma. Instances defined
+in a <code class="docutils literal notranslate"><span class="pre">where</span></code> block are not supported.</p>
 <p>In some cases (especially when writing proofs), it might be necessary to use the properties (laws) that a type class instance should uphold.
 In this case, you can also implement the <code class="docutils literal notranslate"><span class="pre">IsLawful</span></code> instance for the data type and use it’s (erased) properties.</p>
 <p>Agda:</p>
