@@ -85,6 +85,8 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing
+  , "Haskell.Prim.Alternative.Alternative._<|>_" `to` "_<|>_" `importing` Just "Control.Applicative"
+  , "Haskell.Prim.Alternative.Alternative.empty" `to` "empty" `importing` Just "Control.Applicative"
   , "Haskell.Prim.Tuple.first"      `to` "first"        `importing` Just "Control.Arrow"
   , "Haskell.Prim.Tuple.second"     `to` "second"       `importing` Just "Control.Arrow"
   , "Haskell.Prim.Tuple._***_"      `to` "_***_"        `importing` Just "Control.Arrow"
