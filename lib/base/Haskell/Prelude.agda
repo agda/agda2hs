@@ -259,6 +259,23 @@ seq = const id
 asTypeOf : a → a → a
 asTypeOf x _ = x
 
+-- Terminates when @p@ holds after finitely many applications of @f@.
+-- The proof is indexed by @p x@ so that concrete calls can be solved by
+-- instance search.
+data Until {a : Type} (p : a → Bool) (f : a → a) : Bool → a → Type where
+  instance
+    untilNow   : ∀ {x} → Until p f True x
+    untilLater : ∀ {x} → ⦃ Until p f (p (f x)) (f x) ⦄ → Until p f False x
+
+private
+  -- Agda cannot see termination through the erased proof.
+  {-# TERMINATING #-}
+  untilGo : (p : a → Bool) → (f : a → a) → (x : a) → a
+  untilGo p f x = if p x then x else untilGo p f (f x)
+
+until : (p : a → Bool) → (f : a → a) → (x : a) → @0 ⦃ Until p f (p x) x ⦄ → a
+until p f x = untilGo p f x
+
 undefined : {@0 @(tactic absurd) i : ⊥} → a
 undefined {i = ()}
 
@@ -309,8 +326,6 @@ open Haskell.Prim.Traversable.Instances public
 --
 --     subtract, even, odd, gcd, lcm, (^), (^^),
 --     fromIntegral, realToFrac (#512)
---
---     until [Partial] (#515)
 --
 --     iterate, repeat, cycle          [Infinite] (#510)
 --
