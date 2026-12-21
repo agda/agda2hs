@@ -3,3 +3,6 @@ packages:
   ./lib/containers/containers-prop.cabal
 
 constraints: Agda +debug
+
+package agda2hs
+  ghc-options: -Werror -Werror=unused-imports
