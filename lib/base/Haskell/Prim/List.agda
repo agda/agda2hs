@@ -11,24 +11,24 @@ _++_ : ∀ {@0 ℓ} {@0 a : Type ℓ} → List a → List a → List a
 []       ++ ys = ys
 (x ∷ xs) ++ ys = x ∷ xs ++ ys
 
-head : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
+head : ∀ {@0 ℓ} {@0 a : Type ℓ} → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
 head (x ∷ _) = x
 
-last : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
+last : ∀ {@0 ℓ} {@0 a : Type ℓ} → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
 last (x ∷ [])         = x
 last (_ ∷ xs@(_ ∷ _)) = last xs
 
-tail : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
+tail : ∀ {@0 ℓ} {@0 a : Type ℓ} → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
 tail (_ ∷ xs) = xs
 
-init : (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
+init : ∀ {@0 ℓ} {@0 a : Type ℓ} → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
 init (x ∷ [])         = []
 init (x ∷ xs@(_ ∷ _)) = x ∷ init xs
 
-map : (a → b) → List a → List b
+map : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → (a → b) → List a → List b
 map f []       = []
 map f (x ∷ xs) = f x ∷ map f xs
 
-lengthNat : List a → Nat
+lengthNat : ∀ {@0 ℓ} {@0 a : Type ℓ} → List a → Nat
 lengthNat []       = 0
 lengthNat (_ ∷ xs) = addNat 1 (lengthNat xs)

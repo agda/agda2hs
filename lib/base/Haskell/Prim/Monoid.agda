@@ -13,7 +13,7 @@ open import Haskell.Prim.Tuple
 -- Monoid
 
 -- ** base
-record Monoid (a : Type) : Type where
+record Monoid {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     mempty : a
     overlap ⦃ super ⦄ : Semigroup a
@@ -21,7 +21,7 @@ record Monoid (a : Type) : Type where
     mconcat : List a → a
 
 -- ** defaults
-record DefaultMonoid (a : Type) : Type where
+record DefaultMonoid {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     mempty : a
     overlap ⦃ super ⦄ : Semigroup a

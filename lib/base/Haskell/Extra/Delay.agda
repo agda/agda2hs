@@ -44,23 +44,24 @@ instance
       iDefaultMonadDelay .DefaultMonad._>>=_ = bindDelay
 
 data HasResult (x : a) : Delay a i → Type where
-  now   : HasResult x (now x)
-  later : HasResult x (y .force) → HasResult x (later y)
+  instance
+    now   : HasResult x (now x)
+    later : ⦃ HasResult x (y .force) ⦄ → HasResult x (later y)
 
 runDelay : {@0 x : a} (y : Delay a ∞) → @0 HasResult x y → a
 runDelay (now x) now = x
-runDelay (later y) (later p) = runDelay (y .force) p
+runDelay (later y) (later ⦃ p ⦄) = runDelay (y .force) p
 
 runDelaySound : {@0 x : a} (y : Delay a ∞) → (@0 hr : HasResult x y) → runDelay y hr ≡ x
 runDelaySound (now x) now = refl
-runDelaySound (later y) (later hr) = runDelaySound (y .force) hr
+runDelaySound (later y) (later ⦃ hr ⦄) = runDelaySound (y .force) hr
 
 -- tryDelay and unDelay cannot and should not be compiled to Haskell,
 -- so they are marked as erased.
 @0 tryDelay : (y : Delay a ∞) → Nat → Maybe (∃ a (λ x → HasResult x y))
 tryDelay (now x)   _       = Just (x ⟨ now ⟩)
 tryDelay (later y) zero    = Nothing
-tryDelay (later y) (suc n) = fmap (mapRefine later) (tryDelay (y .force) n)
+tryDelay (later y) (suc n) = fmap (mapRefine (λ p → later ⦃ p ⦄)) (tryDelay (y .force) n)
 
 @0 unDelay : (y : Delay a ∞) (n : Nat) → @0 {IsJust (tryDelay y n)} → a
 unDelay y n {p} = fromJust (tryDelay y n) {p} .value

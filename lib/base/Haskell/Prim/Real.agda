@@ -13,7 +13,7 @@ open import Haskell.Prim.Word
 --------------------------------------------------
 -- Real
 
-record Real (a : Type) : Type₁ where
+record Real {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
   field
     overlap ⦃ num ⦄ : Num a
     overlap ⦃ ord ⦄ : Ord a
