@@ -123,6 +123,7 @@ compileRecord target def = do
           "Add no-eta-equality to the definition of" <+> (text (pp rName) <> ".")
         (constraints, fieldDecls) <- compileRecFields fieldDecl recFields fieldTel
         when (dtarget == ToNewType) $ checkNewtypeCon cName fieldDecls
+        enableDerivingExtensions ds
         let target = toDataTarget dtarget
         compileDataRecord constraints fieldDecls target hd ds
 

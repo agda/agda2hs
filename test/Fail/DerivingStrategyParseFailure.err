@@ -1,0 +1,2 @@
+test/Fail/DerivingStrategyParseFailure.agda:6.1-52: error: [CustomBackendError]
+agda2hs: Parse error: !&

@@ -28,6 +28,7 @@ import System.Process
   )
 import Test.Tasty (TestTree, defaultMain, testGroup)
 import Test.Tasty.Golden (goldenVsStringDiff)
+import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
 -- | Convert a String to a lazy ByteString using UTF-8 encoding.
 stringToLBS :: String -> LBS.ByteString
@@ -69,6 +70,7 @@ main = do
     , testGroup "Warn" warnTests
     , testGroup "Custom"
         [ testGroup "Incremental" customTests ]
+    , testGroup "CLI" (cliTests testDir)
     ]
 
 -- | Discover all .agda files under the Succeed directory recursively.
@@ -304,6 +306,24 @@ incrementalTest testDir buildDir testName agdaFile goldenFile =
           ExitFailure _ -> return $ stringToLBS $
             "agda2hs (incremental) failed:\n" ++ stdout2 ++ stderr2
           ExitSuccess   -> LBS.readFile generatedFile
+
+-- | Tests for command-line behaviour that is not covered by golden tests.
+cliTests :: FilePath -> [TestTree]
+cliTests testDir =
+  [ testCase "help mentions locate" $ do
+      (exitCode, stdout, stderr) <- runAgda2Hs testDir ["--help"]
+      exitCode @?= ExitSuccess
+      assertBool ("Expected --help output to mention locate:\n" ++ stdout ++ stderr)
+        ("locate" `isInfixOf` stdout)
+  , testCase "locate and --locate print the same path" $ do
+      (code1, out1, err1) <- runAgda2Hs testDir ["locate"]
+      (code2, out2, _) <- runAgda2Hs testDir ["--locate"]
+      code1 @?= ExitSuccess
+      code2 @?= ExitSuccess
+      assertBool ("Expected locate to print a path:\n" ++ out1 ++ err1)
+        (not (null (lines out1)))
+      out2 @?= out1
+  ]
 
 -- | Run agda2hs from the test project's directory so Agda picks up the
 -- corresponding per-directory .agda-lib file. Include paths alone do not
