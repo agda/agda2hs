@@ -31,6 +31,7 @@ import Agda.Utils.Monad ( whenM, anyM, when )
 import Agda2Hs.AgdaUtils ( resolveStringName )
 import Agda2Hs.Compile.ClassInstance ( compileInstance, checkCompileToInstancePragma )
 import Agda2Hs.Compile.Data ( compileData, checkCompileToDataPragma )
+import Agda2Hs.Compile.Name ( tellDerivingNames, tellDerivingStrategyNames )
 import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 import Agda2Hs.Compile.Function ( compileFun, checkTransparentPragma, checkCompileToFunctionPragma, recordInlineSymbols )
 import Agda2Hs.Compile.Postulate ( compilePostulate )
@@ -170,6 +171,7 @@ compile genv tlm _ def =
         DefaultPragma ds -> tellDerivingNames ds
         NewTypePragma ds -> tellDerivingNames ds
         GadtPragma ds    -> tellDerivingNames ds
+        DerivePragma s   -> tellDerivingStrategyNames s
         _                -> return ()
 
       isInstance <- anyM (isClassName . instanceClass) $ defInstance def

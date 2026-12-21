@@ -5,7 +5,6 @@ import Control.Monad.Reader
 import Control.Monad.Writer ( tell )
 import Control.Monad.State ( modify )
 import Data.IORef
-import Data.Generics ( listify )
 import Data.List ( isPrefixOf, stripPrefix )
 import qualified Data.Map as M
 import Data.String ( IsString(..) )
@@ -533,16 +532,6 @@ hsModuleVar mod s = do
   tellTypeOperatorsImport imp
   pure $ Hs.Var () (Hs.UnQual () n)
 
--- | Record the classes mentioned in a deriving clause as used Prelude names,
--- so that they are imported when the Prelude import is restricted by a `using`
--- directive.
-tellDerivingNames :: [Hs.Deriving ()] -> C ()
-tellDerivingNames ds = mapM_ tellOne ds
-  where
-    tellOne d = mapM_ tellQName (listify (const True) d :: [Hs.QName ()])
-    tellQName = \case
-      Hs.UnQual _ n -> tellUsedPreludeName n
-      _             -> return ()
 
 tellExport :: Export -> C ()
 tellExport exp = tell $ CompileOutput [] [exp] [] mempty

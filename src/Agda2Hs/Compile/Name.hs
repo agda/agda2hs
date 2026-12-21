@@ -7,18 +7,22 @@ import Control.Monad.Except ( catchError )
 import Control.Monad.Reader
 
 import Data.Foldable1
+import Data.Generics ( listify )
 import Data.List ( intercalate )
 import qualified Data.Text as Text
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 
 import Agda.Compiler.Backend hiding ( topLevelModuleName )
 
+import Agda.Interaction.BasicOps ( parseName )
 import Agda.Syntax.Common hiding (Rewrite)
 import Agda.Syntax.Internal
 import Agda.Syntax.Position ( noRange )
 import qualified Agda.Syntax.Concrete as C
-import Agda.Syntax.Scope.Base ( inverseScopeLookupName )
-import Agda.Syntax.Scope.Monad ( isDatatypeModule )
+import Agda.Syntax.Scope.Base
+  ( ResolvedName(DefinedName), inverseScopeLookupName, publicNames )
+import Agda.Syntax.Scope.Monad ( isDatatypeModule, resolveName )
 import Agda.Syntax.Common.Pretty ( prettyShow )
 import qualified Agda.Syntax.Common.Pretty as P
 
@@ -359,6 +363,61 @@ compileNameInfo rules f = do
     , nameInfoKind    = kind
     , nameInfoTop     = top
     }
+
+-- | Resolve a Haskell name written in a pragma to an Agda name in the current
+-- scope, returning nothing if it is not in scope.
+resolvePragmaName :: String -> C (Maybe QName)
+resolvePragmaName s = liftTCM $ catchError
+  (do r <- resolveName =<< parseName noRange s
+      pure $ case r of
+        DefinedName _ an _ -> Just (anameName an)
+        _                  -> Nothing)
+  (\_ -> pure Nothing)
+
+-- | The Haskell names exported from @Haskell.Prelude@ that map to the Haskell
+-- Prelude. Used as a fallback for deriving-clause names that are not in the
+-- current Agda scope (for example because of a @using@ directive).
+preludeHaskellNames :: C (Set.Set (Hs.Name ()))
+preludeHaskellNames = do
+  rules <- asks rewrites
+  vis <- liftTCM getVisitedModules
+  case [ mi | (tlm, mi) <- Map.toList vis, prettyShow tlm == "Haskell.Prelude" ] of
+    [] -> pure Set.empty
+    (mi : _) -> do
+      let names = [ anameName an
+                  | an <- Set.toList (publicNames (iInsideScope (miInterface mi))) ]
+      Set.fromList . catMaybes <$> mapM (\q -> do
+        info <- compileNameInfo rules q
+        pure $ if nameInfoModule info == Hs.prelude_mod ()
+          then Just (nameInfoName info)
+          else Nothing) names
+
+-- | Record the names mentioned in a deriving clause (classes and the type in
+-- a @via@ strategy) that refer to names exported by the Haskell Prelude.
+tellDerivingNames :: [Hs.Deriving ()] -> C ()
+tellDerivingNames ds =
+  tellDerivingQNames (listify (const True) ds :: [Hs.QName ()])
+
+-- | Record the type mentioned in a standalone deriving strategy if it refers
+-- to a name exported by the Haskell Prelude.
+tellDerivingStrategyNames :: Maybe (Hs.DerivStrategy ()) -> C ()
+tellDerivingStrategyNames s =
+  tellDerivingQNames (listify (const True) s :: [Hs.QName ()])
+
+tellDerivingQNames :: [Hs.QName ()] -> C ()
+tellDerivingQNames qs = do
+  rules <- asks rewrites
+  preludeNames <- preludeHaskellNames
+  forM_ qs $ \case
+    Hs.UnQual _ n -> do
+      mq <- resolvePragmaName (pp n)
+      isPrelude <- case mq of
+        Just q -> do
+          info <- compileNameInfo rules q
+          pure $ nameInfoModule info == Hs.prelude_mod ()
+        Nothing -> pure $ n `Set.member` preludeNames
+      when isPrelude $ tellUsedPreludeName n
+    _ -> return ()
 
 importInstance :: QName -> C ()
 importInstance f = do
