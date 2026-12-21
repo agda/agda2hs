@@ -37,6 +37,7 @@ instance FromJSON PreludeOptions where
     PreludeOpts <$> v .:  "implicit"
                 <*> (fmap (map $ \s -> PreludeImport (hsNameFromString s) Set.empty) <$> v .:? "using")
                 <*> (map hsNameFromString <$> v .:? "hiding" .!= [])
+                <*> pure (Unqualified Nothing)
 
 instance FromJSON Config where
   parseJSON (Aeson.Object v) =

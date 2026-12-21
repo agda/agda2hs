@@ -27,7 +27,7 @@ defaultOptions = Options
   , optOutDir     = Nothing
   , optConfigFile = Nothing
   , optExtensions = []
-  , optPrelude    = PreludeOpts False Nothing []
+  , optPrelude    = PreludeOpts False Nothing [] (Unqualified Nothing)
     -- by default the Prelude is imported explicitly
   , optPreludeConfigured = False
   , optRewrites   = defaultSpecialRules

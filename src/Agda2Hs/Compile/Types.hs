@@ -75,9 +75,10 @@ data PreludeImport = PreludeImport
 type PreludeImportMap = Map (Hs.Name ()) (Set (Hs.Name ()))
 
 data PreludeOptions = PreludeOpts
-  { preludeImplicit :: Bool
-  , preludeImports  :: Maybe [PreludeImport]
-  , preludeHiding   :: [Hs.Name ()]
+  { preludeImplicit  :: Bool
+  , preludeImports   :: Maybe [PreludeImport]
+  , preludeHiding    :: [Hs.Name ()]
+  , preludeQualifier :: Qualifier
   }
   deriving (Eq)
   -- ^ whether Prelude functions should be implicitly imported; if yes, then NamesToImport is a "hiding" list
