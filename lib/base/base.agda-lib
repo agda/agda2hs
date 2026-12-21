@@ -5,4 +5,4 @@
 name: agda2hs-base
 depend:
 include: .
-flags: -W noUnsupportedIndexedMatch --erasure --no-projection-like
+flags: -W noUnsupportedIndexedMatch --sized-types --erasure --no-projection-like

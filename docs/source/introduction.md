@@ -85,6 +85,6 @@ All agda2hs projects should have a dependency on the `agda2hs-base` library prov
 Agda, and can also optionally depend on the `agda2hs-containers` library. Using Agda's
 standard library with agda2hs is not supported.
 
-All agda2hs projects should enable the `--erasure` option of Agda. It is also
-recommended to  enable the `--no-projection-like` flag since otherwise functions
-might get inlined inadvertently.
+All agda2hs projects should enable the `--erasure` and `--sized-types` options
+of Agda. It is also recommended to enable the `--no-projection-like` flag since
+otherwise functions might get inlined inadvertently.

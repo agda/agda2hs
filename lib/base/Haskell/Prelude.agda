@@ -1,4 +1,4 @@
-{-# OPTIONS --no-auto-inline #-}
+{-# OPTIONS --no-auto-inline --sized-types #-}
 
 module Haskell.Prelude where
 
@@ -44,6 +44,7 @@ open import Haskell.Prim.Real           public
 open import Haskell.Prim.RealFloat      public
 open import Haskell.Prim.RealFrac       public
 
+open import Haskell.Extra.Delay        public
 
 import Haskell.Data.Functor
 import Haskell.Control.Monad
@@ -260,21 +261,11 @@ asTypeOf : a → a → a
 asTypeOf x _ = x
 
 -- Terminates when @p@ holds after finitely many applications of @f@.
--- The proof is indexed by @p x@ so that concrete calls can be solved by
--- instance search.
-data Until {a : Type} (p : a → Bool) (f : a → a) : Bool → a → Type where
-  instance
-    untilNow   : ∀ {x} → Until p f True x
-    untilLater : ∀ {x} → ⦃ Until p f (p (f x)) (f x) ⦄ → Until p f False x
-
-private
-  -- Agda cannot see termination through the erased proof.
-  {-# TERMINATING #-}
-  untilGo : (p : a → Bool) → (f : a → a) → (x : a) → a
-  untilGo p f x = if p x then x else untilGo p f (f x)
-
-until : (p : a → Bool) → (f : a → a) → (x : a) → @0 ⦃ Until p f (p x) x ⦄ → a
-until p f x = untilGo p f x
+-- The result is witnessed by an erased @HasResult@ proof of the associated
+-- 'Delay' computation.
+until : (p : a → Bool) → (f : a → a) → (x : a)
+      → {@0 y : a} → @0 ⦃ HasResult y (delayUntil p f x) ⦄ → a
+until p f x {{pr}} = runDelay (delayUntil p f x) pr
 
 undefined : {@0 @(tactic absurd) i : ⊥} → a
 undefined {i = ()}
@@ -290,10 +281,6 @@ errorWithoutStackTrace {i = ()} err
 
 coerce : @0 a ≡ b → a → b
 coerce refl x = x
-
-IsJust : Maybe a → Type
-IsJust Nothing  = ⊥
-IsJust (Just _) = ⊤
 
 -------------------------------------------------
 -- Instance re-exports

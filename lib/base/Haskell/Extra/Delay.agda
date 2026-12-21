@@ -4,11 +4,13 @@ module Haskell.Extra.Delay where
 
 open import Agda.Builtin.Size public
 
-open import Haskell.Prelude
-
-open import Haskell.Data.Maybe
-open import Haskell.Extra.Refinement
+open import Haskell.Prim
+open import Haskell.Prim.Maybe
 open import Haskell.Prim.Thunk
+open import Haskell.Prim.Functor hiding (module Instances)
+open import Haskell.Prim.Applicative hiding (module Instances)
+open import Haskell.Prim.Monad hiding (module Instances)
+open import Haskell.Extra.Refinement
 
 private variable
   x y z : a
@@ -43,24 +45,33 @@ instance
       iDefaultMonadDelay : DefaultMonad (λ a → Delay a i)
       iDefaultMonadDelay .DefaultMonad._>>=_ = bindDelay
 
+delayUntil : ∀ {@0 i} → (p : a → Bool) → (f : a → a) → (x : a) → Delay a i
+delayUntil p f x = if p x then now x else later (λ where .force → delayUntil p f (f x))
+
 data HasResult (x : a) : Delay a i → Type where
-  now   : HasResult x (now x)
-  later : HasResult x (y .force) → HasResult x (later y)
+  instance
+    now   : HasResult x (now x)
+    later : ⦃ HasResult x (y .force) ⦄ → HasResult x (later y)
 
 runDelay : {@0 x : a} (y : Delay a ∞) → @0 HasResult x y → a
 runDelay (now x) now = x
-runDelay (later y) (later p) = runDelay (y .force) p
+runDelay (later y) (later ⦃ p ⦄) = runDelay (y .force) p
 
 runDelaySound : {@0 x : a} (y : Delay a ∞) → (@0 hr : HasResult x y) → runDelay y hr ≡ x
 runDelaySound (now x) now = refl
-runDelaySound (later y) (later hr) = runDelaySound (y .force) hr
+runDelaySound (later y) (later ⦃ hr ⦄) = runDelaySound (y .force) hr
 
 -- tryDelay and unDelay cannot and should not be compiled to Haskell,
 -- so they are marked as erased.
 @0 tryDelay : (y : Delay a ∞) → Nat → Maybe (∃ a (λ x → HasResult x y))
 tryDelay (now x)   _       = Just (x ⟨ now ⟩)
 tryDelay (later y) zero    = Nothing
-tryDelay (later y) (suc n) = fmap (mapRefine later) (tryDelay (y .force) n)
+tryDelay (later y) (suc n) = fmap (mapRefine (λ p → later ⦃ p ⦄)) (tryDelay (y .force) n)
+
+private
+  @0 unJust : (x : Maybe a) → @0 {IsJust x} → a
+  unJust (Just x) = x
+  unJust Nothing {p} = magic p
 
 @0 unDelay : (y : Delay a ∞) (n : Nat) → @0 {IsJust (tryDelay y n)} → a
-unDelay y n {p} = fromJust (tryDelay y n) {p} .value
+unDelay y n {p} = unJust (tryDelay y n) {p} .value
