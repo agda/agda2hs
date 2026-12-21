@@ -1,8 +1,9 @@
 module Issue434
-  (needsTrue, needsFalse, whenProof, unlessProof, empty, testJoin, testFilterM, testMapAndUnzipM, testZipWithM, testZipWithM_, testFoldM, testFoldM_, testReplicateM, testReplicateM_, testGuard, testMfilter, testMsum, testForM, testForM_, testLiftM, testAp, testBangMap, testKleisli, testKleisli')
+  (needsTrue, needsFalse, whenProof, unlessProof, empty, testAlternative, testMonadPlus, testAlternativeClass, testMonadPlusClass, testJoin, testFilterM, testMapAndUnzipM, testZipWithM, testZipWithM_, testFoldM, testFoldM_, testReplicateM, testReplicateM_, testGuard, testMfilter, testMsum, testForM, testForM_, testLiftM, testAp, testBangMap, testKleisli, testKleisli')
 where
 
-import Control.Monad (ap, filterM, foldM, foldM_, guard, join, liftM, mapAndUnzipM, mfilter, replicateM, replicateM_, unless, when, zipWithM, zipWithM_, (<$!>), (<=<), (>=>))
+import Control.Applicative (Alternative, (<|>))
+import Control.Monad (MonadPlus, ap, filterM, foldM, foldM_, guard, join, liftM, mapAndUnzipM, mfilter, mplus, mzero, replicateM, replicateM_, unless, when, zipWithM, zipWithM_, (<$!>), (<=<), (>=>))
 import Data.Foldable (forM_, msum)
 import Data.Traversable (forM)
 
@@ -20,6 +21,18 @@ unlessProof b = unless b (needsFalse b)
 
 empty :: Maybe Int
 empty = Nothing
+
+testAlternative :: Maybe Int
+testAlternative = empty <|> Just 1
+
+testMonadPlus :: Maybe Int
+testMonadPlus = mplus mzero (Just 1)
+
+testAlternativeClass :: Alternative f => f Int -> f Int
+testAlternativeClass x = x
+
+testMonadPlusClass :: MonadPlus m => m Int -> m Int
+testMonadPlusClass x = x
 
 testJoin :: Maybe (Maybe Int) -> Maybe Int
 testJoin = join

@@ -1,6 +1,8 @@
 module Issue434 where
 
 open import Haskell.Prelude
+open import Haskell.Control.Monad
+open import Haskell.Control.Applicative hiding (empty)
 
 needsTrue : (b : Bool) → {@0 p : b ≡ True} → Maybe ⊤
 needsTrue _ {p} = Just tt
@@ -21,6 +23,22 @@ unlessProof b = unless b (λ {p} → needsFalse b {p})
 empty : Maybe Int
 empty = Nothing
 {-# COMPILE AGDA2HS empty #-}
+
+testAlternative : Maybe Int
+testAlternative = empty <|> Just 1
+{-# COMPILE AGDA2HS testAlternative #-}
+
+testMonadPlus : Maybe Int
+testMonadPlus = mplus mzero (Just 1)
+{-# COMPILE AGDA2HS testMonadPlus #-}
+
+testAlternativeClass : ⦃ Alternative f ⦄ → f Int → f Int
+testAlternativeClass x = x
+{-# COMPILE AGDA2HS testAlternativeClass #-}
+
+testMonadPlusClass : ⦃ MonadPlus m ⦄ → m Int → m Int
+testMonadPlusClass x = x
+{-# COMPILE AGDA2HS testMonadPlusClass #-}
 
 testJoin : Maybe (Maybe Int) → Maybe Int
 testJoin = join
