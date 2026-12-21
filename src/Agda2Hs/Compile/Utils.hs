@@ -493,6 +493,23 @@ tellExport exp = tell $ CompileOutput [] [exp] []
 tellExtension :: Hs.KnownExtension -> C ()
 tellExtension pr = tell $ CompileOutput [] [] [pr]
 
+-- | Enable the language extensions required by a deriving strategy.
+enableStrategy :: Maybe (Hs.DerivStrategy ()) -> C ()
+enableStrategy Nothing = return ()
+enableStrategy (Just s) = do
+  tellExtension Hs.DerivingStrategies
+  case s of
+    Hs.DerivStock ()    -> return () -- is included in GHC
+    Hs.DerivAnyclass () -> tellExtension Hs.DeriveAnyClass -- since 7.10.1
+    Hs.DerivNewtype ()  -> tellExtension Hs.GeneralizedNewtypeDeriving -- since 6.8.1
+    Hs.DerivVia () _    -> tellExtension Hs.DerivingVia -- since 8.6.1
+
+-- | Enable the language extensions required by a list of deriving clauses.
+enableDerivingExtensions :: [Hs.Deriving ()] -> C ()
+enableDerivingExtensions = mapM_ enableDeriving
+  where
+    enableDeriving (Hs.Deriving _ strategy _) = enableStrategy strategy
+
 tellUnboxedTuples :: Hs.Boxed -> C ()
 tellUnboxedTuples Hs.Boxed = return ()
 tellUnboxedTuples Hs.Unboxed = tellExtension $ Hs.UnboxedTuples

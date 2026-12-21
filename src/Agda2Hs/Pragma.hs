@@ -72,28 +72,43 @@ data UnboxMode = UnboxLazy | UnboxStrict
 derivePragma :: String
 derivePragma = "derive"
 
-parseStrategy :: String -> Maybe (Hs.DerivStrategy ())
-parseStrategy "stock"    = Just (Hs.DerivStock ())
-parseStrategy "newtype"  = Just (Hs.DerivNewtype ())
-parseStrategy "anyclass" = Just (Hs.DerivAnyclass ())
-parseStrategy _          = Nothing
-
 newtypePragma :: String
 newtypePragma = "newtype"
 
 gadtPragma :: String
 gadtPragma = "gadt"
 
+-- | Extensions needed to parse deriving clauses with strategies.
+derivingParseExtensions :: [Hs.Extension]
+derivingParseExtensions = map Hs.EnableExtension
+  [ Hs.DerivingStrategies
+  , Hs.DeriveAnyClass
+  , Hs.GeneralizedNewtypeDeriving
+  , Hs.DerivingVia
+  ]
+
 processDeriving :: (MonadTCM m) => Range -> String -> ([Hs.Deriving ()] -> ParsedPragma) -> m ParsedPragma
 processDeriving r d pragma = liftTCM $ do
   -- parse a deriving clause for a datatype by tacking it onto a
   -- dummy datatype and then only keeping the deriving part
-  case Hs.parseDecl ("data X = X " ++ d) of
+  let pmode = Hs.defaultParseMode { Hs.extensions = derivingParseExtensions }
+  case Hs.parseDeclWithMode pmode ("data X = X " ++ d) of
     Hs.ParseFailed loc msg -> do
       setCurrentRange r $ typeError <$> CustomBackendError "agda2hs" =<< text msg
     Hs.ParseOk (Hs.DataDecl _ _ _ _ _ ds) ->
       return $ pragma (map (() <$) ds)
     Hs.ParseOk _ -> return $ pragma []
+
+processStrategy :: (MonadTCM m) => Range -> String -> m (Maybe (Hs.DerivStrategy ()))
+processStrategy r d = liftTCM $ do
+  let exts = Hs.EnableExtension Hs.StandaloneDeriving : derivingParseExtensions
+      pmode = Hs.defaultParseMode { Hs.extensions = exts }
+  case Hs.parseDeclWithMode pmode ("deriving " ++ d ++ " instance Eq X") of
+    Hs.ParseFailed loc msg -> do
+      setCurrentRange r $ typeError <$> CustomBackendError "agda2hs" =<< text msg
+    Hs.ParseOk (Hs.DerivDecl _ strategy _ _) ->
+      return (fmap (() <$) strategy)
+    Hs.ParseOk _ -> return Nothing
 
 processPragma :: (MonadTCM m) => QName -> m ParsedPragma
 processPragma qn =
@@ -113,7 +128,7 @@ processPragma qn =
       | "to" `isPrefixOf` s         -> return $ CompileToPragma (drop 3 s)
       | s == newtypePragma          -> return $ NewTypePragma []
       | s == derivePragma           -> return $ DerivePragma Nothing
-      | derivePragma `isPrefixOf` s -> return $ DerivePragma (parseStrategy (drop (length derivePragma + 1) s))
+      | derivePragma `isPrefixOf` s -> DerivePragma <$> processStrategy r (drop (length derivePragma + 1) s)
       | "deriving"   `isPrefixOf` s -> processDeriving r s DefaultPragma
       | (newtypePragma ++ " deriving") `isPrefixOf` s -> processDeriving r (drop (length newtypePragma + 1) s) NewTypePragma
       | (gadtPragma ++ " deriving") `isPrefixOf` s -> processDeriving r (drop (length gadtPragma + 1) s) GadtPragma
