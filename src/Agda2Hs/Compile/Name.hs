@@ -86,7 +86,7 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prelude.Sized.until"   `to` "until"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing
-  , "Haskell.Prim.Alternative.Alternative" `to` "Alternative" `importing` Just "Control.Applicative"
+  , "Haskell.Prim.Alternative.Alternative"       `to` "Alternative"  `importing` Just "Control.Applicative"
   , "Haskell.Prim.Alternative.Alternative._<|>_" `to` "_<|>_" `importing` Just "Control.Applicative"
   , "Haskell.Prim.Alternative.Alternative.empty" `to` "empty" `importing` Just "Control.Applicative"
   , "Haskell.Prim.MonadPlus.MonadPlus" `to` "MonadPlus" `importing` Just "Control.Monad"

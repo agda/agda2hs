@@ -246,6 +246,9 @@ compileClause'' curModule projName x ty c@Clause{..} = do
   where
     compileWhereDef f = do
       def <- getConstInfo f
+      when (isJust $ defInstance def) $ agda2hsErrorM $
+        "Instances defined in a `where` block are not supported. Move the instance"
+          <+> "to the top level and add a COMPILE pragma."
       case theDef def of
         Function{} -> compileFun' def
         Axiom{}    -> compilePostulate def
