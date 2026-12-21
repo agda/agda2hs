@@ -50,8 +50,8 @@ isSpecialType = prettyShow >>> \case
 tupleType :: Elims -> C (Hs.Type ())
 tupleType es = do
   let Just as = allApplyElims es
-  ts <- mapM (compileType . unArg) as
-  return $ Hs.TyTuple () Hs.Boxed ts
+  let ts = [ compileType (unArg a) | a <- as, usableModality a ]
+  Hs.TyTuple () Hs.Boxed <$> sequence ts
 
 
 -- | Ignore arguments and return the unit type.

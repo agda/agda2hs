@@ -13,13 +13,13 @@ open import Haskell.Prim.Tuple
 --------------------------------------------------
 -- RealFrac
 
-record RealFrac (a : Type) : Type₁ where
+record RealFrac {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
   field
     overlap ⦃ real ⦄ : Real a
     overlap ⦃ fractional ⦄ : Fractional a
 
-    properFraction               : ⦃ Integral b ⦄ → a → b × a
-    truncate round ceiling floor : ⦃ Integral b ⦄ → a → b
+    properFraction               : ∀ {b : Type ℓ} → ⦃ Integral b ⦄ → a → _×_ {ℓ₁ = ℓ} {ℓ₂ = ℓ} b a
+    truncate round ceiling floor : ∀ {b : Type ℓ} → ⦃ Integral b ⦄ → a → b
 open RealFrac ⦃...⦄ public hiding (real; fractional)
 
 {-# COMPILE AGDA2HS RealFrac existing-class #-}

@@ -16,13 +16,13 @@ open import Haskell.Prim.Double
 --------------------------------------------------------------------------------
 -- Num
 
-record Num (a : Type) : Type₁ where
+record Num {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
   infixl 6 _+_ _-_
   infixl 7 _*_
   field
-    @0 MinusOK       : a → a → Type
-    @0 NegateOK      : a → Type
-    @0 FromIntegerOK : Integer → Type
+    @0 MinusOK       : a → a → Type ℓ
+    @0 NegateOK      : a → Type ℓ
+    @0 FromIntegerOK : Integer → Type ℓ
     _+_           : a → a → a
     _-_           : (x y : a) → @0 ⦃ MinusOK x y ⦄ → a
     _*_           : a → a → a
@@ -33,7 +33,7 @@ record Num (a : Type) : Type₁ where
     overlap ⦃ zeroOK ⦄ : FromIntegerOK (pos 0)
     overlap ⦃ oneOK ⦄  : FromIntegerOK (pos 1)
 
-  record FromIntegerOK' (i : Integer) : Type where
+  record FromIntegerOK' (i : Integer) : Type ℓ where
     field
       @0 force : FromIntegerOK i
 

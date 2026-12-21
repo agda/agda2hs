@@ -5,8 +5,8 @@ open import Haskell.Prim.Either
 
 open import Haskell.Law.Def
 
-Left-injective : Injective (Left {a}{b})
+Left-injective : Injective (Left {a = a}{b = b})
 Left-injective refl = refl
 
-Right-injective : Injective (Right {a}{b})
+Right-injective : Injective (Right {a = a}{b = b})
 Right-injective refl = refl

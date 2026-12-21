@@ -33,21 +33,22 @@ showParen : Bool → ShowS → ShowS
 showParen False s = s
 showParen True  s = showString "(" ∘ s ∘ showString ")"
 
-defaultShowList : (a → ShowS) → List a → ShowS
-defaultShowList shows = λ where
-  []       → showString "[]"
-  (x ∷ xs) → showString "["
-           ∘ foldl (λ s x → s ∘ showString "," ∘ shows x) (shows x) xs
-           ∘ showString "]"
+defaultShowList : ∀ {@0 ℓ} {a : Type ℓ} → (a → ShowS) → List a → ShowS
+defaultShowList {a = a} shows [] = showString "[]"
+defaultShowList {a = a} shows (x ∷ xs) = showString "[" ∘ go (shows x) xs ∘ showString "]"
+  where
+    go : ShowS → List a → ShowS
+    go acc []       = acc
+    go acc (y ∷ ys) = go (acc ∘ showString "," ∘ shows y) ys
 
 -- ** base
-record Show (a : Type) : Type where
+record Show {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     showsPrec : Int → a → ShowS
     showList  : List a → ShowS
     show      : a → String
 -- ** export
-record Show₁ (a : Type) : Type where
+record Show₁ {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field showsPrec : Int → a → ShowS
 
   show : a → String
@@ -55,7 +56,7 @@ record Show₁ (a : Type) : Type where
 
   showList : List a → ShowS
   showList = defaultShowList (showsPrec 0)
-record Show₂ (a : Type) : Type where
+record Show₂ {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field show : a → String
 
   showsPrec : Int → a → ShowS
@@ -66,7 +67,7 @@ record Show₂ (a : Type) : Type where
 -- ** export
 open Show ⦃...⦄ public
 
-shows : ⦃ Show a ⦄ → a → ShowS
+shows : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Show a ⦄ → a → ShowS
 shows = showsPrec 0
 
 {-# COMPILE AGDA2HS Show existing-class #-}

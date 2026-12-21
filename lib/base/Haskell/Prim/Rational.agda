@@ -9,7 +9,7 @@ open import Haskell.Prim
 -- | Rational numbers, with numerator and denominator of some 'Integral' type.
 -- The constructor is compiled to Haskell's @%@ from @Data.Ratio@, since
 -- @Data.Ratio@ does not export the @:%@ constructor.
-record Ratio (a : Type) : Type where
+record Ratio {@0 ℓ} (a : Type ℓ) : Type ℓ where
   constructor _:%_
   field
     numerator : a

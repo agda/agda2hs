@@ -32,21 +32,23 @@ variable
 --------------------------------------------------
 -- Functions
 
-id : a → a
+id : ∀ {@0 ℓ} {@0 a : Type ℓ} → a → a
 id x = x
 
 infixr 9 _∘_
-_∘_ : (b → c) → (a → b) → a → c
+_∘_ : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+    → (b → c) → (a → b) → a → c
 (f ∘ g) x = f (g x)
 
-flip : (a → b → c) → b → a → c
+flip : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+     → (a → b → c) → b → a → c
 flip f x y = f y x
 
-const : a → b → a
+const : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → a → b → a
 const x _ = x
 
 infixr 0 _$_
-_$_ : (a → b) → a → b
+_$_ : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → (a → b) → a → b
 f $ x = f x
 
 
@@ -54,7 +56,8 @@ f $ x = f x
 -- Language constructs
 
 infix -1 case_of_
-case_of_ : (a' : a) → ((a'' : a) → @0 {{ a' ≡ a'' }} → b) → b
+case_of_ : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂}
+         → (a' : a) → ((a'' : a) → @0 {{ a' ≡ a'' }} → b) → b
 case x of f = f x
 
 infix -2 if_then_else_
@@ -90,7 +93,7 @@ instance
 
 data ⊥ : Type where
 
-magic : {A : Type} → ⊥ → A
+magic : {@0 A : Type ℓ} → ⊥ → A
 magic ()
 
 -- Principle of explosion
@@ -99,12 +102,12 @@ exFalso {False} () b
 exFalso {True} a ()
 
 -- Use to bundle up constraints
-data All {a b} {A : Type a} (B : A → Type b) : List A → Type (a ⊔ b) where
+data All {@0 a b} {A : Type a} (B : A → Type b) : List A → Type (a ⊔ b) where
   instance
     allNil  : All B []
     allCons : ∀ {x xs} ⦃ i : B x ⦄ ⦃ is : All B xs ⦄ → All B (x ∷ xs)
 
-data Any {a b} {A : Type a} (B : A → Type b) : List A → Type (a ⊔ b) where
+data Any {@0 a b} {A : Type a} (B : A → Type b) : List A → Type (a ⊔ b) where
   instance
     anyHere  : ∀ {x xs} ⦃ i : B x ⦄ → Any B (x ∷ xs)
     anyThere : ∀ {x xs} ⦃ is : Any B xs ⦄ → Any B (x ∷ xs)
@@ -115,7 +118,7 @@ data IsTrue : Bool → Type where
 data IsFalse : Bool → Type where
   instance itsFalse : IsFalse False
 
-data NonEmpty {a : Type} : List a → Type where
+data NonEmpty {@0 ℓ} {a : Type ℓ} : List a → Type ℓ where
   instance itsNonEmpty : ∀ {x xs} → NonEmpty (x ∷ xs)
 
 data UnsatisfiedConstraint (err : AgdaString) : Type where
