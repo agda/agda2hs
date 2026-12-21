@@ -103,6 +103,8 @@ Bugfixes
   `Agda.Builtin.Nat._-_`) used inside a `where` block is now compiled to the
   name of the original definition instead of the concrete (renamed) name
   (see issue #529).
+- The `empty` and `_<|>_` methods of `Alternative` are now imported from
+  `Control.Applicative` when used in compiled code (see issue #534).
 
 Additions to the agda2hs Prelude
 --------------------------------
