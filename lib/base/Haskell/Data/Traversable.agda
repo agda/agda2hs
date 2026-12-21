@@ -16,6 +16,7 @@ for = flip traverse
 
 forM :  ⦃ Traversable t ⦄ → ⦃ Monad m ⦄ → t a → (a → m b) → m (t b)
 forM = flip mapM
+{-# COMPILE AGDA2HS forM existing #-}
 
 module Helpers where
 

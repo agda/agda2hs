@@ -213,7 +213,8 @@ translateReexport current (AgdaReexport range tlm asName) =
     -- TODO(satoshi): once PrimModules only contain items with a Prelude
     -- counterpart, compile this to an explicit list of those items.
     PrimModule
-      | prettyShow tlm /= "Haskell.Prelude" ->
+      | prettyShow tlm /= "Haskell.Prelude"
+      , prettyShow tlm /= "Haskell.Prelude.Sized" ->
           [] <$ warnDropReexport range tlm "not supported yet"
       | otherwise -> translate
     _ -> ifNotM (hasHaskellExports tlm) (pure []) translate

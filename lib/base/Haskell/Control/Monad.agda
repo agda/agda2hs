@@ -27,39 +27,50 @@ private variable a1 a2 a3 a4 a5 r : Type
 infixr 1 _=<<_ _>=>_ _<=<_
 _=<<_ : ⦃ Monad m ⦄ → (a → m b) → m a → m b
 _=<<_ = flip _>>=_
+{-# COMPILE AGDA2HS _=<<_ existing #-}
 
 _>=>_ : ⦃ Monad m ⦄ → (a → m b) → (b → m c) → a → m c
 f >=> g = λ x → f x >>= g
+{-# COMPILE AGDA2HS _>=>_ existing #-}
 
 _<=<_ : ⦃ Monad m ⦄ → (b → m c) → (a → m b) → a → m c
 _<=<_ = flip _>=>_
+{-# COMPILE AGDA2HS _<=<_ existing #-}
 
 
 join : ⦃ Monad m ⦄ → m (m a) → m a
 join x = x >>= id
+{-# COMPILE AGDA2HS join existing #-}
 
 mfilter : ⦃ MonadPlus m ⦄ → (a → Bool) → m a → m a
 mfilter p ma = do
   a ← ma
   if p a then return a else mzero
+{-# COMPILE AGDA2HS mfilter existing #-}
 
 filterM : ⦃ Applicative m ⦄ → (a → m Bool) → List a → m (List a)
 filterM p = foldr (λ x → liftA2 (λ b → if b then (x ∷_) else id) (p x)) (pure [])
+{-# COMPILE AGDA2HS filterM existing #-}
 
 mapAndUnzipM : ⦃ Applicative m ⦄ → (a → m (b × c)) → List a → m (List b × List c)
 mapAndUnzipM f xs = fmap unzip (traverse f xs)
+{-# COMPILE AGDA2HS mapAndUnzipM existing #-}
 
 zipWithM : ⦃ Applicative m ⦄ → (a → b → m c) → List a → List b → m (List c)
 zipWithM f xs ys = sequenceA (zipWith f xs ys)
+{-# COMPILE AGDA2HS zipWithM existing #-}
 
 zipWithM₋ : ⦃ Applicative m ⦄ → (a → b → m c) → List a → List b → m ⊤
 zipWithM₋ f xs ys = sequenceA₋ (zipWith f xs ys)
+{-# COMPILE AGDA2HS zipWithM₋ existing #-}
 
 foldM : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (b → a → m b) → b → t a → m b
 foldM = foldlM
+{-# COMPILE AGDA2HS foldM existing #-}
 
 foldM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (b → a → m b) → b → t a → m ⊤
 foldM₋ f a xs  = foldlM f a xs >> return tt
+{-# COMPILE AGDA2HS foldM₋ existing #-}
 
 replicateMNat : ⦃ Applicative m ⦄ → Nat → m a → m (List a)
 replicateMNat zero    _ = pure []
@@ -67,6 +78,7 @@ replicateMNat (suc n) f = liftA2 _∷_ f (replicateMNat n f)
 
 replicateM : ⦃ Applicative m ⦄ → (n : Int) → @0 ⦃ IsNonNegativeInt n ⦄ → m a → m (List a)
 replicateM cnt f = replicateMNat (intToNat cnt) f
+{-# COMPILE AGDA2HS replicateM existing #-}
 
 replicateMNat₋ : ⦃ Applicative m ⦄ → Nat → m a → m ⊤
 replicateMNat₋ zero    _ = pure tt
@@ -74,6 +86,7 @@ replicateMNat₋ (suc n) f = f *> replicateMNat₋ n f
 
 replicateM₋ : ⦃ Applicative m ⦄ → (n : Int) → @0 ⦃ IsNonNegativeInt n ⦄ → m a → m ⊤
 replicateM₋ cnt f = replicateMNat₋ (intToNat cnt) f
+{-# COMPILE AGDA2HS replicateM₋ existing #-}
 
 
 guard : ⦃ Alternative f ⦄ → (b : Bool) → f (Erase (b ≡ True))
@@ -84,22 +97,26 @@ guard False = empty
 when : ⦃ Applicative f ⦄ → (b : Bool) → ({@0 p : b ≡ True} → f ⊤) → f ⊤
 when True  f = f {refl}
 when False _ = pure tt
+{-# COMPILE AGDA2HS when existing #-}
 
 unless : ⦃ Applicative f ⦄ → (b : Bool) → ({@0 p : b ≡ False} → f ⊤) → f ⊤
 unless True  _ = pure tt
 unless False f = f {refl}
+{-# COMPILE AGDA2HS unless existing #-}
 
 
 liftM : ⦃ Monad m ⦄ → (a1 → r) → m a1 → m r
 liftM f m1 = do
   x1 ← m1
   return (f x1)
+{-# COMPILE AGDA2HS liftM existing #-}
 
 liftM2 : ⦃ Monad m ⦄ → (a1 → a2 → r) → m a1 → m a2 → m r
 liftM2 f m1 m2 = do
   x1 ← m1
   x2 ← m2
   return (f x1 x2)
+{-# COMPILE AGDA2HS liftM2 existing #-}
 
 liftM3 : ⦃ Monad m ⦄ → (a1 → a2 → a3 → r) → m a1 → m a2 → m a3 → m r
 liftM3 f m1 m2 m3 = do
@@ -107,6 +124,7 @@ liftM3 f m1 m2 m3 = do
   x2 ← m2
   x3 ← m3
   return (f x1 x2 x3)
+{-# COMPILE AGDA2HS liftM3 existing #-}
 
 liftM4 : ⦃ Monad m ⦄ → (a1 -> a2 -> a3 -> a4 -> r) → m a1 → m a2 → m a3 → m a4 → m r
 liftM4 f m1 m2 m3 m4 = do
@@ -115,6 +133,7 @@ liftM4 f m1 m2 m3 m4 = do
   x3 ← m3
   x4 ← m4
   return (f x1 x2 x3 x4)
+{-# COMPILE AGDA2HS liftM4 existing #-}
 
 liftM5 : ⦃ Monad m ⦄ → (a1 → a2 → a3 → a4 → a5 → r) → m a1 → m a2 → m a3 → m a4 → m a5 → m r
 liftM5 f m1 m2 m3 m4 m5 = do
@@ -124,16 +143,19 @@ liftM5 f m1 m2 m3 m4 m5 = do
   x4 ← m4
   x5 ← m5
   return (f x1 x2 x3 x4 x5)
+{-# COMPILE AGDA2HS liftM5 existing #-}
 
 ap : ⦃ Monad m ⦄ → m (a → b) → m a → m b
 ap m1 m2 = do
   f ← m1
   x ← m2
   return (f x)
+{-# COMPILE AGDA2HS ap existing #-}
 
 infixl 4 _<$!>_
 _<$!>_ : ⦃ Monad m ⦄ → (a → b) → m a → m b
 _<$!>_ = fmap
+{-# COMPILE AGDA2HS _<$!>_ existing #-}
 
 
 -- Omitted for now:

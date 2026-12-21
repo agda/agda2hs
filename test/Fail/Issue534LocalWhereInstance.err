@@ -1,0 +1,3 @@
+test/Fail/Issue534LocalWhereInstance.agda:15.1-5: error: [CustomBackendError]
+agda2hs:
+  Instances defined in a `where` block are not supported. Move the instance to the top level and add a COMPILE pragma.
