@@ -9,6 +9,7 @@ import Data.Maybe ( fromMaybe, isJust )
 import Data.Aeson ( FromJSON(parseJSON), withObject, (.:), (.:?), (.!=) )
 import qualified Data.Aeson.Types as Aeson
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 import qualified Data.Yaml as Yaml
 
 import Agda2Hs.Compile.Types
@@ -34,7 +35,7 @@ instance FromJSON Rewrite where
 instance FromJSON PreludeOptions where
   parseJSON = withObject "prelude options" $ \v ->
     PreludeOpts <$> v .:  "implicit"
-                <*> (fmap (map hsNameFromString) <$> v .:? "using")
+                <*> (fmap (map $ \s -> PreludeImport (hsNameFromString s) Set.empty) <$> v .:? "using")
                 <*> (map hsNameFromString <$> v .:? "hiding" .!= [])
 
 instance FromJSON Config where

@@ -489,7 +489,14 @@ tellImport imp = do
   tell $ CompileOutput [setImportRange r imp] [] [] mempty
 
 tellUsedPreludeName :: Hs.Name () -> C ()
-tellUsedPreludeName name = tell $ CompileOutput [] [] [] (S.singleton name)
+tellUsedPreludeName name = tell $ CompileOutput [] [] [] (M.singleton name mempty)
+
+-- | Record a constructor used from the Haskell Prelude, grouped under its
+-- parent type so that the generated import is valid Haskell (e.g.
+-- @Maybe(Just)@ rather than a standalone @Just@).
+tellUsedPreludeConstructor :: Hs.Name () -> Hs.Name () -> C ()
+tellUsedPreludeConstructor parent con =
+  tell $ CompileOutput [] [] [] (M.singleton parent (S.singleton con))
 
 -- | Record the classes mentioned in a deriving clause as used Prelude names,
 -- so that they are imported when the Prelude import is restricted by a `using`

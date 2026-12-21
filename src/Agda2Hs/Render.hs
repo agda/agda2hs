@@ -7,6 +7,7 @@ import Data.Bifunctor ( bimap )
 import Data.Function ( on )
 import Data.List ( sortBy, nub, unzip5 )
 import Data.Maybe ( fromMaybe )
+import qualified Data.Map as Map
 import qualified Data.Set as Set
 
 import System.FilePath ( takeDirectory )
@@ -75,7 +76,7 @@ writeModule genv menv isMain m outs = do
       imps = concat impss
       exps = concat expss
       exts = concat extss
-      usedPreludeNames = Set.unions namess
+      usedPreludeNames = Map.unionsWith Set.union namess
 
   write <- pure (hsModuleKind m == AgdaModule) `and2M`
     orM [pure $ not (null code && null defs), pure $ isMain == IsMain, hasHaskellExports m]

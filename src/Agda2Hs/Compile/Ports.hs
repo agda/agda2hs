@@ -43,7 +43,7 @@ import Agda2Hs.Pragma ( processPragma )
 -- | Compile the imports and exports of a module,
 --   with special handling for the @Prelude@ as prescribed by the 'PreludeOptions'.
 compilePorts
-  :: Options -> String -> ModuleEnv -> Imports -> Exports -> Set (Hs.Name ())
+  :: Options -> String -> ModuleEnv -> Imports -> Exports -> PreludeImportMap
   -> TCM ([Hs.ImportDecl ()], Hs.ExportSpecList ())
 compilePorts opts top menv imps0 es0 usedPreludeNames = do
   topInfo <- moduleAbstrSyn menv
@@ -96,8 +96,8 @@ compilePorts opts top menv imps0 es0 usedPreludeNames = do
 -- | Derive the effective Prelude options for a module from its
 -- @open import Haskell.Prelude@ directives, unless the Prelude handling was set
 -- explicitly in the config file, in which case the config takes precedence.
-preludeOptionsFromAgda :: Options -> TopLevelInfo -> Set (Hs.Name ()) -> TCM PreludeOptions
-preludeOptionsFromAgda opts topInfo usedPreludeNames =
+preludeOptionsFromAgda :: Options -> TopLevelInfo -> PreludeImportMap -> TCM PreludeOptions
+preludeOptionsFromAgda opts topInfo usedPreludeUsage =
   case preludeDirectives topInfo of
     [] -> return preludeOpts
     dirs@(d0 : _) -> do
@@ -106,7 +106,7 @@ preludeOptionsFromAgda opts topInfo usedPreludeNames =
         -- can only use those names. Import exactly the Prelude names that are
         -- actually used: this is always valid Haskell (unlike emitting the
         -- Agda names directly, which need not be Haskell Prelude exports).
-        then return $ PreludeOpts False (Just (Set.toList usedPreludeNames)) []
+        then return $ PreludeOpts False (Just (preludeImportsFromUsage usedPreludeUsage)) []
         else do
           let rules = optRewrites opts
               hidings = [ n | d <- dirs, n <- hiding d ]
@@ -115,7 +115,8 @@ preludeOptionsFromAgda opts topInfo usedPreludeNames =
           -- Prelude: hiding it would make the generated Haskell fail to compile
           -- (for example when the same Haskell name is reachable through
           -- another Agda name, such as an Agda.Builtin definition).
-          let hsHiding' = filter (`Set.notMember` usedPreludeNames) hsHiding
+          let usedNames = usedPreludeNameSet usedPreludeUsage
+              hsHiding' = filter (`Set.notMember` usedNames) hsHiding
           return $ if not (null hsHiding')
             then PreludeOpts True Nothing hsHiding'
             else preludeOpts
@@ -156,11 +157,27 @@ translatePreludeName rules = \case
     let hf = nameInfoName info
     return $ if nameInfoModule info == Hs.prelude_mod () && validHsName hf then Just hf else Nothing
   ImportedModule _ -> return Nothing
-  where
-    validHsName (Hs.Ident  _ s) = validVarId s || validConId s
-    -- '.', '-' and '!' are valid operators but lex as special tokens, so
-    -- 'validVarSym' and 'validConSym' reject them.
-    validHsName (Hs.Symbol _ s) = validVarSym s || validConSym s || s `elem` [".", "-", "!"]
+
+validHsName :: Hs.Name () -> Bool
+validHsName (Hs.Ident  _ s) = validVarId s || validConId s
+-- '.', '-' and '!' are valid operators but lex as special tokens, so
+-- 'validVarSym' and 'validConSym' reject them.
+validHsName (Hs.Symbol _ s) = validVarSym s || validConSym s || s `elem` [".", "-", "!"]
+
+-- | All names referenced by a used-Prelude map, including constructors.
+usedPreludeNameSet :: PreludeImportMap -> Set (Hs.Name ())
+usedPreludeNameSet usage =
+  Map.keysSet usage `Set.union` Set.unions (Map.elems usage)
+
+-- | Convert the recorded used-Prelude names into valid Haskell import items.
+preludeImportsFromUsage :: PreludeImportMap -> [PreludeImport]
+preludeImportsFromUsage usage =
+  [ PreludeImport name cons
+  | (name, cons0) <- Map.toAscList usage
+  , validHsName name
+  , let cons = Set.filter validHsName cons0
+  , Set.null cons0 || not (Set.null cons)
+  ]
 
 -- | Generate a prelude import considering prelude config options (hiding, implicit, etc).
 preludeImportDecl :: PreludeOptions -> Hs.ImportDecl ()
@@ -168,9 +185,9 @@ preludeImportDecl (PreludeOpts{..}) =
   let -- if the prelude is implicit, we use the provided hiding list.
       -- if it is explicit, we use the import list.
       spec = Hs.ImportSpecList () preludeImplicit $
-              map (Hs.IVar ()) $
-                if preludeImplicit then preludeHiding
-                                   else concat preludeImports
+              if preludeImplicit
+                then map (Hs.IVar ()) preludeHiding
+                else map preludeImportToSpec (fromMaybe [] preludeImports)
   in Hs.ImportDecl
     { importAnn       = ()
     , importModule    = Hs.prelude_mod ()
@@ -354,6 +371,11 @@ makeImportSpec :: NamespacedName -> Set (Hs.Name ()) -> Hs.ImportSpec ()
 makeImportSpec (NamespacedName namespace q) qs
   | Set.null qs = Hs.IAbs () namespace q
   | otherwise   = Hs.IThingWith () q $ map makeCName $ Set.toList qs
+
+preludeImportToSpec :: PreludeImport -> Hs.ImportSpec ()
+preludeImportToSpec (PreludeImport name cons)
+  | Set.null cons = Hs.IVar () name
+  | otherwise     = Hs.IThingWith () name (map makeCName (Set.toAscList cons))
 
 makeImportDecl :: Hs.ModuleName () -> Qualifier -> Maybe ImportSpecMap -> Hs.ImportDecl ()
 makeImportDecl mod qual specs = Hs.ImportDecl ()

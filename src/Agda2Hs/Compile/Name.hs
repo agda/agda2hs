@@ -187,7 +187,13 @@ compileQName f = do
       -- Haskell.Prelude` and are imported by a `using` directive.
       let effectiveMod = maybe mod importModule mimpSpecial
       when (effectiveMod == Hs.prelude_mod ()) $
-        tellUsedPreludeName (nnName hf)
+        case (parent, proj) of
+          (Just p, False) -> do
+            pinfo <- compileNameInfo rules p
+            if nameInfoModule pinfo == Hs.prelude_mod ()
+              then tellUsedPreludeConstructor (nameInfoName pinfo) (nnName hf)
+              else tellUsedPreludeName (nnName hf)
+          _ -> tellUsedPreludeName (nnName hf)
       whenJust (mimpSpecial <|> mimp) $ \imp -> do
         tellImport imp
         tellTypeOperatorsImport imp
