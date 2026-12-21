@@ -31,7 +31,7 @@ prop-PreLawfulMonad→IsLawfulApplicative {m} = record
   where
     midentity : ∀ {a} (ma : m a) → (pure id <*> ma) ≡ ma
     midentity {a} ma
-      rewrite def-pure-return (id {a})
+      rewrite def-pure-return (id {a = a})
       | def-<*>->>= (return id) ma
       = begin
         return id >>= (λ f → ma >>= (λ x → return (f x)))

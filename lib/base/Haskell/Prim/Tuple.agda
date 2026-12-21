@@ -10,7 +10,7 @@ infix 3 _×_ _×_×_
 
 infix -1 _,_ _,_,_
 
-record _×_ (a b : Type) : Type where
+record _×_ {@0 ℓ₁ ℓ₂} (a : Type ℓ₁) (b : Type ℓ₂) : Type (ℓ₁ ⊔ ℓ₂) where
   constructor _,_
   field
     fst : a
@@ -19,7 +19,7 @@ open _×_ public
 
 {-# COMPILE AGDA2HS _×_ tuple #-}
 
-record _×_×_ (a b c : Type) : Type where
+record _×_×_ {@0 ℓ₁ ℓ₂ ℓ₃} (a : Type ℓ₁) (b : Type ℓ₂) (c : Type ℓ₃) : Type (ℓ₁ ⊔ ℓ₂ ⊔ ℓ₃) where
   no-eta-equality; pattern
   constructor _,_,_
   field
@@ -29,17 +29,22 @@ record _×_×_ (a b c : Type) : Type where
 
 {-# COMPILE AGDA2HS _×_×_ tuple #-}
 
-uncurry : (a → b → c) → a × b → c
+uncurry : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+        → (a → b → c) → a × b → c
 uncurry f (x , y) = f x y
 
-curry : (a × b → c) → a → b → c
+curry : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+      → (a × b → c) → a → b → c
 curry f x y = f (x , y)
 
-first : (a → b) → a × c → b × c
+first : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+      → (a → b) → a × c → b × c
 first f (x , y) = f x , y
 
-second : (a → b) → c × a → c × b
+second : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+       → (a → b) → c × a → c × b
 second f (x , y) = x , f y
 
-_***_ : (a → b) → (c → d) → a × c → b × d
+_***_ : ∀ {@0 ℓ₁ ℓ₂ ℓ₃ ℓ₄} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃} {@0 d : Type ℓ₄}
+      → (a → b) → (c → d) → a × c → b × d
 (f *** g) (x , y) = f x , g y
