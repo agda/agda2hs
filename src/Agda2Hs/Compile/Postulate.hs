@@ -10,7 +10,7 @@ import Agda2Hs.Compile.Utils
 import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 
 import qualified Agda2Hs.Language.Haskell as Hs
-import Agda2Hs.Language.Haskell.Utils ( pp, hsError )
+import Agda2Hs.Language.Haskell.Utils ( pp )
 
 compilePostulate :: Definition -> C [Hs.Decl ()]
 compilePostulate def = do
@@ -20,6 +20,6 @@ compilePostulate def = do
   tellDefinitionExport def
   setCurrentRange (nameBindingSite n) $ do
     ty <- compileType (unEl $ defType def)
-    let body = hsError $ "postulate: " ++ pp ty
+    body <- hsPreludeError $ "postulate: " ++ pp ty
     return [ Hs.TypeSig () [x] ty
            , Hs.FunBind () [Hs.Match () x [] (Hs.UnGuardedRhs () body) Nothing] ]

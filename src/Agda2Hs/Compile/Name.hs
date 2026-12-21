@@ -82,6 +82,8 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Float.Float"      `to` "Double"       `importing` Nothing
   , "Agda.Builtin.Bool.Bool.false"  `to` "False"        `importing` Nothing
   , "Agda.Builtin.Bool.Bool.true"   `to` "True"         `importing` Nothing
+  , "Agda.Builtin.FromString.IsString"           `to` "IsString"   `importing` Just "Data.String"
+  , "Agda.Builtin.FromString.IsString.fromString" `to` "fromString" `importing` Just "Data.String"
   , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing

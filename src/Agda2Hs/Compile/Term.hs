@@ -36,7 +36,7 @@ import Agda2Hs.Compile.Var ( compileDBVar )
 
 import qualified Agda2Hs.Language.Haskell as Hs
 import Agda2Hs.Language.Haskell.Utils
-  ( hsName, pp, eApp, hsLambda, hsUnqualName, hsVar )
+  ( hsName, pp, eApp, hsLambda, hsVar )
 
 import {-# SOURCE #-} Agda2Hs.Compile.Function ( compileClause' )
 import qualified Data.List as L
@@ -132,13 +132,17 @@ primWord64FromNat ty args = compileArgs ty args >>= \case
 -- natural number whose predecessor we want.
 predNat :: DefCompileRule
 predNat ty args = compileArgs ty args >>= \case
-  n : es' -> return $ eApp (hsVar "pred") [n] `eApp` es'
+  n : es' -> do
+    predVar <- hsPreludeVar "pred"
+    return $ eApp predVar [n] `eApp` es'
   _       -> agda2hsError "predNat must be applied to a natural number"
 
 -- | Compile the monad morphism from @MayThrow@ to @IO@ to @return@.
 runMayThrow :: DefCompileRule
 runMayThrow ty args = compileArgs ty args >>= \case
-  [x] -> return $ eApp (hsVar "return") [x]
+  [x] -> do
+    returnVar <- hsPreludeVar "return"
+    return $ eApp returnVar [x]
   _   -> agda2hsError "runMayThrow must be applied to a single argument"
 
 
@@ -269,14 +273,14 @@ compileTransparentFmap :: [Hs.Exp ()] -> C (Hs.Exp ())
 compileTransparentFmap = \case
   [f, m] -> return $ eApp f [m]
   [f]    -> return f
-  []     -> return $ hsVar "id"
+  []     -> hsPreludeVar "id"
   vs     -> unsupportedMethod vs
 
 -- | @pure x = x@ (and similarly @return@) for a transparent monad.
 compileTransparentPure :: [Hs.Exp ()] -> C (Hs.Exp ())
 compileTransparentPure = \case
   [x] -> return x
-  []  -> return $ hsVar "id"
+  []  -> hsPreludeVar "id"
   vs  -> unsupportedMethod vs
 
 -- | @mf <*> mx = mf mx@ for a transparent monad.
@@ -284,25 +288,30 @@ compileTransparentAp :: [Hs.Exp ()] -> C (Hs.Exp ())
 compileTransparentAp = \case
   [mf, mx] -> return $ eApp mf [mx]
   [mf]     -> return mf
-  []       -> return $ hsVar "id"
+  []       -> hsPreludeVar "id"
   vs       -> unsupportedMethod vs
 
 -- | @u >>= f = let x = u in seq x (f x)@ for a transparent monad, so that a
 -- possible exception thrown by @u@ is not silently discarded.
 compileTransparentBind :: Type -> [Term] -> C (Hs.Exp ())
 compileTransparentBind ty args = compileArgs ty args >>= \case
-  [u, Hs.Lambda _ [Hs.PVar _ x] v] ->
+  [u, Hs.Lambda _ [Hs.PVar _ x] v] -> do
+    seqVar <- hsPreludeVar "seq"
     return $ Hs.Let ()
       (Hs.BDecls () [Hs.PatBind () (Hs.PVar () x) (Hs.UnGuardedRhs () u) Nothing])
-      (eApp (hsVar "seq") [Hs.Var () (Hs.UnQual () x), v])
-  [u, f] -> return $ eApp (hsVar "seq") [u, eApp f [u]]
+      (eApp seqVar [Hs.Var () (Hs.UnQual () x), v])
+  [u, f] -> do
+    seqVar <- hsPreludeVar "seq"
+    return $ eApp seqVar [u, eApp f [u]]
   _      -> agda2hsError "Transparent _>>=_ must be fully applied"
 
 -- | @u >> v = seq u v@ for a transparent monad, so that a possible exception
 -- thrown by @u@ is not silently discarded.
 compileTransparentSeq :: Type -> [Term] -> C (Hs.Exp ())
 compileTransparentSeq ty args = compileArgs ty args >>= \case
-  [u, v] -> return $ eApp (hsVar "seq") [u, v]
+  [u, v] -> do
+    seqVar <- hsPreludeVar "seq"
+    return $ eApp seqVar [u, v]
   _      -> agda2hsError "Transparent _>>_ must be fully applied"
 
 unsupportedMethod :: [Hs.Exp ()] -> C a
@@ -320,8 +329,8 @@ compileTupleProjection f b wty w ty args = do
   let fields = map unDom $ _recFields def
       fieldTypes = flattenTel $ _recTel def `apply` pars
   fname <- compileTupleFields fields fieldTypes >>= \case
-    [f1,f2] | f == f1 -> return $ hsName "fst"
-            | f == f2 -> return $ hsName "snd"
+    [f1,f2] | f == f1 -> hsPreludeName "fst"
+            | f == f2 -> hsPreludeName "snd"
             | otherwise -> __IMPOSSIBLE__
     fs' -> agda2hsStringError $
       "cannot project from tuple with " ++ show (size fs') ++ " fields"
@@ -370,56 +379,70 @@ specialClassFunction f = specialClassFunctionM (pure . f)
 specialClassFunctionM :: ([Hs.Exp ()] -> C (Hs.Exp ())) -> ProjCompileRule
 specialClassFunctionM f _ w ty args = checkInstance w >> (f =<< compileArgs ty args)
 
-specialClassFunction1 :: Hs.Exp () -> (Hs.Exp () -> Hs.Exp ()) -> ProjCompileRule
-specialClassFunction1 v f = specialClassFunction $ \case
-  (a : es) -> f a `eApp` es
-  []       -> v
+specialPreludeFunction1 :: String -> (Hs.Exp () -> Hs.Exp ()) -> ProjCompileRule
+specialPreludeFunction1 name f = specialClassFunctionM $ \args -> case args of
+  (a : es) -> pure $ f a `eApp` es
+  []       -> hsPreludeVar name
 
-specialClassFunction2 :: Hs.Exp () -> (Hs.Exp () -> Hs.Exp () -> Hs.Exp ()) -> ProjCompileRule
-specialClassFunction2 v f = specialClassFunction $ \case
-  (a : b : es) -> f a b `eApp` es
-  es           -> v `eApp` es
+specialPreludeFunction2 :: String -> (Hs.Exp () -> Hs.Exp () -> Hs.Exp ()) -> ProjCompileRule
+specialPreludeFunction2 name f = specialClassFunctionM $ \args -> case args of
+  (a : b : es) -> pure $ f a b `eApp` es
+  es           -> (`eApp` es) <$> hsPreludeVar name
 
-specialClassFunction3 :: Hs.Exp () -> (Hs.Exp () -> Hs.Exp () -> Hs.Exp () -> Hs.Exp ()) -> ProjCompileRule
-specialClassFunction3 v f = specialClassFunction $ \case
-  (a : b : c : es) -> f a b c `eApp` es
-  es               -> v `eApp` es
+specialPreludeFunction3 :: String -> (Hs.Exp () -> Hs.Exp () -> Hs.Exp () -> Hs.Exp ()) -> ProjCompileRule
+specialPreludeFunction3 name f = specialClassFunctionM $ \args -> case args of
+  (a : b : c : es) -> pure $ f a b c `eApp` es
+  es               -> (`eApp` es) <$> hsPreludeVar name
 
 -- Note: currently the second (instance) argument {{_ : Constraint n}}
 -- is compiled and then dropped here, ideally it would not be compiled
 -- at all.
 fromNat :: ProjCompileRule
-fromNat = specialClassFunction2 (hsVar "fromIntegral") $ \v _ -> case v of
-  n@Hs.Lit{} -> n
-  v          -> hsVar "fromIntegral" `eApp` [v]
+fromNat = specialClassFunctionM $ \args -> do
+  let convert v = case v of
+        n@Hs.Lit{} -> pure n
+        v          -> (`eApp` [v]) <$> hsPreludeVar "fromIntegral"
+  case args of
+    (v : _ : es) -> (`eApp` es) <$> convert v
+    es           -> (`eApp` es) <$> hsPreludeVar "fromIntegral"
 
 mkEnumFrom :: ProjCompileRule
-mkEnumFrom = specialClassFunction1 (hsVar "enumFrom") $ Hs.EnumFrom ()
+mkEnumFrom = specialPreludeFunction1 "enumFrom" (Hs.EnumFrom ())
 
 mkEnumFromTo :: ProjCompileRule
-mkEnumFromTo = specialClassFunction2 (hsVar "enumFromTo") $ Hs.EnumFromTo ()
+mkEnumFromTo = specialPreludeFunction2 "enumFromTo" (Hs.EnumFromTo ())
 
 mkEnumFromThen :: ProjCompileRule
-mkEnumFromThen = specialClassFunction2 (hsVar "enumFromThen") $ Hs.EnumFromThen ()
+mkEnumFromThen = specialPreludeFunction2 "enumFromThen" (Hs.EnumFromThen ())
 
 mkEnumFromThenTo :: ProjCompileRule
-mkEnumFromThenTo = specialClassFunction3 (hsVar "enumFromThenTo") $ Hs.EnumFromThenTo ()
+mkEnumFromThenTo = specialPreludeFunction3 "enumFromThenTo" (Hs.EnumFromThenTo ())
 
 -- Same comment as for fromNat
 fromNeg :: ProjCompileRule
-fromNeg = specialClassFunction2 negFromIntegral $ \v _ -> case v of
-  n@Hs.Lit{} -> Hs.NegApp () n
-  v          -> negFromIntegral `eApp` [v]
-  where
-    negFromIntegral = hsVar "negate" `o` hsVar "fromIntegral"
-    -- TODO: move this to HsUtils
-    f `o` g = Hs.InfixApp () f (Hs.QVarOp () $ hsUnqualName "_._") g
+fromNeg = specialClassFunctionM $ \args -> do
+  let negFromIntegral = do
+        negateVar <- hsPreludeVar "negate"
+        fromIntegral <- hsPreludeVar "fromIntegral"
+        dot <- hsPreludeName "_._"
+        pure $ Hs.InfixApp () negateVar (Hs.QVarOp () $ Hs.UnQual () dot) fromIntegral
+      convert v = case v of
+        n@Hs.Lit{} -> pure $ Hs.NegApp () n
+        v          -> (`eApp` [v]) <$> negFromIntegral
+  case args of
+    (v : _ : es) -> (`eApp` es) <$> convert v
+    es           -> (`eApp` es) <$> negFromIntegral
 
 -- Same comment as for fromNat
 fromString :: ProjCompileRule
-fromString = specialClassFunction2 (hsVar "fromString") $ \v _ -> case v of
-  s@Hs.Lit{} -> s
-  v          -> hsVar "fromString" `eApp` [v]
+fromString = specialClassFunctionM $ \args -> do
+  let fromStringVar = hsModuleVar "Data.String" "fromString"
+      convert v = case v of
+        s@Hs.Lit{} -> pure s
+        v          -> (`eApp` [v]) <$> fromStringVar
+  case args of
+    (v : _ : es) -> (`eApp` es) <$> convert v
+    es           -> (`eApp` es) <$> fromStringVar
 
 -- | Compile monadic bind operator _>>=_ to Haskell do notation. For a
 -- transparent monad it is instead compiled to the identity monad.
@@ -431,7 +454,9 @@ monadBind _ w ty args = do
         [u, Hs.Lambda _ [p] v] -> pure $ bind' u p v
         [u, Hs.LCase () [Hs.Alt () p (Hs.UnGuardedRhs () v) Nothing]] ->
           decrementLCase >> return (bind' u p v)
-        vs -> pure $ hsVar "_>>=_" `eApp` vs)
+        vs -> do
+          bindVar <- hsPreludeVar "_>>=_"
+          pure $ bindVar `eApp` vs)
   where
     bind' :: Hs.Exp () -> Hs.Pat () -> Hs.Exp () -> Hs.Exp ()
     bind' u p v =
@@ -452,7 +477,9 @@ monadSeq _ w ty args =
           return $ case v of
             Hs.Do _ stmts -> Hs.Do () (stmt1 : stmts)
             _             -> Hs.Do () [stmt1, Hs.Qualifier () v]
-        vs -> return $ hsVar "_>>_" `eApp` vs)
+        vs -> do
+          seqVar <- hsPreludeVar "_>>_"
+          return $ seqVar `eApp` vs)
 
 
 -- * Compilation of constructors
@@ -492,7 +519,7 @@ compileErasedApp ty args = do
   reportSDoc "agda2hs.compile.term" 12 $ text "Args" <+> prettyTCM args
   reportSDoc "agda2hs.compile.term" 12 $ text "Type" <+> prettyTCM ty
   compileArgs ty args >>= \case
-    []  -> return $ hsVar "id"
+    []  -> hsPreludeVar "id"
     [v] -> return v
     _   -> __IMPOSSIBLE__
 
@@ -633,13 +660,14 @@ compileLam ty argi abs = do
 
     addContext ctxElt $ do
       x <- compileDBVar 0
-      compileTerm (absBody cod) (absBody abs) <&> \case
+      compileTerm (absBody cod) (absBody abs) >>= \case
         Hs.InfixApp () a op b | a == hsVar x ->
-          if pp op == "-" then -- Jesper: no right section for minus, as Haskell parses this as negation!
-            Hs.LeftSection () b (Hs.QConOp () $ Hs.UnQual () $ hsName "subtract")
+          if pp op == "-" then do -- Jesper: no right section for minus, as Haskell parses this as negation!
+            subtractVar <- hsPreludeName "subtract"
+            pure $ Hs.LeftSection () b (Hs.QConOp () $ Hs.UnQual () subtractVar)
           else
-            Hs.RightSection () op b -- System-inserted visible lambdas can only come from sections
-        body -> hsLambda x body
+            pure $ Hs.RightSection () op b -- System-inserted visible lambdas can only come from sections
+        body -> pure $ hsLambda x body
 
 
 -- | Compile the application of a function definition marked as inlinable.

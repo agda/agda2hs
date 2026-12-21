@@ -5,6 +5,7 @@ import Control.Monad.IO.Class ( MonadIO(liftIO) )
 
 import Data.Bifunctor ( bimap )
 import Data.Function ( on )
+import Data.Generics ( listify )
 import Data.List ( sortBy, nub, unzip5 )
 import Data.Maybe ( fromMaybe )
 import qualified Data.Map as Map
@@ -76,7 +77,16 @@ writeModule genv menv isMain m outs = do
       imps = concat impss
       exps = concat expss
       exts = concat extss
-      usedPreludeNames = Map.unionsWith Set.union namess
+      -- Only import the Prelude names that actually occur in the generated
+      -- declarations. Names from terms that were compiled and then discarded
+      -- (such as proof arguments of primitive class methods) may have been
+      -- recorded in the usage map, but must not end up in the import list.
+      declNames = Set.fromList
+        (listify (const True) [ ds | def <- cdefs, (_, ds) <- def ] :: [Hs.Name ()])
+      usedPreludeNames = Map.filterWithKey keepName
+        (Map.unionsWith Set.union namess)
+      keepName parent cons =
+        parent `Set.member` declNames || any (`Set.member` declNames) (Set.toList cons)
 
   write <- pure (hsModuleKind m == AgdaModule) `and2M`
     orM [pure $ not (null code && null defs), pure $ isMain == IsMain, hasHaskellExports m]

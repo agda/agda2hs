@@ -54,7 +54,7 @@ import qualified Data.List as L
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 
 import Agda2Hs.Language.Haskell.Utils
-  ( validVarName, validTypeName, validConName, hsName )
+  ( validVarName, validTypeName, validConName, hsName, hsModuleName, eApp )
 
 agda2hsError :: (HasCallStack, MonadTCError m) => Doc -> m a
 agda2hsError msg = typeError $ CustomBackendError "agda2hs" msg
@@ -497,6 +497,41 @@ tellUsedPreludeName name = tell $ CompileOutput [] [] [] (M.singleton name mempt
 tellUsedPreludeConstructor :: Hs.Name () -> Hs.Name () -> C ()
 tellUsedPreludeConstructor parent con =
   tell $ CompileOutput [] [] [] (M.singleton parent (S.singleton con))
+
+-- | Construct a Prelude name (e.g. one emitted by a compiler rule) and record
+-- that it is used from the Prelude.
+hsPreludeName :: String -> C (Hs.Name ())
+hsPreludeName s = do
+  let n = hsName s
+  tellUsedPreludeName n
+  pure n
+
+-- | Construct a variable referring to a Prelude name, recording its use.
+hsPreludeVar :: String -> C (Hs.Exp ())
+hsPreludeVar s = do
+  n <- hsPreludeName s
+  pure $ Hs.Var () (Hs.UnQual () n)
+
+-- | Construct a call to @undefined@, recording its use.
+hsPreludeUndefined :: C (Hs.Exp ())
+hsPreludeUndefined = hsPreludeVar "undefined"
+
+-- | Construct a call to @error@ with the given message, recording its use.
+hsPreludeError :: String -> C (Hs.Exp ())
+hsPreludeError s = do
+  err <- hsPreludeVar "error"
+  pure $ err `eApp` [Hs.strE s]
+
+-- | Construct an unqualified variable from a specific module, recording the
+-- import of that name.
+hsModuleVar :: String -> String -> C (Hs.Exp ())
+hsModuleVar mod s = do
+  let n = hsName s
+      imp = Import (hsModuleName mod) (Unqualified Nothing) Nothing
+              (NamespacedName (Hs.NoNamespace ()) n) noRange
+  tellImport imp
+  tellTypeOperatorsImport imp
+  pure $ Hs.Var () (Hs.UnQual () n)
 
 -- | Record the classes mentioned in a deriving clause as used Prelude names,
 -- so that they are imported when the Prelude import is restricted by a `using`
