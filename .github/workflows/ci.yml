@@ -11,6 +11,7 @@ on:
       - 'agda2hs.cabal'
       - 'cabal.project'
       - 'Makefile'
+      - 'stack-*.yaml'
       - '.github/workflows/**.yml'
     branches: [master]
   push:
@@ -22,6 +23,7 @@ on:
       - 'agda2hs.cabal'
       - 'cabal.project'
       - 'Makefile'
+      - 'stack-*.yaml'
       - '.github/workflows/**.yml'
     branches: [master]
 
@@ -107,3 +109,37 @@ jobs:
       with:
         path: ${{ steps.setup-haskell-cabal.outputs.cabal-store }}
         key:  ${{ steps.cache.outputs.cache-primary-key }}
+
+  stack:
+    name: stack / ghc 9.12.4
+    # Only check that the Stack configuration builds; tests are run by the Cabal job.
+    runs-on: ubuntu-latest
+    env:
+      STACK_YAML: stack-9.12.4.yaml
+    steps:
+    - uses: actions/checkout@v6
+
+    - uses: haskell-actions/setup@v2
+      id: setup-haskell-stack
+      name: Setup Haskell
+      with:
+        ghc-version: 9.12.4
+        enable-stack: true
+
+    - uses: actions/cache/restore@v4
+      name: Restore cached Stack root
+      id: cache-stack
+      with:
+        path: ${{ steps.setup-haskell-stack.outputs.stack-root }}
+        key: ${{ runner.os }}-stack-${{ hashFiles('stack-*.yaml') }}
+        restore-keys: ${{ runner.os }}-stack-
+
+    - name: Build with Stack
+      run: stack --stack-yaml "$STACK_YAML" --system-ghc --no-terminal build
+
+    - uses: actions/cache/save@v4
+      name: Cache Stack root
+      if: always() && steps.cache-stack.outputs.cache-hit != 'true'
+      with:
+        path: ${{ steps.setup-haskell-stack.outputs.stack-root }}
+        key: ${{ steps.cache-stack.outputs.cache-primary-key }}
