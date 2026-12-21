@@ -83,11 +83,11 @@ neg-inv-word : ∀ (x : Word) → addWord x (negateWord x) ≡ 0
 neg-inv-word x =
   begin
     x +ʷ negateWord x
-  ≡˘⟨ cong (λ w → w +ʷ negateWord x) (n2w∘w2n≡id x) ⟩
+  ≡⟨ cong (λ w → w +ʷ negateWord x) (n2w∘w2n≡id x) ⟨
     n2w (w2n x) +ʷ negateWord x
   ≡⟨⟩
     n2w (w2n x) +ʷ n2w (monusNat 2⁶⁴ (w2n x))
-  ≡˘⟨ n2w-+-hom (w2n x) (monusNat 2⁶⁴ (w2n x)) ⟩
+  ≡⟨ n2w-+-hom (w2n x) (monusNat 2⁶⁴ (w2n x)) ⟨
     n2w (w2n x + monusNat 2⁶⁴ (w2n x))
   ≡⟨ cong n2w (x+[y-x]≡y (w2n x) 2⁶⁴ (bounded x)) ⟩
     n2w 2⁶⁴

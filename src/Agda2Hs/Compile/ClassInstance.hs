@@ -45,18 +45,6 @@ disableCopatterns :: C a -> C a
 disableCopatterns = local $ \e -> e { copatternsEnabled = False }
 
 
--- | Enable the appropriate extensions for a given Haskell deriving strategy.
-enableStrategy :: Maybe (Hs.DerivStrategy ()) -> C ()
-enableStrategy Nothing = return ()
-enableStrategy (Just s) = do
-  tellExtension Hs.DerivingStrategies
-  case s of
-    Hs.DerivStock ()    -> return () -- is included in GHC
-    Hs.DerivAnyclass () -> tellExtension Hs.DeriveAnyClass -- since 7.10.1
-    Hs.DerivNewtype ()  -> tellExtension Hs.GeneralizedNewtypeDeriving -- since 6.8.1.
-    Hs.DerivVia () t    -> tellExtension Hs.DerivingVia -- since 8.6.1
-
-
 compileInstance :: InstanceTarget -> Definition -> C (Hs.Decl ())
 
 compileInstance (ToDerivation strategy) def@Defn{..} =
