@@ -111,11 +111,11 @@ jobs:
         key:  ${{ steps.cache.outputs.cache-primary-key }}
 
   stack:
-    name: stack / ghc 9.12.4
+    name: stack / ghc 9.12.5
     # Only check that the Stack configuration builds; tests are run by the Cabal job.
     runs-on: ubuntu-latest
     env:
-      STACK_YAML: stack-9.12.4.yaml
+      STACK_YAML: stack-9.12.5.yaml
     steps:
     - uses: actions/checkout@v6
 
@@ -123,7 +123,7 @@ jobs:
       id: setup-haskell-stack
       name: Setup Haskell
       with:
-        ghc-version: 9.12.4
+        ghc-version: 9.12.5
         enable-stack: true
 
     - uses: actions/cache/restore@v4
