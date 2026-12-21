@@ -1,0 +1,4 @@
+rewrites:
+  - from: "RewriteTypeOperator._⊕_"
+    to: "_:~:_"
+    importing: "Data.Type.Equality"
