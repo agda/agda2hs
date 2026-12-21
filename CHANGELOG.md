@@ -17,6 +17,12 @@ Changes to agda2hs
   as type variables or builtin equality) are not imported. The `prelude`
   section of the configuration file takes precedence over these directives
   (see issue #356).
+  Names synthesized by the compiler (such as `id`, `seq`, `error`, tuple
+  projections, and numeric or enum helpers) are recorded as well, constructors
+  are grouped under their parent type in `using` lists, and the qualifier or
+  alias of a single aliased Prelude import is preserved. Nested module imports,
+  multiple imports with different aliases, individual `renaming` directives, and
+  imports in foreign Haskell blocks are not analyzed further.
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the full list of changes.
 

@@ -28,13 +28,16 @@ data-files:
     test/Succeed/succeed.agda-lib
     test/Succeed/*.agda
     test/Succeed/*.hs
+    test/Succeed/*.yaml
     test/Succeed/**/*.agda
     test/Succeed/**/*.hs
+    test/Succeed/**/*.yaml
     test/Fail/*.agda
     test/Fail/*.err
     test/Warn/warn.agda-lib
     test/Warn/*.agda
     test/Warn/*.warn
+    test/Warn/*.yaml
 
 source-repository head
   type:     git
