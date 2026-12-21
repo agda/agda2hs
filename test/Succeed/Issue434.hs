@@ -1,5 +1,5 @@
 module Issue434
-  (needsTrue, needsFalse, whenProof, unlessProof, testJoin, testFilterM, testMapAndUnzipM, testZipWithM, testZipWithM_, testFoldM, testFoldM_, testReplicateM, testReplicateM_, testGuard, testMfilter, testMsum, testForM, testForM_, testLiftM, testAp, testBangMap, testKleisli, testKleisli')
+  (needsTrue, needsFalse, whenProof, unlessProof, empty, testJoin, testFilterM, testMapAndUnzipM, testZipWithM, testZipWithM_, testFoldM, testFoldM_, testReplicateM, testReplicateM_, testGuard, testMfilter, testMsum, testForM, testForM_, testLiftM, testAp, testBangMap, testKleisli, testKleisli')
 where
 
 import Control.Monad (ap, filterM, foldM, foldM_, guard, join, liftM, mapAndUnzipM, mfilter, replicateM, replicateM_, unless, when, zipWithM, zipWithM_, (<$!>), (<=<), (>=>))
@@ -17,6 +17,9 @@ whenProof b = when b (needsTrue b)
 
 unlessProof :: Bool -> Maybe ()
 unlessProof b = unless b (needsFalse b)
+
+empty :: Maybe Int
+empty = Nothing
 
 testJoin :: Maybe (Maybe Int) -> Maybe Int
 testJoin = join

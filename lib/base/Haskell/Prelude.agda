@@ -59,13 +59,13 @@ _<$>_ = Haskell.Data.Functor._<$>_
 -------------------------------------------------
 
 open import Haskell.Prim.Applicative public  hiding (module Instances)
-open import Haskell.Prim.Alternative public  hiding (module Instances)
+open import Haskell.Prim.Alternative public  using (Alternative)
 
 -------------------------------------------------
 
 open import Haskell.Prim.Monad public  hiding (module Instances)
 open import Haskell.Prim.MonadFail public  hiding (module Instances)
-open import Haskell.Prim.MonadPlus public  hiding (module Instances)
+open import Haskell.Prim.MonadPlus public  using (MonadPlus)
 
 infixr 1 _=<<_
 _=<<_ : ⦃ Monad m ⦄ → (a → m b) → m a → m b

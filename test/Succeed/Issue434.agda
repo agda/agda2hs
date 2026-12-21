@@ -18,6 +18,10 @@ unlessProof : Bool → Maybe ⊤
 unlessProof b = unless b (λ {p} → needsFalse b {p})
 {-# COMPILE AGDA2HS unlessProof #-}
 
+empty : Maybe Int
+empty = Nothing
+{-# COMPILE AGDA2HS empty #-}
+
 testJoin : Maybe (Maybe Int) → Maybe Int
 testJoin = join
 {-# COMPILE AGDA2HS testJoin #-}
