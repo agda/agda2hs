@@ -24,15 +24,15 @@ open import Haskell.Prim.Word
 --    minBound and maxBound. Unbounded enums do not support enumFrom
 --    and enumFromThen (since they return infinite lists).
 
-@0 IfBoundedBelow : Maybe (BoundedBelow a) → (⦃ BoundedBelow a ⦄ → Type) → Type
+@0 IfBoundedBelow : ∀ {@0 ℓ} {a : Type ℓ} → Maybe (BoundedBelow a) → (⦃ BoundedBelow a ⦄ → Type) → Type
 IfBoundedBelow Nothing  k = ⊤
 IfBoundedBelow (Just i) k = k ⦃ i ⦄
 
-@0 IfBoundedAbove : Maybe (BoundedAbove a) → (⦃ BoundedAbove a ⦄ → Type) → Type
+@0 IfBoundedAbove : ∀ {@0 ℓ} {a : Type ℓ} → Maybe (BoundedAbove a) → (⦃ BoundedAbove a ⦄ → Type) → Type
 IfBoundedAbove Nothing  k = ⊤
 IfBoundedAbove (Just i) k = k ⦃ i ⦄
 
-record Enum (a : Type) : Type₁ where
+record Enum {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
   field
     BoundedBelowEnum : Maybe (BoundedBelow a)
     BoundedAboveEnum : Maybe (BoundedAbove a)

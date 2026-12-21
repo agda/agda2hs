@@ -13,7 +13,7 @@ open import Haskell.Prim.Tuple
 --------------------------------------------------
 -- RealFloat
 
-record RealFloat (a : Type) : Type₁ where
+record RealFloat {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
   field
     overlap ⦃ realFrac ⦄ : RealFrac a
     overlap ⦃ floating ⦄ : Floating a

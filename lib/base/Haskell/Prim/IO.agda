@@ -5,7 +5,7 @@ open import Haskell.Prim.Show
 open import Haskell.Prim.String
 
 
-postulate IO : ∀{a} → Type a → Type a
+postulate IO : ∀ {@0 ℓ} → Type ℓ → Type ℓ
 
 FilePath = String
 
@@ -28,7 +28,8 @@ postulate
   appendFile     : FilePath → String → IO ⊤
 
   -- For instance definitions
-  returnIO       : a → IO a
-  bindIO         : IO a → (a → IO b) → IO b
-  failIO         : String → IO a
-  mplusIO        : IO a → IO a → IO a
+  returnIO       : ∀ {@0 ℓ} {@0 a : Type ℓ} → a → IO a
+  bindIO         : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂}
+                 → IO a → (a → IO b) → IO b
+  failIO         : ∀ {@0 ℓ} {@0 a : Type ℓ} → String → IO a
+  mplusIO        : ∀ {@0 ℓ} {@0 a : Type ℓ} → IO a → IO a → IO a

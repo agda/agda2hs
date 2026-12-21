@@ -10,6 +10,15 @@ Additions to the agda2hs Prelude
 --------------------------------
 
 
+Changes to the agda2hs Prelude
+------------------------------
+
+- Made the polymorphic primitive definitions in `Haskell.Prim` and
+  `Haskell.Prim.*` universe-polymorphic where possible. This includes the
+  basic functions, `Maybe`, `Either`, tuples, `Strict`, `Ratio`, `IO`, and
+  the type classes for element types. Tuple compilation also now ignores
+  erased universe arguments (see issue #221).
+
 Fixed issues
 ------------
 

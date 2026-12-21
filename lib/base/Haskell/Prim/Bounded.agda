@@ -13,15 +13,15 @@ open import Haskell.Prim.Word
 --------------------------------------------------------------------------------
 -- Bounded
 
-record BoundedBelow (a : Type) : Type where
+record BoundedBelow {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     minBound : a
 
-record BoundedAbove (a : Type) : Type where
+record BoundedAbove {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     maxBound : a
 
-record Bounded (a : Type) : Type where
+record Bounded {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     overlap ⦃ below ⦄ : BoundedBelow a
     overlap ⦃ above ⦄ : BoundedAbove a
@@ -33,7 +33,7 @@ open BoundedAbove ⦃...⦄ public
 
 module Instances where
   instance
-    iBounded : ⦃ BoundedBelow a ⦄ → ⦃ BoundedAbove a ⦄ → Bounded a
+    iBounded : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ BoundedBelow a ⦄ → ⦃ BoundedAbove a ⦄ → Bounded a
     iBounded .Bounded.below = it
     iBounded .Bounded.above = it
 
@@ -67,17 +67,17 @@ module Instances where
     iBoundedAboveUnit : BoundedAbove ⊤
     iBoundedAboveUnit .maxBound = tt
 
-    iBoundedBelowTuple₂ : ⦃ BoundedBelow a ⦄ → ⦃ BoundedBelow b ⦄
+    iBoundedBelowTuple₂ : ∀ {@0 ℓ} {a b : Type ℓ} → ⦃ BoundedBelow a ⦄ → ⦃ BoundedBelow b ⦄
                         → BoundedBelow (a × b)
     iBoundedBelowTuple₂ .minBound = minBound , minBound
-    iBoundedAboveTuple₂ : ⦃ BoundedAbove a ⦄ → ⦃ BoundedAbove b ⦄
+    iBoundedAboveTuple₂ : ∀ {@0 ℓ} {a b : Type ℓ} → ⦃ BoundedAbove a ⦄ → ⦃ BoundedAbove b ⦄
                         → BoundedAbove (a × b)
     iBoundedAboveTuple₂ .maxBound = maxBound , maxBound
 
-    iBoundedBelowTuple₃ : ⦃ BoundedBelow a ⦄ → ⦃ BoundedBelow b ⦄ → ⦃ BoundedBelow c ⦄
+    iBoundedBelowTuple₃ : ∀ {@0 ℓ} {a b c : Type ℓ} → ⦃ BoundedBelow a ⦄ → ⦃ BoundedBelow b ⦄ → ⦃ BoundedBelow c ⦄
                         → BoundedBelow (a × b × c)
     iBoundedBelowTuple₃ .minBound = minBound , minBound , minBound
-    iBoundedAboveTuple₃ : ⦃ BoundedAbove a ⦄ → ⦃ BoundedAbove b ⦄ → ⦃ BoundedAbove c ⦄
+    iBoundedAboveTuple₃ : ∀ {@0 ℓ} {a b c : Type ℓ} → ⦃ BoundedAbove a ⦄ → ⦃ BoundedAbove b ⦄ → ⦃ BoundedAbove c ⦄
                         → BoundedAbove (a × b × c)
     iBoundedAboveTuple₃ .maxBound = maxBound , maxBound , maxBound
 

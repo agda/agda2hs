@@ -9,7 +9,7 @@ open import Haskell.Prim.Fractional
 --------------------------------------------------
 -- Floating
 
-record Floating (a : Type) : Type₁ where
+record Floating {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
   infixr 8 _**_   -- Haskell: infixr 8 **
   field
     overlap ⦃ fractional ⦄ : Fractional a

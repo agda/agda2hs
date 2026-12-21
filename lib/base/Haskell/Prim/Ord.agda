@@ -41,7 +41,7 @@ instance
 --------------------------------------------------------------------------------
 -- Ord
 
-record Ord (a : Type) : Type where
+record Ord {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     compare : a → a → Ordering
     _<_  : a → a → Bool
@@ -54,7 +54,7 @@ record Ord (a : Type) : Type where
 
   infix 4 _<_ _>_ _<=_ _>=_
 
-record OrdFromCompare (a : Type) : Type where
+record OrdFromCompare {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     compare : a → a → Ordering
     overlap ⦃ super ⦄ : Eq a
@@ -77,7 +77,7 @@ record OrdFromCompare (a : Type) : Type where
   min  : a → a → a
   min x y = if compare x y == GT then y else x
 
-record OrdFromLessThan (a : Type) : Type where
+record OrdFromLessThan {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     _<_ : a → a → Bool
     overlap ⦃ super ⦄ : Eq a

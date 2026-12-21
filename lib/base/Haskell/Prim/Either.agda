@@ -7,11 +7,12 @@ open import Haskell.Prim.Bool
 --------------------------------------------------
 -- Either
 
-data Either (a b : Type) : Type where
+data Either {@0 ℓ} (a b : Type ℓ) : Type ℓ where
   Left  : a → Either a b
   Right : b → Either a b
 
-either : (a → c) → (b → c) → Either a b → c
+either : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₁} {@0 c : Type ℓ₂}
+       → (a → c) → (b → c) → Either a b → c
 either f g (Left  x) = f x
 either f g (Right y) = g y
 

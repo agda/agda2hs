@@ -10,7 +10,7 @@ open import Haskell.Prim.Rational
 --------------------------------------------------
 -- Fractional
 
-record Fractional (a : Type) : Type₁ where
+record Fractional {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
   field
     overlap ⦃ num ⦄ : Num a
 
