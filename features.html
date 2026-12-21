@@ -713,6 +713,27 @@ used to define fields of typeclass instances, for example:</p>
 <span class="w">                </span><span class="kr">deriving</span><span class="w"> </span><span class="p">(</span><span class="kt">Read</span><span class="p">)</span>
 </pre></div>
 </div>
+<p>A deriving strategy (<code class="docutils literal notranslate"><span class="pre">stock</span></code>, <code class="docutils literal notranslate"><span class="pre">newtype</span></code>, <code class="docutils literal notranslate"><span class="pre">anyclass</span></code>, or <code class="docutils literal notranslate"><span class="pre">via</span></code>) can also be
+specified in the deriving clause:</p>
+<p>Agda:</p>
+<div class="highlight-agda notranslate"><div class="highlight"><pre><span></span><span class="kr">record</span><span class="w"> </span>B<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Type<span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="kr">no-eta-equality</span>
+<span class="w">  </span><span class="kr">field</span>
+<span class="w">    </span><span class="nf">unB</span><span class="w"> </span><span class="ow">:</span><span class="w"> </span>Bool
+
+<span class="cm">{-# COMPILE AGDA2HS B newtype deriving newtype (Eq, Show) #-}</span>
+</pre></div>
+</div>
+<p>Haskell:</p>
+<div class="highlight-hs notranslate"><div class="highlight"><pre><span></span><span class="cm">{-# LANGUAGE DerivingStrategies, GeneralizedNewtypeDeriving #-}</span>
+
+<span class="kr">newtype</span><span class="w"> </span><span class="kt">B</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">B</span><span class="p">{</span><span class="n">unB</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Bool</span><span class="p">}</span>
+<span class="w">              </span><span class="kr">deriving</span><span class="w"> </span><span class="kr">newtype</span><span class="w"> </span><span class="p">(</span><span class="kt">Eq</span><span class="p">,</span><span class="w"> </span><span class="kt">Show</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Agda2hs automatically enables the required Haskell language extensions
+(<code class="docutils literal notranslate"><span class="pre">DerivingStrategies</span></code>, <code class="docutils literal notranslate"><span class="pre">GeneralizedNewtypeDeriving</span></code>, <code class="docutils literal notranslate"><span class="pre">DeriveAnyClass</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">DerivingVia</span></code>) when a deriving strategy is used.</p>
 <p>It is also possible to include a standalone <code class="docutils literal notranslate"><span class="pre">deriving</span></code> clause which makes the instance available on the Agda side by</p>
 <ul class="simple">
 <li><p>adding the <code class="docutils literal notranslate"><span class="pre">derive</span></code> pragma to an implemented instance,</p></li>
@@ -765,7 +786,7 @@ used to define fields of typeclass instances, for example:</p>
 <span class="kr">deriving</span><span class="w"> </span><span class="kr">instance</span><span class="w"> </span><span class="p">(</span><span class="kt">Eq</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="ow">=&gt;</span><span class="w"> </span><span class="kt">Eq</span><span class="w"> </span><span class="p">(</span><span class="kt">Optional</span><span class="w"> </span><span class="n">a</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Or even with deriving strategies, by specifying them within the derive pragma (Agda2HS will also automatically set the language flags):</p>
+<p>Or even with deriving strategies, by specifying them within the derive pragma (<code class="docutils literal notranslate"><span class="pre">stock</span></code>, <code class="docutils literal notranslate"><span class="pre">newtype</span></code>, <code class="docutils literal notranslate"><span class="pre">anyclass</span></code>, or <code class="docutils literal notranslate"><span class="pre">via</span></code> followed by a type; Agda2HS will also automatically set the language flags):</p>
 <p>Agda:</p>
 <div class="highlight-agda notranslate"><div class="highlight"><pre><span></span><span class="kr">postulate</span><span class="w"> </span><span class="kr">instance</span><span class="w"> </span>iPlanetShow<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Show<span class="w"> </span>Planet
 
