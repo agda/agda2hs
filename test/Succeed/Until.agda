@@ -1,6 +1,6 @@
 module Until where
 
-open import Haskell.Prelude
+open import Haskell.Prelude.Sized
 
 countUp : Int
 countUp = until (_>= 10) (_+ 1) 0

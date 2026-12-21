@@ -1,4 +1,4 @@
 name: example-proofs
 include: .
 depend: agda2hs, standard-library
-flags: --sized-types --erasure --no-projection-like
+flags: --erasure --no-projection-like

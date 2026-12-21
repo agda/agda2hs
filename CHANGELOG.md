@@ -4,18 +4,24 @@ Release notes for agda2hs v1.6
 Changes to agda2hs
 ------------------
 
-- `Haskell.Prelude` now re-exports `Haskell.Extra.Delay`, so projects importing
-  the Prelude must enable the `--sized-types` flag of Agda.
+- `Haskell.Prelude.Sized` is mapped to the Haskell Prelude like
+  `Haskell.Prelude`, so generated Haskell code drops imports and reexports of
+  the sized module and uses the corresponding Prelude names unqualified.
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the full list of changes.
 
 Additions to the agda2hs Prelude
 --------------------------------
 
-- Added `until` to `Haskell.Prelude`, implemented using `Haskell.Extra.Delay`.
-  The associated `delayUntil` computation terminates when the predicate
-  eventually holds, witnessed by an erased `HasResult` proof. Concrete calls
-  can find this proof by instance search (see issue #515).
+- Added `until` to the new module `Haskell.Prelude.Sized`, implemented using
+  `Haskell.Extra.Delay`. The associated `delayUntil` computation terminates
+  when the predicate eventually holds, witnessed by an erased `HasResult`
+  proof. Concrete calls can find this proof by instance search (see issue
+  #515). Modules importing `Haskell.Prelude.Sized` need the `--sized-types`
+  flag; `Haskell.Prelude` itself remains usable without it.
+- The `HasResult` constructors in `Haskell.Extra.Delay` are now instances, so
+  termination proofs for concrete `Delay` computations can be found by instance
+  search.
 
 Fixed issues
 ------------

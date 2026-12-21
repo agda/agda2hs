@@ -2,4 +2,4 @@ name: agda2hs-containers
 include: agda
 depend:
   agda2hs-base
-flags: --sized-types --erasure --no-import-sorts --no-projection-like
+flags: --erasure --no-import-sorts --no-projection-like

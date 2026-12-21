@@ -1,4 +1,4 @@
-{-# OPTIONS --no-auto-inline --sized-types #-}
+{-# OPTIONS --no-auto-inline #-}
 
 module Haskell.Prelude where
 
@@ -44,7 +44,6 @@ open import Haskell.Prim.Real           public
 open import Haskell.Prim.RealFloat      public
 open import Haskell.Prim.RealFrac       public
 
-open import Haskell.Extra.Delay        public
 
 import Haskell.Data.Functor
 import Haskell.Control.Monad
@@ -260,13 +259,6 @@ seq = const id
 asTypeOf : a → a → a
 asTypeOf x _ = x
 
--- Terminates when @p@ holds after finitely many applications of @f@.
--- The result is witnessed by an erased @HasResult@ proof of the associated
--- 'Delay' computation.
-until : (p : a → Bool) → (f : a → a) → (x : a)
-      → {@0 y : a} → @0 ⦃ HasResult y (delayUntil p f x) ⦄ → a
-until p f x {{pr}} = runDelay (delayUntil p f x) pr
-
 undefined : {@0 @(tactic absurd) i : ⊥} → a
 undefined {i = ()}
 
@@ -281,6 +273,10 @@ errorWithoutStackTrace {i = ()} err
 
 coerce : @0 a ≡ b → a → b
 coerce refl x = x
+
+IsJust : Maybe a → Type
+IsJust Nothing  = ⊥
+IsJust (Just _) = ⊤
 
 -------------------------------------------------
 -- Instance re-exports
