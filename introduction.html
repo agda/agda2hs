@@ -99,7 +99,7 @@
 <li><p><a class="reference external" href="https://www.haskell.org/cabal/">Haskell Cabal</a></p></li>
 <li><p><a class="reference external" href="https://github.com/agda/agda">Agda programming language</a></p>
 <ul>
-<li><p>version &gt;= 2.6.4 &amp;&amp; &lt; 2.6.5</p></li>
+<li><p>version &gt;= 2.9.0 &amp;&amp; &lt; 2.10</p></li>
 </ul>
 </li>
 <li><p><a class="reference external" href="https://github.com/agda/agda-stdlib">Agda standard library</a></p></li>
@@ -122,11 +122,16 @@ and can be installed with Cabal:</p>
 </div>
 <p>Once installed, the agda2hs prelude bundled with agda2hs
 can be registered in the Agda config using the <code class="docutils literal notranslate"><span class="pre">agda2hs</span> <span class="pre">locate</span></code> command:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>agda2hs<span class="w"> </span>locate<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.agda/libraries
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>agda2hs<span class="w"> </span>locate<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/agda/libraries-2.9.0
+</pre></div>
+</div>
+<p>where <code class="docutils literal notranslate"><span class="pre">~/.config/agda</span></code> is the Agda configuration directory and <code class="docutils literal notranslate"><span class="pre">2.9.0</span></code>
+is the Agda version. These values can be obtained from agda2hs itself:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>agda2hs<span class="w"> </span>locate<span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>agda2hs<span class="w"> </span>--print-agda-app-dir<span class="k">)</span><span class="s2">/libraries-</span><span class="k">$(</span>agda2hs<span class="w"> </span>--numeric-version<span class="k">)</span><span class="s2">"</span>
 </pre></div>
 </div>
 <p>Optionally, the <code class="docutils literal notranslate"><span class="pre">base.agda-lib</span></code> library can also be added as a default global import:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span>agda2hs-base<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.agda/defaults
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span>agda2hs-base<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/agda/defaults-2.9.0
 </pre></div>
 </div>
 </section>
@@ -141,9 +146,9 @@ git<span class="w"> </span>clone<span class="w"> </span>git@github.com:agda/agda
 cabal<span class="w"> </span>install
 
 <span class="c1"># register the base Agda library</span>
-<span class="nb">echo</span><span class="w"> </span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span>/lib/base/base.agda-lib<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.agda/libraries
+<span class="nb">echo</span><span class="w"> </span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span>/lib/base/base.agda-lib<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/agda/libraries
 <span class="c1"># register the base Agda library as a default</span>
-<span class="nb">echo</span><span class="w"> </span>agda2hs-base<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.agda/defaults
+<span class="nb">echo</span><span class="w"> </span>agda2hs-base<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.config/agda/defaults
 </pre></div>
 </div>
 </section>
