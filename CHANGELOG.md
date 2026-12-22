@@ -25,6 +25,8 @@ Additions to the agda2hs Prelude
 - Reexported `the`, `magic`, `Level`, `ℓ`, `ℓ′`, `_⊔_`, `itsTrue`, `itsFalse`,
   `itsNonEmpty`, and `Strict` from `Haskell.Prelude`.
 - Reexported `Thunk` from `Haskell.Extra.Delay`.
+- Added `Haskell.Control.Arrow`, reexporting `first`, `second`, and `_***_`
+  from `Haskell.Prim.Tuple`.
 - Functions from `Haskell.Control.Monad`, `Haskell.Data.Foldable`, and
   `Haskell.Data.Traversable` (including the proof-carrying `when` and
   `unless`) are now marked `existing`, so they can be used in compiled code
