@@ -28,21 +28,25 @@ for₋ = flip traverse₋
 
 mapM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (a → m b) → t a → m ⊤
 mapM₋ f = foldr (λ x m → f x >> m) (pure tt)
+{-# COMPILE AGDA2HS mapM₋ existing #-}
 
 forM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → t a → (a → m b) → m ⊤
 forM₋ = flip mapM₋
+{-# COMPILE AGDA2HS forM₋ existing #-}
 
 sequenceA₋ : ⦃ Foldable t ⦄ → ⦃ Applicative f ⦄ → t (f a) → f ⊤
 sequenceA₋ = foldr (λ mx my → mx *> my) (pure tt)
 
 sequence₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → t (m a) → m ⊤
 sequence₋ = foldr (λ mx my → mx >> my) (pure tt)
+{-# COMPILE AGDA2HS sequence₋ existing #-}
 
 asum : ⦃ Foldable t ⦄ → ⦃ Alternative f ⦄ → t (f a) → f a
 asum = foldr _<|>_ empty
 
 msum : ⦃ Foldable t ⦄ → ⦃ MonadPlus m ⦄ → t (m a) → m a
 msum = asum
+{-# COMPILE AGDA2HS msum existing #-}
 
 concat : ⦃ Foldable t ⦄ → t (List a) → List a
 concat = fold

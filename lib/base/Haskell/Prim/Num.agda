@@ -45,6 +45,10 @@ open Num ⦃...⦄ public hiding (FromIntegerOK)
 
 {-# COMPILE AGDA2HS Num existing-class #-}
 
+-- | @subtract x y = y - x@.
+subtract : ⦃ iNum : Num a ⦄ → (x y : a) → @0 ⦃ Num.MinusOK iNum y x ⦄ → a
+subtract x y = y - x
+
 module Instances where
   instance
     iNumNat : Num Nat

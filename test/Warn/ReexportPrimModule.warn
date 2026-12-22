@@ -1,0 +1,3 @@
+
+test/Warn/ReexportPrimModule.agda:6.1-37: warning: -W[no]CustomBackendWarning
+agda2hs: Dropping reexport of Haskell.Prim.List: not supported yet
