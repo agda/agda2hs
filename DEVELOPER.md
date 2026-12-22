@@ -119,6 +119,21 @@ Custom tests live under `test/Custom/<Kind>/`; the current kind is an incrementa
 
 Only modules with a matching golden `.hs` file are run as tests; other `.agda` files are treated as dependencies.
 
+## Public Re-exports
+
+Public modules under `lib/base/Haskell/` that mirror Haskell modules
+(`Haskell.Prelude`, `Haskell.Control.*`, `Haskell.Data.*`, and
+`Haskell.System.*`) re-export names with explicit `using` lists. Keep these
+lists aligned with the exports of the corresponding Haskell module: when adding
+a name that is compiled to Haskell, check that the Haskell module exports it.
+Agda-only definitions that are not compiled to Haskell (for example definitions
+without a `COMPILE AGDA2HS` pragma, or with `to`, `inline`, `transparent`,
+`unboxed`, or `tuple` pragmas) may remain exported for proofs and instance
+definitions even without a Haskell counterpart.
+
+Other modules, including `Haskell.Prim.*` and `Haskell.Law.*`, keep their broad
+public imports unchanged.
+
 ## Test Ordering
 
 Tests are ordered by:

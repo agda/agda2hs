@@ -10,6 +10,7 @@ open import Haskell.Prim.Ord
 open import Haskell.Prim.Num
 
 open import Haskell.Prim.List public
+  using (_++_; head; init; last; lengthNat; map; tail)
 open import Haskell.Prim.Foldable public
   using (null; length; foldl; foldl'; foldl1; foldr; foldr1; sum; product; maximum; minimum; elem)
 open import Haskell.Data.Foldable public
