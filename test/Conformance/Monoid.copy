@@ -1,0 +1,1 @@
+Haskell.Prim.Monoid: monoidEndoMempty monoidEndoAppend monoidEndoConcat monoidConjMempty monoidConjAppend monoidConjConcat monoidDisjMempty monoidDisjAppend monoidDisjConcat monoidFirstMempty monoidFirstAppend monoidFirstConcat monoidLastMempty monoidLastAppend monoidLastConcat
