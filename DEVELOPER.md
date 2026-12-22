@@ -2,12 +2,13 @@
 
 ## Running the Test Suite
 
-The test suite uses `tasty-golden` for golden value testing. Tests are organized into four categories:
+The test suite uses `tasty-golden` for golden value testing. Tests are organized into five categories:
 
 - **Succeed tests** (`test/Succeed/`): Agda files that should compile successfully with agda2hs. The generated `.hs` files are the golden values.
 - **Fail tests** (`test/Fail/`): Agda files that should fail to compile. The error messages (in `.err` files) are the golden values.
 - **Warn tests** (`test/Warn/`): Agda files that compile successfully but produce warnings. The warnings (in `.warn` files) are the golden values. Other `.agda` files in the directory are helper modules and are not run as tests directly.
 - **Custom tests** (`test/Custom/`): Tests that need a bespoke harness instead of a plain golden comparison. The current kind is **incremental tests** (`test/Custom/Incremental/`): a test compiles a module from scratch, deletes only its output, then recompiles it while its dependencies are considered up-to-date and skipped. The regenerated `.hs` file is the golden value and must still match the clean output (see Issue #486). Other `.agda` files in the directory are helper modules and are not run as tests directly.
+- **Conformance tests** (`test/Conformance/`): Tests that check that the Agda implementation of a prelude function agrees with the real Haskell function. A test is an `<Name>.copy` file with a matching `<Name>Driver.hs`. The `.copy` file lists the definitions to copy from the library; the test harness automatically extracts them into a generated Agda module (outside the `Haskell.` namespace), compiles it with agda2hs, and the driver uses smallcheck to compare the generated functions against their Haskell counterparts.
 
 ### Running All Tests
 
@@ -34,11 +35,15 @@ make warn
 # Run only custom tests
 make custom
 
+# Run only conformance tests
+make conformance
+
 # Or using cabal directly with pattern matching
 cabal test agda2hs-test --test-options='-p Succeed.'
 cabal test agda2hs-test --test-options='-p Fail.'
 cabal test agda2hs-test --test-options='-p Warn.'
 cabal test agda2hs-test --test-options='-p Custom.'
+cabal test agda2hs-test --test-options='-p Conformance.'
 ```
 
 The trailing dot in these patterns selects a test group exactly, so that, for example, a `SucceedFoo` test in another group is not matched.
@@ -119,7 +124,22 @@ Custom tests live under `test/Custom/<Kind>/`; the current kind is an incrementa
 
 Only modules with a matching golden `.hs` file are run as tests; other `.agda` files are treated as dependencies.
 
-## Public Re-exports
+### Adding a Conformance Test
+
+Conformance tests compare an Agda implementation with the real Haskell function using smallcheck.
+
+1. Create an `<Name>.copy` file in `test/Conformance/` listing the library definitions to copy, one line per source module, for example:
+   ```
+   Haskell.Prim.Integral: even odd gcd lcm _^_ _^^_
+   ```
+   List helper definitions as well if the tested definitions depend on them. The generator automatically hides the copied names, adds `COMPILE AGDA2HS` pragmas, and copies any fixity or `TERMINATING` pragmas.
+2. Create a matching `<Name>Driver.hs` next to `<Name>.copy` that imports the generated module and checks the properties with `Test.Tasty.SmallCheck.testProperty`.
+3. Run `make conformance` and verify the test passes.
+
+The copied definitions must be accepted by agda2hs. In particular, `Nat` pattern matching and `Integer` constructor patterns with variable payloads (`pos n`, `negsuc n`) are not supported by agda2hs, and `mod-helper`/`div-helper` are not valid Haskell names. When adding a conformance test for a prelude function that uses these constructs, rewrite the definition in the `Prim` module using supported operations (e.g. `mod`, `div`, `eqNat`, `monusNat`, or `recNat`) so that the copy can be verbatim. The few primitives that intentionally use constructor pattern matching in Agda (`predNat` and `integerToNat`) are not copied; the generator imports them from their `Haskell.Prim.*` modules and agda2hs compiles them specially.
+
+Modules under `Haskell.Prim.*` should only import other `Haskell.Prim.*` or `Agda.*` modules. If a primitive module needs something currently defined in a non-Prim module (such as `Haskell.Extra.Dec` or `Haskell.Law.Eq`), move the definition into `Haskell.Prim.*` and re-export it from the original module.
+>>>>## Public Re-exports
 
 Public modules under `lib/base/Haskell/` that mirror Haskell modules
 (`Haskell.Prelude`, `Haskell.Control.*`, `Haskell.Data.*`, and
@@ -137,8 +157,8 @@ public imports unchanged.
 ## Test Ordering
 
 Tests are ordered by:
-1. Modification date of the `.agda` file (newest first)
-2. Modification date of the golden value file (newest first)
+1. Modification date of the test source file (newest first)
+2. Modification date of the golden/driver file (newest first)
 3. Alphabetically
 
 This ordering ensures that recently modified tests appear first in the output, making it easier to focus on tests you're actively working on.

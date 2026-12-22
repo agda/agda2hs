@@ -1,4 +1,4 @@
-.PHONY : build install agda repl libHtml testContainers test succeed fail warn custom golden golden-succeed golden-fail golden-warn golden-custom clean docs fixWhitespace checkWhitespace have-bin-%
+.PHONY : build install agda repl libHtml testContainers test succeed fail warn custom conformance golden golden-succeed golden-fail golden-warn golden-custom clean docs fixWhitespace checkWhitespace have-bin-%
 
 FILES = $(shell find src -type f)
 
@@ -25,7 +25,7 @@ testContainers:
 test : checkWhitespace test-on-CI
 
 # Run all tests except for fix-whitespace
-test-on-CI : succeed fail warn custom testContainers
+test-on-CI : succeed fail warn custom conformance testContainers
 
 # The trailing dot in the test patterns selects a test group exactly, so that
 # e.g. a "SucceedFoo" test in another group is not matched. --no-create makes
@@ -46,6 +46,10 @@ warn :
 # Run only custom tests
 custom :
 	cabal test agda2hs-test --test-options='-p Custom. --no-create'
+
+# Run only conformance tests
+conformance :
+	cabal test agda2hs-test --test-options='-p Conformance. --no-create'
 
 # Update all golden values
 golden : golden-succeed golden-fail golden-warn golden-custom
