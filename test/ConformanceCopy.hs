@@ -47,6 +47,7 @@ generateConformanceModule baseDir modName spec = do
         , "open import Haskell.Prim.Refinement"
         , "open import Haskell.Prim.EqLaw"
         , "open import Haskell.Prim.RecNat using (predNat)"
+        , "open import Haskell.Prim.Tuple"
         , "open import Haskell.Prim.Integer using (integerToNat)"
         , ""
         ] ++ fixities ++ [ "" ] ++ map snd blocks
@@ -168,13 +169,27 @@ extractDefinition modName src name =
 -- name at column 0 followed by a separator.
 matchesDecl :: String -> String -> Bool
 matchesDecl name line =
-  name `isPrefixOf` line &&
-  case drop (length name) line of
-    []    -> True
-    (c:_) -> isSeparator c
+  (name `isPrefixOf` line &&
+    case drop (length name) line of
+      []    -> True
+      (c:_) -> isSeparator c) ||
+  isInfixClause name line
   where
     isSeparator :: Char -> Bool
     isSeparator c = c `elem` (" \t:=({" :: String)
+
+-- | An operator definition can also be written with infix clauses, e.g.
+-- @[] ++ ys = ys@ for @_++_@. Match such clauses by checking for the
+-- operator on the left-hand side of the definition.
+isInfixClause :: String -> String -> Bool
+isInfixClause name line =
+  case name of
+    '_' : rest
+      | not (null rest) && last rest == '_' ->
+          let op  = init rest
+              lhs = takeWhile (/= '=') line
+          in not (null op) && op `elem` words lhs
+    _ -> False
 
 -- | Translate an Agda name to the corresponding Haskell name for hiding from
 -- the Haskell Prelude.
