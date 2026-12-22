@@ -10,6 +10,7 @@ import System.Directory
   ( createDirectoryIfMissing
   , doesDirectoryExist
   , doesFileExist
+  , findExecutable
   , getCurrentDirectory
   , getModificationTime
   , getTemporaryDirectory
@@ -372,31 +373,63 @@ conformanceTest testDir buildDir testName copyFile driverFile =
         "agda2hs failed:\n" ++ stdout ++ stderr ++
         "\nGenerated Agda module:\n" ++ source
       ExitSuccess -> do
-        -- Compile the driver against the generated module. We use `cabal exec`
-        -- so that ghc sees the packages of the test project (in particular
-        -- smallcheck and tasty-smallcheck).
-        let exe = outDir </> "conformance-driver"
-            objDir = outDir </> "obj"
+        let objDir = outDir </> "obj"
             driverDir = takeDirectory driverFile
         createDirectoryIfMissing True objDir
-        (compileExit, compileOut, compileErr) <-
-          readCreateProcessWithExitCode
-            ((proc "cabal"
-              [ "exec", "--", "ghc", "-O0"
-              , "-i" ++ outDir, "-i" ++ driverDir
-              , "-outputdir", objDir
-              , driverFile, "-o", exe
-              ])
-              { cwd = Just (testDir </> "..") }) ""
-        case compileExit of
-          ExitFailure _ -> assertFailure $
-            "GHC compilation failed:\n" ++ compileOut ++ compileErr
-          ExitSuccess -> do
+        compiled <- compileConformanceDriver (testDir </> "..") outDir objDir driverDir driverFile
+        case compiled of
+          Left err -> assertFailure err
+          Right exe -> do
             (runExit, runOut, runErr) <- readProcessWithExitCode exe [] ""
             case runExit of
               ExitSuccess -> return ()
               ExitFailure _ -> assertFailure $
                 "Conformance test failed:\n" ++ runOut ++ runErr
+
+-- | Compile a conformance driver against the generated module.
+--
+-- We first try invoking @ghc@ directly with explicit package flags; this
+-- works in environments such as the Nix build, where the packages of the
+-- test suite are already exposed to @ghc@ via its package environment. In a
+-- plain Cabal checkout the packages live in the Cabal store, so we fall back
+-- to @cabal exec -- ghc@ to pick up the project's package environment.
+compileConformanceDriver :: FilePath -> FilePath -> FilePath -> FilePath -> FilePath -> IO (Either String FilePath)
+compileConformanceDriver projectDir outDir objDir driverDir driverFile = do
+  let exe = outDir </> "conformance-driver"
+      commonArgs =
+        [ "-O0"
+        , "-i" ++ outDir, "-i" ++ driverDir
+        , "-outputdir", objDir
+        , driverFile, "-o", exe
+        ]
+      packageArgs = concatMap (\p -> ["-package", p]) conformanceGhcPackages
+      directArgs = ["-package-env", "-", "-hide-all-packages"] ++ packageArgs ++ commonArgs
+  ghc <- findExecutable "ghc"
+  case ghc of
+    Nothing -> return (Left "ghc not found")
+    Just ghcPath -> do
+      (directExit, directOut, directErr) <-
+        readCreateProcessWithExitCode (proc ghcPath directArgs) ""
+      case directExit of
+        ExitSuccess -> return (Right exe)
+        ExitFailure _ -> do
+          cabal <- findExecutable "cabal"
+          case cabal of
+            Nothing -> return (Left $
+              "GHC compilation failed:\n" ++ directOut ++ directErr)
+            Just cabalPath -> do
+              (exitCode, out, err) <- readCreateProcessWithExitCode
+                ((proc cabalPath (["exec", "--", "ghc"] ++ commonArgs))
+                  { cwd = Just projectDir }) ""
+              return $ case exitCode of
+                ExitSuccess -> Right exe
+                ExitFailure _ -> Left $
+                  "GHC compilation failed:\n" ++ out ++ err
+
+-- | Packages exposed to GHC when compiling conformance drivers.
+conformanceGhcPackages :: [String]
+conformanceGhcPackages =
+  [ "base", "smallcheck", "tasty", "tasty-hunit", "tasty-smallcheck" ]
 
 -- | Tests for command-line behaviour that is not covered by golden tests.
 cliTests :: FilePath -> [TestTree]
