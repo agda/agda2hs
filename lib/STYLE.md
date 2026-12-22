@@ -62,8 +62,8 @@ generated Agda module and in the generated Haskell code.
   during compilation instead of requiring the constants to be copied.
 - Record projections such as `minBound`/`maxBound` may fail the
   public-export check in generated conformance modules. Define top-level
-  helper constants and map them to Haskell `minBound`/`maxBound` via
-  rewrite rules if needed.
+  helper constants with numeric literals and `{-# COMPILE AGDA2HS ... inline #-}`
+  rather than mapping them to `minBound`/`maxBound` via rewrite rules.
 
 ### Dependencies and copy lists
 

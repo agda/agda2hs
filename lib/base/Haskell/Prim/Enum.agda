@@ -146,18 +146,6 @@ fromThenTo from to x x₁ y = map to (integerFromThenTo (from x) (from x₁) (fr
 
 -- ** Enum instance method helpers
 
-minBoundInt : Int
-minBoundInt = minBound
-
-maxBoundInt : Int
-maxBoundInt = maxBound
-
-minBoundWord : Word
-minBoundWord = minBound
-
-maxBoundWord : Word
-maxBoundWord = maxBound
-
 fromEnumInteger : Integer → Int
 fromEnumInteger = integerToInt
 
@@ -175,7 +163,7 @@ natToInteger n = fromNat n
 
 fromEnumNat : Nat → Int
 fromEnumNat n =
-  if natToInteger n > 9223372036854775807
+  if natToInteger n > intToInteger maxBoundInt
   then error {i = errorEnumBounds} "fromEnum: out of Int range"
   else integerToInt (natToInteger n)
 
@@ -231,7 +219,7 @@ enumFromThenInt x x₁ =
 
 fromEnumWord : Word → Int
 fromEnumWord x =
-  if wordToInteger x > 9223372036854775807
+  if wordToInteger x > intToInteger maxBoundInt
   then error {i = errorEnumBounds} "fromEnum{Word}: out of Int range"
   else integerToInt (wordToInteger x)
 
