@@ -496,6 +496,8 @@ eApp f es = foldl (App ()) f es
 
 tApp :: Type () -> [Type ()] -> Type ()
 tApp (TyCon () (Special () ListCon{})) [a] = TyList () a
+tApp (TyCon () op) (a : b : ts) | isOp op =
+  foldl (TyApp ()) (TyInfix () a (UnpromotedName () op) b) ts
 tApp t vs = foldl (TyApp ()) t vs
 
 hsLambda :: String -> Exp () -> Exp ()
@@ -555,9 +557,10 @@ uses ty = not . null . usedTypesOf ty
 
 -- | Properly parenthesize an expression with regards to the default fixities.
 insertParens :: Data a => a -> a
-insertParens = everywhere (mkT $ insertPars $ fixityMap baseFixities)
+insertParens = everywhere (mkT (insertPars fixs) `extT` insertParensType)
   where
     fixityMap fxs = Map.fromList [ (q, fx) | fx@(Fixity _ _ q) <- fxs ]
+    fixs = fixityMap baseFixities
 
 -- | Given fixities of operators, properly parenthesize an expression.
 insertPars :: Map (QName ()) Fixity -> Exp () -> Exp ()
@@ -594,6 +597,37 @@ insertPars fixs = \case
     par topOp need e@(InfixApp _ _ op _)
       | need (getFix topOp) (getFix op) = mkParen e
     par _ _ e = e
+
+-- | Parenthesize type expressions where @haskell-src-exts@ does not insert
+-- parentheses for infix type operators.
+insertParensType :: Type () -> Type ()
+insertParensType = \case
+  TyInfix l a op b -> TyInfix l (parInfix a) op (parInfix b)
+  TyApp l a b -> TyApp l (parAppFun a) (parAppArg b)
+  t -> t
+  where
+    parInfix t = case t of
+      TyFun{}    -> mkTyParen t
+      TyForall{} -> mkTyParen t
+      TyInfix{}  -> mkTyParen t
+      TyEquals{} -> mkTyParen t
+      _          -> t
+
+    parAppFun t = case t of
+      TyFun{}    -> mkTyParen t
+      TyForall{} -> mkTyParen t
+      TyInfix{}  -> mkTyParen t
+      TyEquals{} -> mkTyParen t
+      _          -> t
+
+    -- @haskell-src-exts@ already parenthesizes most types in argument
+    -- position, but not infix type operators.
+    parAppArg t@TyInfix{} = mkTyParen t
+    parAppArg t = t
+
+mkTyParen :: Type () -> Type ()
+mkTyParen t@TyParen{} = t
+mkTyParen t = TyParen () t
 
 mkParen :: Exp () -> Exp ()
 mkParen e@Paren{} = e
