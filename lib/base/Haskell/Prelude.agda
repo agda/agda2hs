@@ -307,9 +307,6 @@ open Haskell.Prim.Traversable.Instances public
 --
 --     Float        [Float] (#30)
 --
---     subtract, even, odd, gcd, lcm, (^), (^^),
---     fromIntegral, realToFrac (#512)
---
 --     iterate, repeat, cycle          [Infinite] (#510)
 --
 --     ReadS, Read(readsPrec, readList),

@@ -20,6 +20,10 @@ See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the ful
 Additions to the agda2hs Prelude
 --------------------------------
 
+- Added the numeric Prelude functions `subtract` (to `Haskell.Prim.Num`) and
+  `even`, `odd`, `gcd`, `lcm`, `(^)`, `(^^)`, `fromIntegral`, and
+  `realToFrac` (to `Haskell.Prim.Integral`), re-exported from
+  `Haskell.Prelude` (see issue #512).
 - Functions from `Haskell.Control.Monad`, `Haskell.Data.Foldable`, and
   `Haskell.Data.Traversable` (including the proof-carrying `when` and
   `unless`) are now marked `existing`, so they can be used in compiled code
