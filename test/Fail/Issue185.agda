@@ -1,6 +1,6 @@
 module Issue185 where
 
-open import Haskell.Prim using (Bool; True; Type)
+open import Haskell.Prelude using (Bool; True; Type)
 
 record RecordTest : Type where
   no-eta-equality

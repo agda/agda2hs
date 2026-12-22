@@ -1,5 +1,5 @@
 
-open import Haskell.Prim hiding (f)
+open import Haskell.Prelude hiding (f)
 
 -- Names of definitions inside a module should not be qualified in the
 -- generated Haskell code!

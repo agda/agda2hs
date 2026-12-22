@@ -3,7 +3,7 @@
 module Coinduction where
 
 open import Haskell.Prelude
-open import Haskell.Prim.Thunk
+open import Haskell.Extra.Delay
 
 data Colist (a : Type) (@0 i : Size) : Type where
   Nil  : Colist a i

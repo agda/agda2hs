@@ -28,9 +28,11 @@ data BST a = Leaf
 
 `agda2hs` is intended to be used together with the provided `Haskell.Prelude`
 module, which provides an Agda implementation of (a large subset of) the Haskell
-Prelude. It also provides proofs for reasoning about Haskell functions under the
-`Haskell.Law` namespace. `agda2hs` is *not* compatible with other Agda libraries
-such as the Agda standard library.
+Prelude. User code should import `Haskell.Prelude` rather than the internal
+`Haskell.Prim` modules, which do not correspond to real Haskell modules and
+cannot be imported directly. It also provides proofs for reasoning about Haskell
+functions under the `Haskell.Law` namespace. `agda2hs` is *not* compatible with
+other Agda libraries such as the Agda standard library.
 
 ## Objective
 

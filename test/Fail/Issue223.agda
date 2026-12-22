@@ -1,6 +1,6 @@
 module Issue223 where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 data Void : Type where
 {-# COMPILE AGDA2HS Void #-}

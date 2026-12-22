@@ -1,7 +1,6 @@
 module Ascending where
 
 open import Haskell.Prelude
-open import Haskell.Prim
 open import Haskell.Law.Equality using (sym; begin_; _≡⟨⟩_; step-≡; _∎)
 open import Haskell.Law.Bool using (ifTrueEqThen)
 

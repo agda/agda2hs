@@ -1,6 +1,4 @@
 open import Haskell.Prelude
-open import Haskell.Prim using (ℓ)
-open import Haskell.Prim.Strict
 
 strictId : Strict a → a
 strictId (! x) = x

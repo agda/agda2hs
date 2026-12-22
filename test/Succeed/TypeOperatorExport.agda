@@ -1,6 +1,6 @@
 module TypeOperatorExport where
 
-open import Haskell.Prim
+open import Haskell.Prelude hiding (_<_)
 
 _<_ : Type -> Type -> Type
 a < b = a

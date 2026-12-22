@@ -1,5 +1,4 @@
-open import Haskell.Prim using (Type)
-open import Haskell.Prelude using ( Int ; fst ; snd
+open import Haskell.Prelude using ( Type ; Int ; fst ; snd
                                   ; a ; b
                                   ; _×_ ; _,_
                                   ; _≡_; refl

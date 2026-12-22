@@ -13,6 +13,8 @@ Changes to agda2hs
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the full list of changes.
 
+- Direct imports of `Haskell.Prim` modules in user code are now an error.
+  Import `Haskell.Prelude` instead (see issue #523).
 - **Breaking change (minor):** the equality reasoning syntax `≡˘⟨_⟩` in
   `Haskell.Law.Equality` is replaced by `≡⟨_⟨`, matching the Agda standard
   library (see issue #334).
@@ -20,6 +22,11 @@ See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the ful
 Additions to the agda2hs Prelude
 --------------------------------
 
+- Reexported `the`, `magic`, `Level`, `ℓ`, `ℓ′`, `_⊔_`, `itsTrue`, `itsFalse`,
+  `itsNonEmpty`, and `Strict` from `Haskell.Prelude`.
+- Reexported `Thunk` from `Haskell.Extra.Delay`.
+- Added `Haskell.Control.Arrow`, reexporting `first`, `second`, and `_***_`
+  from `Haskell.Prim.Tuple`.
 - Added the numeric Prelude functions `subtract` (to `Haskell.Prim.Num`) and
   `even`, `odd`, `gcd`, `lcm`, `(^)`, `(^^)`, `fromIntegral`, and
   `realToFrac` (to `Haskell.Prim.Integral`), re-exported from

@@ -1,5 +1,5 @@
 
-open import Haskell.Prim using (Bool; Type)
+open import Haskell.Prelude
 
 data Test : Type where
   CTest : Bool -> @0 {Bool} -> Test

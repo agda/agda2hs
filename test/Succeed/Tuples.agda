@@ -47,7 +47,6 @@ test2 = case t1 of \where
 
 open import Haskell.Extra.Sigma as S using (Σ-syntax)
 open import Haskell.Extra.Dec
-open import Haskell.Prim using (itsTrue)
 open import Haskell.Extra.Refinement
 
 t4 : Σ[ n ∈ Nat ] (Dec (IsTrue (n <= 5)))

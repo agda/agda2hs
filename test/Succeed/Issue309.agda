@@ -1,6 +1,6 @@
 module Issue309 where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 private variable @0 a : Type
 

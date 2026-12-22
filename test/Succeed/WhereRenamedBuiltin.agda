@@ -1,5 +1,5 @@
 open import Haskell.Prelude
-open import Haskell.Prim
+open import Agda.Builtin.Nat renaming (_-_ to monusNat; _+_ to addNat; _*_ to mulNat)
 
 -- A renamed builtin (`monusNat` is `Agda.Builtin.Nat._-_`) used inside a
 -- `where`-block used to be compiled under its concrete name instead of the

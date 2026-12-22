@@ -1,4 +1,4 @@
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude
 
 record Pointed (a : Type) : Type where
   field

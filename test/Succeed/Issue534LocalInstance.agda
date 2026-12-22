@@ -3,8 +3,7 @@
 module Issue534LocalInstance where
 
 open import Haskell.Prelude
-open import Haskell.Prim
-open import Haskell.Prim.Alternative
+open import Haskell.Control.Applicative
 
 data MyType (a : Type) : Type where
   MkMyType : Maybe a -> MyType a

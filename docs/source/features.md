@@ -344,7 +344,7 @@ createRangeCase low high
 
 ## Explicit type singatures
 
-Haskell's `::` syntax for explicit type signatures can be achieved using the `the` function in Haskell.Prim.
+Haskell's `::` syntax for explicit type signatures can be achieved using the `the` function in Haskell.Prelude.
 
 Agda:
 ```agda

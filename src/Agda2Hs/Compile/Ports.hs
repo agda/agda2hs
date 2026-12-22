@@ -1,5 +1,5 @@
 -- Compiling (im|ex)ports
-module Agda2Hs.Compile.Ports ( compilePorts, hasHaskellExports, tellDefinitionExport ) where
+module Agda2Hs.Compile.Ports ( compilePorts, hasHaskellExports, tellDefinitionExport, checkNoPrimImports ) where
 
 import Control.Monad.Reader ( asks )
 
@@ -113,6 +113,27 @@ preludeImportDecl (PreludeOpts{..}) =
     , importAs        = Nothing
     , importSpecs     = Just spec
     }
+
+--------------------------------------------------------------------------------
+-- check imports
+
+-- | Forbid direct imports of @Haskell.Prim@ modules in user code. User code
+-- should import @Haskell.Prelude@ instead. Base library modules are not checked
+-- because their module kind is not 'AgdaModule'.
+checkNoPrimImports :: TopLevelInfo -> TCM ()
+checkNoPrimImports topInfo = mapM_ checkDecl (insideDecls topInfo)
+  where
+    checkDecl = \case
+      A.Section _ _ _ _ decls -> mapM_ checkDecl decls
+      A.Import minfo m _ -> do
+        let name = prettyShow m
+        when (isPrimModuleName name) $
+          setCurrentRange (getRange minfo) $ agda2hsErrorM $
+            "Cannot import" <+> text name <+> "directly. Import Haskell.Prelude instead."
+      _ -> pure ()
+
+    isPrimModuleName name =
+      name == "Haskell.Prim" || "Haskell.Prim." `L.isPrefixOf` name
 
 --------------------------------------------------------------------------------
 -- extract re-exports

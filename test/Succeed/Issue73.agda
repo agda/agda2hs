@@ -1,6 +1,6 @@
 module Issue73 where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude
 
 record ImplicitField (a : Type) : Type where
     field

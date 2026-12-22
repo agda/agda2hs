@@ -65,6 +65,8 @@ ensureDirectory = createDirectoryIfMissing True . takeDirectory
 writeModule :: GlobalEnv -> ModuleEnv -> IsMain -> TopLevelModuleName
             -> [(CompiledDef, CompileOutput)] -> TCM ModuleRes
 writeModule genv menv isMain m outs = do
+  when (hsModuleKind m == AgdaModule) $
+    checkNoPrimImports =<< moduleAbstrSyn menv
   let opts = globalOptions genv
   code <- getForeignPragmas (optExtensions opts)
   let mod  = prettyShow m

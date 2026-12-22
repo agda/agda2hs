@@ -2,11 +2,8 @@
 
 module UniversePolymorphicPrims where
 
-open import Haskell.Prelude hiding (head; last; tail; init; NonEmpty)
-open import Haskell.Prim using (the; magic; All; Any; NonEmpty; it; ⊥)
-open import Haskell.Prim.List using (head; last; tail; init)
-open import Haskell.Prim.Tuple using (first; second; _***_)
-open import Haskell.Prim.Strict
+open import Haskell.Prelude
+open import Haskell.Control.Arrow
 
 -- Datatypes living in different universes, used to exercise universe
 -- polymorphism of primitive definitions.
@@ -127,7 +124,7 @@ anyBig : Any (λ (_ : Big) → ⊤) (MkBig 0 ∷ [])
 anyBig = anyHere ⦃ tt ⦄
 
 nonEmptyBig : NonEmpty (MkBig 0 ∷ [])
-nonEmptyBig = it
+nonEmptyBig = itsNonEmpty
 
 headBig : (xs : List Big) → @0 ⦃ NonEmpty xs ⦄ → Big
 headBig = head

@@ -1,7 +1,6 @@
 module Issue145 where
 
 open import Haskell.Prelude
-open import Haskell.Prim.Strict
 
 -- ** PASS
 

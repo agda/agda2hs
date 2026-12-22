@@ -1,7 +1,7 @@
 -- c.f. Issue #145, this is the record variant
 module ErasedRecordParameter where
 
-open import Haskell.Prim using (Type)
+open import Haskell.Prelude using (Type)
 
 record Ok (@0 a : Type) : Type where
   no-eta-equality
