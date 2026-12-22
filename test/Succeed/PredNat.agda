@@ -1,6 +1,6 @@
 module PredNat where
 
-open import Haskell.Prelude hiding (recNat)
+open import Haskell.Prelude
 open import Haskell.Extra.Dec
 open import Haskell.Extra.Nat hiding (recNat)
 open import Haskell.Extra.Refinement

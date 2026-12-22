@@ -55,7 +55,12 @@ generateConformanceModule baseDir modName spec = do
         , "open import Haskell.Prim.Tuple" ++
             if null tupleNames then "" else
               " hiding (" ++ intercalate "; " tupleNames ++ ")"
-        , "open import Haskell.Prim.Integer using (integerToNat)"
+        , "open import Haskell.Prim.Integer using (integerFromNat; integerNegate; integerLt; integerEq; integerToNat; absIsNonNegative)"
+        , "open import Haskell.Prim.Word using (2⁶⁴)"
+        , "open import Haskell.Prim.Int using (2⁶³; maxIntNat)"
+        , "open import Haskell.Prim.Enum using (errorEnumBounds; nonNegativeInteger; minBoundInt; maxBoundInt; minBoundWord; maxBoundWord)"
+        , "open import Haskell.Prim.Integral using (errorNegativeExponent; absNonNegative)"
+        , "open import Haskell.Prim.Num using (errorNumFromIntegerNat)"
         , ""
         ] ++ fixities ++ [ "" ] ++ map snd blocks
 
