@@ -1,0 +1,9 @@
+-- OrdFromCompare and OrdFromLessThan method helpers.
+Haskell.Prim.Ord: maxFromCompare minFromCompare compareFromLt gtFromLt gteFromLt lteFromLt
+
+-- Nat ordering helpers.
+Haskell.Prim.RecNat: recNat
+Haskell.Prim.Ord: maxNat minNat
+
+-- Ord instance method helpers.
+Haskell.Prim.Ord: compareList compareBool lessThanChar compareTuple2 compareTuple3 compareMaybe compareEither compareOrdering

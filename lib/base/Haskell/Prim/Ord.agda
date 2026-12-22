@@ -14,6 +14,7 @@ open import Haskell.Prim.Tuple
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Either
+open import Haskell.Prim.RecNat using (recNat)
 
 
 --------------------------------------------------------------------------------
@@ -54,6 +55,14 @@ record Ord {@0 ℓ} (a : Type ℓ) : Type ℓ where
 
   infix 4 _<_ _>_ _<=_ _>=_
 
+-- ** OrdFromCompare method helpers
+
+maxFromCompare : ∀ {@0 ℓ} {a : Type ℓ} → (a → a → Ordering) → a → a → a
+maxFromCompare cmp x y = if cmp x y == LT then y else x
+
+minFromCompare : ∀ {@0 ℓ} {a : Type ℓ} → (a → a → Ordering) → a → a → a
+minFromCompare cmp x y = if cmp x y == GT then y else x
+
 record OrdFromCompare {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     compare : a → a → Ordering
@@ -72,10 +81,10 @@ record OrdFromCompare {@0 ℓ} (a : Type ℓ) : Type ℓ where
   x <= y = compare x y /= GT
 
   max  : a → a → a
-  max x y = if compare x y == LT then y else x
+  max x y = maxFromCompare compare x y
 
   min  : a → a → a
-  min x y = if compare x y == GT then y else x
+  min x y = minFromCompare compare x y
 
 -- | Default 'max' and 'min' implementations derived from '<' and '=='.
 maxFromLessThan : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Eq a ⦄ → (a → a → Bool) → a → a → a
@@ -84,22 +93,36 @@ maxFromLessThan lt x y = if lt x y || x == y then y else x
 minFromLessThan : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Eq a ⦄ → (a → a → Bool) → a → a → a
 minFromLessThan lt x y = if lt x y || x == y then x else y
 
+-- ** OrdFromLessThan method helpers
+
+compareFromLt : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Eq a ⦄ → (a → a → Bool) → a → a → Ordering
+compareFromLt lt x y = if lt x y then LT else if x == y then EQ else GT
+
+gtFromLt : ∀ {@0 ℓ} {a : Type ℓ} → (a → a → Bool) → a → a → Bool
+gtFromLt lt x y = lt y x
+
+gteFromLt : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Eq a ⦄ → (a → a → Bool) → a → a → Bool
+gteFromLt lt x y = lt y x || x == y
+
+lteFromLt : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Eq a ⦄ → (a → a → Bool) → a → a → Bool
+lteFromLt lt x y = lt x y || x == y
+
 record OrdFromLessThan {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     _<_ : a → a → Bool
     overlap ⦃ super ⦄ : Eq a
 
   compare : a → a → Ordering
-  compare x y = if x < y then LT else if x == y then EQ else GT
+  compare x y = compareFromLt _<_ x y
 
   _>_  : a → a → Bool
-  x > y = y < x
+  x > y = gtFromLt _<_ x y
 
   _>=_ : a → a → Bool
-  x >= y = y < x || x == y
+  x >= y = gteFromLt _<_ x y
 
   _<=_ : a → a → Bool
-  x <= y = x < y || x == y
+  x <= y = lteFromLt _<_ x y
 
   max  : a → a → a
   max x y = maxFromLessThan _<_ x y
@@ -110,27 +133,63 @@ record OrdFromLessThan {@0 ℓ} (a : Type ℓ) : Type ℓ where
 open Ord ⦃...⦄ public
 {-# COMPILE AGDA2HS Ord existing-class #-}
 
-private
-  compareFromLt : ⦃ Eq a ⦄ → (a → a → Bool) → a → a → Ordering
-  compareFromLt _<_ x y = if x < y then LT else if x == y then EQ else GT
+-- ** Nat ordering helpers
 
-private
-  maxNat : Nat → Nat → Nat
-  maxNat zero    y       = y
-  maxNat (suc x) zero    = suc x
-  maxNat (suc x) (suc y) = suc (maxNat x y)
+maxNat : Nat → Nat → Nat
+maxNat = recNat (λ _ → Nat → Nat)
+  (λ y → y)
+  (λ m rec y → if eqNat y 0 then suc m else suc (rec (monusNat y 1)))
 
-  minNat : Nat → Nat → Nat
-  minNat zero    y       = zero
-  minNat (suc x) zero    = zero
-  minNat (suc x) (suc y) = suc (minNat x y)
+minNat : Nat → Nat → Nat
+minNat = recNat (λ _ → Nat → Nat)
+  (λ _ → zero)
+  (λ _ rec y → if eqNat y 0 then zero else suc (rec (monusNat y 1)))
 
-private
-  compareList : ⦃ Ord a ⦄ → List a → List a → Ordering
-  compareList []       []       = EQ
-  compareList []       (_ ∷ _)  = LT
-  compareList (_ ∷ _)  []       = GT
-  compareList (x ∷ xs) (y ∷ ys) = compare x y <> compareList xs ys
+-- ** Ord instance method helpers
+-- These definitions are exposed so they can be tested independently of the
+-- primitive class instances.
+
+compareList : ⦃ Ord a ⦄ → List a → List a → Ordering
+compareList []       []       = EQ
+compareList []       (_ ∷ _)  = LT
+compareList (_ ∷ _)  []       = GT
+compareList (x ∷ xs) (y ∷ ys) = compare x y <> compareList xs ys
+
+compareBool : Bool → Bool → Ordering
+compareBool False True  = LT
+compareBool True  False = GT
+compareBool _     _     = EQ
+
+lessThanChar : Char → Char → Bool
+lessThanChar x y = ltNat (c2n x) (c2n y)
+
+compareTuple2 : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → a × b → a × b → Ordering
+compareTuple2 (x1 , y1) (x2 , y2) = compare x1 x2 <> compare y1 y2
+
+compareTuple3 : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → ⦃ Ord c ⦄ → a × b × c → a × b × c → Ordering
+compareTuple3 (x1 , y1 , z1) (x2 , y2 , z2) =
+  compare x1 x2 <> compare y1 y2 <> compare z1 z2
+
+compareMaybe : ⦃ Ord a ⦄ → Maybe a → Maybe a → Ordering
+compareMaybe Nothing  Nothing  = EQ
+compareMaybe Nothing  (Just _) = LT
+compareMaybe (Just _) Nothing  = GT
+compareMaybe (Just x) (Just y) = compare x y
+
+compareEither : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → Either a b → Either a b → Ordering
+compareEither (Left  x) (Left  y) = compare x y
+compareEither (Left  _) (Right _) = LT
+compareEither (Right _) (Left  _) = GT
+compareEither (Right x) (Right y) = compare x y
+
+compareOrdering : Ordering → Ordering → Ordering
+compareOrdering LT LT = EQ
+compareOrdering LT _  = LT
+compareOrdering _  LT = GT
+compareOrdering EQ EQ = EQ
+compareOrdering EQ GT = LT
+compareOrdering GT EQ = GT
+compareOrdering GT GT = EQ
 
 module Instances where
   instance
@@ -169,16 +228,13 @@ module Instances where
     iOrdDouble = record {OrdFromLessThan iOrdFromLessThanDouble}
 
     iOrdFromLessThanChar : OrdFromLessThan Char
-    iOrdFromLessThanChar .OrdFromLessThan._<_ x y = c2n x < c2n y
+    iOrdFromLessThanChar .OrdFromLessThan._<_ = lessThanChar
 
     iOrdChar : Ord Char
     iOrdChar = record {OrdFromLessThan iOrdFromLessThanChar}
 
     iOrdFromCompareBool : OrdFromCompare Bool
-    iOrdFromCompareBool .OrdFromCompare.compare = λ where
-      False True  → LT
-      True  False → GT
-      _     _     → EQ
+    iOrdFromCompareBool .OrdFromCompare.compare = compareBool
 
     iOrdBool : Ord Bool
     iOrdBool = record {OrdFromCompare iOrdFromCompareBool}
@@ -190,15 +246,13 @@ module Instances where
     iOrdUnit = record {OrdFromCompare iOrdFromCompareUnit}
 
     iOrdFromCompareTuple₂ : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → OrdFromCompare (a × b)
-    iOrdFromCompareTuple₂ .OrdFromCompare.compare = λ where
-      (x₁ , y₁) (x₂ , y₂) → compare x₁ x₂ <> compare y₁ y₂
+    iOrdFromCompareTuple₂ .OrdFromCompare.compare = compareTuple2
 
     iOrdTuple₂ : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → Ord (a × b)
     iOrdTuple₂ = record {OrdFromCompare iOrdFromCompareTuple₂}
 
     iOrdFromCompareTuple₃ : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → ⦃ Ord c ⦄ → OrdFromCompare (a × b × c)
-    iOrdFromCompareTuple₃ .OrdFromCompare.compare = λ where
-      (x₁ , y₁ , z₁) (x₂ , y₂ , z₂) → compare x₁ x₂ <> compare y₁ y₂ <> compare z₁ z₂
+    iOrdFromCompareTuple₃ .OrdFromCompare.compare = compareTuple3
 
     iOrdTuple₃ : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → ⦃ Ord c ⦄ → Ord (a × b × c)
     iOrdTuple₃ = record {OrdFromCompare iOrdFromCompareTuple₃}
@@ -210,34 +264,19 @@ module Instances where
     iOrdList = record {OrdFromCompare iOrdFromCompareList}
 
     iOrdFromCompareMaybe : ⦃ Ord a ⦄ → OrdFromCompare (Maybe a)
-    iOrdFromCompareMaybe .OrdFromCompare.compare = λ where
-      Nothing  Nothing  → EQ
-      Nothing  (Just _) → LT
-      (Just _) Nothing  → GT
-      (Just x) (Just y) → compare x y
+    iOrdFromCompareMaybe .OrdFromCompare.compare = compareMaybe
 
     iOrdMaybe : ⦃ Ord a ⦄ → Ord (Maybe a)
     iOrdMaybe = record {OrdFromCompare iOrdFromCompareMaybe}
 
     iOrdFromCompareEither : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → OrdFromCompare (Either a b)
-    iOrdFromCompareEither .OrdFromCompare.compare = λ where
-      (Left  x) (Left  y) → compare x y
-      (Left  _) (Right _) → LT
-      (Right _) (Left  _) → GT
-      (Right x) (Right y) → compare x y
+    iOrdFromCompareEither .OrdFromCompare.compare = compareEither
 
     iOrdEither : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → Ord (Either a b)
     iOrdEither = record {OrdFromCompare iOrdFromCompareEither}
 
     iOrdFromCompareOrdering : OrdFromCompare Ordering
-    iOrdFromCompareOrdering .OrdFromCompare.compare = λ where
-      LT LT → EQ
-      LT _  → LT
-      _  LT → GT
-      EQ EQ → EQ
-      EQ GT → LT
-      GT EQ → GT
-      GT GT → EQ
+    iOrdFromCompareOrdering .OrdFromCompare.compare = compareOrdering
 
     iOrdOrdering : Ord Ordering
     iOrdOrdering = record {OrdFromCompare iOrdFromCompareOrdering}
