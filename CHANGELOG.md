@@ -50,6 +50,12 @@ Additions to the agda2hs Prelude
 Changes to the agda2hs Prelude
 ------------------------------
 
+- Public re-exports in `Haskell.Prelude`, `Haskell.Control.*`,
+  `Haskell.Data.*`, and `Haskell.System.*` now use explicit `using` lists
+  aligned with the corresponding Haskell modules. Definitions that are not
+  compiled to Haskell (or have no Haskell counterpart) remain exported for Agda
+  reasoning and instance definitions.
+
 - Made the polymorphic primitive definitions in `Haskell.Prim` and
   `Haskell.Prim.*` universe-polymorphic where possible. This includes the
   basic functions, `Maybe`, `Either`, tuples, `Strict`, `Ratio`, `IO`, and
