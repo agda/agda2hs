@@ -194,8 +194,8 @@ isInfixClause name line =
     '_' : rest
       | not (null rest) && last rest == '_' ->
           let op  = init rest
-              lhs = takeWhile (/= '=') line
-          in not (null op) && op `elem` words lhs
+              lhs = takeWhile (/= "=") (words line)
+          in not (null op) && op `elem` lhs
     _ -> False
 
 -- | Translate an Agda name to the corresponding Haskell name for hiding from

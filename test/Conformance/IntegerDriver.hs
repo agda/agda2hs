@@ -37,6 +37,9 @@ propEqInteger x y = Agda.eqInteger x y == (x == y)
 propLtInteger :: Integer -> Integer -> Bool
 propLtInteger x y = Agda.ltInteger x y == (x < y)
 
+propIsNegativeInteger :: Integer -> Bool
+propIsNegativeInteger x = Agda.isNegativeInteger x == (x < 0)
+
 main :: IO ()
 main = defaultMain $ localOption (SmallCheckDepth 4) $ testGroup "Integer"
   [ testProperty "negNat" propNegNat
@@ -49,6 +52,7 @@ main = defaultMain $ localOption (SmallCheckDepth 4) $ testGroup "Integer"
   , testProperty "signInteger" propSignInteger
   , testProperty "eqInteger" propEqInteger
   , testProperty "ltInteger" propLtInteger
+  , testProperty "isNegativeInteger" propIsNegativeInteger
   , testCase "large values" $ do
       let big = 2 ^ (100 :: Int) :: Integer
       assertBool "add large" (Agda.addInteger big (negate big) == 0)
@@ -56,4 +60,7 @@ main = defaultMain $ localOption (SmallCheckDepth 4) $ testGroup "Integer"
       assertBool "negate large" (Agda.negateInteger big == negate big)
       assertBool "abs large negative" (Agda.absInteger (negate big) == big)
       assertBool "compare large" (Agda.ltInteger (negate big) big)
+      assertBool "isNegativeInteger negative" (Agda.isNegativeInteger (negate big))
+      assertBool "isNegativeInteger positive" (not (Agda.isNegativeInteger big))
+      assertBool "isNegativeInteger zero" (not (Agda.isNegativeInteger 0))
   ]

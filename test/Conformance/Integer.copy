@@ -1,1 +1,1 @@
-Haskell.Prim.Integer: negNat subNat integerAbsToNat negateInteger addInteger subInteger mulInteger absInteger signInteger eqInteger ltInteger
+Haskell.Prim.Integer: negNat subNat integerAbsToNat negateInteger addInteger subInteger mulInteger absInteger signInteger eqInteger ltInteger isNegativeInteger

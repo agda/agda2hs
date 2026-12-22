@@ -1,1 +1,1 @@
-Haskell.Prim.Bool: _&&_ _||_ not
+Haskell.Prim.Bool: _&&_ _||_ not otherwise
