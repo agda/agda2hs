@@ -1,0 +1,2 @@
+Haskell.Prim.Char: isSpace
+Haskell.Data.String: cons wordsGo lines words unlines unwords
