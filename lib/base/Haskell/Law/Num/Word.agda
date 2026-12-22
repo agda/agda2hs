@@ -3,7 +3,6 @@ module Haskell.Law.Num.Word where
 open import Haskell.Prim
 open import Haskell.Prim.Num
 open import Haskell.Prim.Word
-open Haskell.Prim.Word.WordInternal
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Function

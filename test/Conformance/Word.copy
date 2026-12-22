@@ -1,0 +1,2 @@
+Haskell.Prim.Integer: integerAbsToNat
+Haskell.Prim.Word: negateWord addWord subWord mulWord eqWord ltWord integerToWord wordToInteger

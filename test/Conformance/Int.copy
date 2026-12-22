@@ -1,0 +1,3 @@
+Haskell.Prim.Integer: integerAbsToNat
+Haskell.Prim.Word: addWord mulWord ltWord
+Haskell.Prim.Int: unsafeIntToNat isNegativeInt eqInt negateInt intToInteger integerToInt ltPosInt ltInt addInt subInt mulInt absInt signInt

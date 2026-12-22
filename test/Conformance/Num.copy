@@ -1,0 +1,4 @@
+Haskell.Prim.Integer: negNat subNat integerAbsToNat negateInteger addInteger subInteger mulInteger absInteger signInteger eqInteger ltInteger
+Haskell.Prim.Word: negateWord addWord subWord mulWord eqWord ltWord integerToWord
+Haskell.Prim.Int: unsafeIntToNat isNegativeInt eqInt negateInt intToInteger integerToInt ltPosInt ltInt addInt subInt mulInt absInt signInt
+Haskell.Prim.Num: numPlusNat numMinusNat numTimesNat numNegateNat numAbsNat numSignumNat numFromIntegerNat numPlusInt numMinusInt numTimesInt numNegateInt numAbsInt numSignumInt numFromIntegerInt numPlusInteger numMinusInteger numTimesInteger numNegateInteger numAbsInteger numSignumInteger numFromIntegerInteger numPlusWord numMinusWord numTimesWord numNegateWord numAbsWord numSignumWord numFromIntegerWord monoidSumMempty monoidSumAppend monoidSumConcat monoidProductMempty monoidProductAppend monoidProductConcat

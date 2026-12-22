@@ -125,7 +125,8 @@ primWord64FromNat ty args = compileArgs ty args >>= \case
   -- literal
   n@Hs.Lit{} : _ -> return n
   -- anything else
-  _ -> agda2hsError "primWord64FromNat must be applied to a literal"
+  n : es -> return $ eApp (hsVar "fromIntegral") [n] `eApp` es
+  [] -> agda2hsError "primWord64FromNat must be applied to an argument"
 
 -- | Compile 'predNat' to Haskell's 'pred'. The erased proof argument is
 -- dropped by 'compileArgs', so the single remaining argument is the
@@ -481,7 +482,8 @@ erasedTerm _ _ = pure (Hs.Tuple () Hs.Boxed [])
 int64Term :: ConCompileRule
 int64Term ty args = compileArgs ty args >>= \case
   n@Hs.Lit{} : _ -> return n
-  _ -> agda2hsError "int64 must be applied to a literal"
+  n : es -> return $ eApp (hsVar "fromIntegral") [n] `eApp` es
+  [] -> agda2hsError "int64 must be applied to an argument"
 
 -- | @compileErasedApp@ compiles the application of unboxed constructors
 -- and transparent functions.
