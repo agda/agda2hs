@@ -1250,6 +1250,11 @@ denominatorMinus1 :: Rational -> Natural
 denominatorMinus1 = fromIntegral . denominator
 ```
 
+Haskell type operators can also be used as rewrite targets, written in Agda
+style with surrounding underscores (for example `_:~:_`). Their imports get
+the required `type` keyword and the `TypeOperators` extension is enabled
+automatically.
+
 See also `rewrite-rules-example.yaml` in the root of the repository.
 
 ## Handling of Prelude
