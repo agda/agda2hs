@@ -24,6 +24,8 @@ generateConformanceModule :: FilePath -> String -> String -> IO (Either String S
 generateConformanceModule baseDir modName spec = do
   let specs = parseSpec spec
       names = concatMap csNames specs
+      tupleNames = concatMap csNames
+        [ s | s <- specs, csModule s == "Haskell.Prim.Tuple" ]
       copySpecs = map (\s -> s { csNames = filter (not . isSpecialPrim) (csNames s) }) specs
   results <- mapM (extractFromSpec baseDir) copySpecs
   case sequence results of
@@ -47,7 +49,9 @@ generateConformanceModule baseDir modName spec = do
         , "open import Haskell.Prim.Refinement"
         , "open import Haskell.Prim.EqLaw"
         , "open import Haskell.Prim.RecNat using (predNat)"
-        , "open import Haskell.Prim.Tuple"
+        , "open import Haskell.Prim.Tuple" ++
+            if null tupleNames then "" else
+              " hiding (" ++ intercalate "; " tupleNames ++ ")"
         , "open import Haskell.Prim.Integer using (integerToNat)"
         , ""
         ] ++ fixities ++ [ "" ] ++ map snd blocks
