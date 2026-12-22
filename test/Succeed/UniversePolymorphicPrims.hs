@@ -3,6 +3,7 @@ module UniversePolymorphicPrims
   (Big(..), Small(..), Bigger(..), compose, apply, flipped, constant, testCase, testIf, testPair, testTriple, testPairHetero, testTripleHetero, testEither, testEitherHetero, testMaybe, mapBig, appendBig, testStrict, eqBig)
 where
 
+import Prelude hiding (head, last, tail, init, NonEmpty)
 import Numeric.Natural (Natural)
 
 data Big = MkBig Natural

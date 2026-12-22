@@ -2,6 +2,7 @@ module Issue210
   (Test(..), f1, f2)
 where
 
+import Prelude hiding (f)
 import Numeric.Natural (Natural)
 
 class Test a where

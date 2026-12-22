@@ -31,6 +31,7 @@ import Agda.Utils.Monad ( whenM, anyM, when )
 import Agda2Hs.AgdaUtils ( resolveStringName )
 import Agda2Hs.Compile.ClassInstance ( compileInstance, checkCompileToInstancePragma )
 import Agda2Hs.Compile.Data ( compileData, checkCompileToDataPragma )
+import Agda2Hs.Compile.Name ( tellDerivingNames, tellDerivingStrategyNames )
 import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 import Agda2Hs.Compile.Function ( compileFun, checkTransparentPragma, checkCompileToFunctionPragma, recordInlineSymbols )
 import Agda2Hs.Compile.Postulate ( compilePostulate )
@@ -162,6 +163,16 @@ compile genv tlm _ def =
       reportSDoc "agda2hs.compile" 5  $ text "Compiling definition:" <+> prettyTCM qname
       reportSDoc "agda2hs.compile" 45 $ text "Pragma:" <+> text (show p)
       reportSDoc "agda2hs.compile" 65 $ text "Compiling definition:" <+> pretty (theDef def)
+
+      -- Record the classes of a deriving clause as used Prelude names, so that
+      -- they are imported even when the Prelude import is restricted by a
+      -- `using` directive (see issue #356).
+      case p of
+        DefaultPragma ds -> tellDerivingNames ds
+        NewTypePragma ds -> tellDerivingNames ds
+        GadtPragma ds    -> tellDerivingNames ds
+        DerivePragma s   -> tellDerivingStrategyNames s
+        _                -> return ()
 
       isInstance <- anyM (isClassName . instanceClass) $ defInstance def
 

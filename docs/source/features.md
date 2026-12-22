@@ -1287,6 +1287,56 @@ If `implicit` is `true`, then everything gets imported from Prelude, except for 
 
 If `implicit` is `false`, Prelude gets imported explicitly, and only those identifiers that are specified in the `using` list. If there is no such list, agda2hs reverts to the default behaviour (it tries to collect imports by itself).
 
+Instead of writing a configuration file, the Prelude import can also be derived
+from the `using` and `hiding` directives of the `open import Haskell.Prelude`
+statement in the source module:
+
+```agda
+open import Haskell.Prelude hiding (const)
+```
+
+compiles to
+
+```hs
+import Prelude hiding (const)
+```
+
+A `using` directive, on the other hand, compiles to an explicit import list of
+the Prelude names that the generated code actually uses:
+
+```agda
+open import Haskell.Prelude using (id)
+```
+
+compiles to
+
+```hs
+import Prelude (id)
+```
+
+If the configuration file sets the `prelude` section, it takes precedence over
+the directives in the source module (and agda2hs warns that the source
+directives are ignored).
+
+The source directives are applied to the single generated Prelude import, which
+preserves the qualifier and alias of a single aliased or qualified import:
+`import Haskell.Prelude as P using (id)` becomes
+`import qualified Prelude as P (id)`, while `open import Haskell.Prelude as P
+hiding (const)` becomes `import Prelude as P hiding (const)`.
+
+Limitations:
+- Directives are only read from top-level imports of `Haskell.Prelude` in the
+  module itself. Directives in nested modules are ignored, since Haskell imports
+  cannot be scoped per nested module.
+- If a module has several top-level imports of `Haskell.Prelude` with different
+  aliases or qualifiers, agda2hs warns and ignores the `using`/`hiding`
+  directives; the generated code keeps the per-name qualified imports.
+- A `renaming` directive is not translated into a Haskell renaming. The
+  generated code uses the canonical Haskell names, and `using`/`hiding` entries
+  are translated to those names.
+- Prelude directives do not inspect `FOREIGN AGDA2HS` blocks, so any Prelude
+  names used only in foreign code must be imported by the foreign code itself.
+
 ## Known issues
 
 - Rewrite rules only work for things you do use, not for those that you only define. This causes a problem with class instances: if you choose the default behaviour, then write an instance of the Num class and define signum but do not use it, it will not get into Prelude's import list, and so GHC will complain.

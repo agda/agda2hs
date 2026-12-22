@@ -53,7 +53,7 @@ import qualified Data.List as L
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 
 import Agda2Hs.Language.Haskell.Utils
-  ( validVarName, validTypeName, validConName, hsName )
+  ( validVarName, validTypeName, validConName, hsName, hsModuleName, eApp )
 
 agda2hsError :: (HasCallStack, MonadTCError m) => Doc -> m a
 agda2hsError msg = typeError $ CustomBackendError "agda2hs" msg
@@ -506,13 +506,59 @@ tellImport imp = do
   -- The internal syntax does not retain the range of the name that triggers
   -- the import, but the range of the enclosing definition is still available.
   r <- getCurrentRange
-  tell $ CompileOutput [setImportRange r imp] [] []
+  tell $ CompileOutput [setImportRange r imp] [] [] mempty
+
+tellUsedPreludeName :: Hs.Name () -> C ()
+tellUsedPreludeName name = tell $ CompileOutput [] [] [] (M.singleton name mempty)
+
+-- | Record a constructor used from the Haskell Prelude, grouped under its
+-- parent type so that the generated import is valid Haskell (e.g.
+-- @Maybe(Just)@ rather than a standalone @Just@).
+tellUsedPreludeConstructor :: Hs.Name () -> Hs.Name () -> C ()
+tellUsedPreludeConstructor parent con =
+  tell $ CompileOutput [] [] [] (M.singleton parent (S.singleton con))
+
+-- | Construct a Prelude name (e.g. one emitted by a compiler rule) and record
+-- that it is used from the Prelude.
+hsPreludeName :: String -> C (Hs.Name ())
+hsPreludeName s = do
+  let n = hsName s
+  tellUsedPreludeName n
+  pure n
+
+-- | Construct a variable referring to a Prelude name, recording its use.
+hsPreludeVar :: String -> C (Hs.Exp ())
+hsPreludeVar s = do
+  n <- hsPreludeName s
+  pure $ Hs.Var () (Hs.UnQual () n)
+
+-- | Construct a call to @undefined@, recording its use.
+hsPreludeUndefined :: C (Hs.Exp ())
+hsPreludeUndefined = hsPreludeVar "undefined"
+
+-- | Construct a call to @error@ with the given message, recording its use.
+hsPreludeError :: String -> C (Hs.Exp ())
+hsPreludeError s = do
+  err <- hsPreludeVar "error"
+  pure $ err `eApp` [Hs.strE s]
+
+-- | Construct an unqualified variable from a specific module, recording the
+-- import of that name.
+hsModuleVar :: String -> String -> C (Hs.Exp ())
+hsModuleVar mod s = do
+  let n = hsName s
+      imp = Import (hsModuleName mod) (Unqualified Nothing) Nothing
+              (NamespacedName (Hs.NoNamespace ()) n) noRange
+  tellImport imp
+  tellTypeOperatorsImport imp
+  pure $ Hs.Var () (Hs.UnQual () n)
+
 
 tellExport :: Export -> C ()
-tellExport exp = tell $ CompileOutput [] [exp] []
+tellExport exp = tell $ CompileOutput [] [exp] [] mempty
 
 tellExtension :: Hs.KnownExtension -> C ()
-tellExtension pr = tell $ CompileOutput [] [] [pr]
+tellExtension pr = tell $ CompileOutput [] [] [pr] mempty
 
 -- | Enable the language extensions required by a deriving strategy.
 enableStrategy :: Maybe (Hs.DerivStrategy ()) -> C ()

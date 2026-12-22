@@ -1,0 +1,4 @@
+
+test/Warn/PreludeConflictingAliases.agda:3.29-44: warning: -W[no]CustomBackendWarning
+agda2hs:
+  Ignoring the `using`/`hiding` directive of `open import Haskell.Prelude` because the Prelude imports use different qualifiers or aliases.

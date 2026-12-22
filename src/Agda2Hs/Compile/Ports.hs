@@ -4,6 +4,7 @@ module Agda2Hs.Compile.Ports ( compilePorts, hasHaskellExports, tellDefinitionEx
 import Control.Monad.Reader ( asks )
 
 import Data.Char ( isUpper )
+import Data.Maybe ( catMaybes, mapMaybe )
 import qualified Data.List as L
 import Data.Map ( Map )
 import qualified Data.Map as Map
@@ -12,9 +13,9 @@ import qualified Data.Set as Set
 import Data.Containers.ListUtils ( nubOrd )
 
 import qualified Agda2Hs.Language.Haskell as Hs
-import Agda2Hs.Language.Haskell.Utils ( validVarId, validConId, validModuleName, pp )
+import Agda2Hs.Language.Haskell.Utils ( validVarId, validConId, validVarSym, validConSym, validModuleName, hsModuleName, pp )
 
-import Agda.Compiler.Backend
+import Agda.Compiler.Backend hiding (ModuleInfo)
 import Agda.TypeChecking.Pretty ( pretty, text, prettyList_, (<+>) )
 import Agda.Syntax.Position ( Range, getRange, HasRange )
 import qualified Agda.Syntax.Concrete as C
@@ -42,10 +43,11 @@ import Agda2Hs.Pragma ( processPragma )
 -- | Compile the imports and exports of a module,
 --   with special handling for the @Prelude@ as prescribed by the 'PreludeOptions'.
 compilePorts
-  :: PreludeOptions -> String -> ModuleEnv -> Imports -> Exports
+  :: Options -> String -> ModuleEnv -> Imports -> Exports -> PreludeImportMap
   -> TCM ([Hs.ImportDecl ()], Hs.ExportSpecList ())
-compilePorts preOpts@PreludeOpts{..} top menv imps0 es0 = do
+compilePorts opts top menv imps0 es0 usedPreludeNames = do
   topInfo <- moduleAbstrSyn menv
+  preOpts@PreludeOpts{..} <- preludeOptionsFromAgda opts topInfo usedPreludeNames
   reexps <- collectReexports topInfo
   reexps <- foldMap (translateReexport (moduleName menv)) reexps
 
@@ -91,26 +93,139 @@ compilePorts preOpts@PreludeOpts{..} top menv imps0 es0 = do
 
   return (impDecls, Hs.ExportSpecList () exps)
 
+-- | Derive the effective Prelude options for a module from its
+-- @open import Haskell.Prelude@ directives, unless the Prelude handling was set
+-- explicitly in the config file, in which case the config takes precedence.
+preludeOptionsFromAgda :: Options -> TopLevelInfo -> PreludeImportMap -> TCM PreludeOptions
+preludeOptionsFromAgda opts topInfo usedPreludeUsage =
+  case preludeDirectives topInfo of
+    [] -> return preludeOpts
+    dirs@((_, d0) : _) -> do
+      let rules = optRewrites opts
+          hidings = [ n | (_, d) <- dirs, n <- hiding d ]
+      hsHiding <- catMaybes <$> mapM (translatePreludeName rules) hidings
+      -- Do not hide a name that the generated code actually uses from the
+      -- Prelude: hiding it would make the generated Haskell fail to compile
+      -- (for example when the same Haskell name is reachable through
+      -- another Agda name, such as an Agda.Builtin definition).
+      let usedNames = usedPreludeNameSet usedPreludeUsage
+          hsHiding' = filter (`Set.notMember` usedNames) hsHiding
+          hasUsing' = any (isUsing . snd) dirs
+          needDerive = hasUsing' || not (null hsHiding')
+      derived <- if not needDerive then return preludeOpts else do
+        let warnIgnore reason = do
+              setCurrentRange (importDirRange d0) $
+                agda2hsWarningM $ text "Ignoring the `using`/`hiding` directive of `open import Haskell.Prelude` because " <> reason
+              return preludeOpts
+        qualifiers <- mapM (directiveQualifier . fst) dirs
+        case sequence qualifiers of
+          Nothing -> warnIgnore "a Prelude import has an invalid Haskell module alias."
+          Just (q : qs)
+            | all (== q) qs ->
+                if hasUsing'
+                  -- A `using` directive restricts the Agda scope, so the
+                  -- generated code can only use those names. Import exactly the
+                  -- Prelude names that are actually used: this is always valid
+                  -- Haskell (unlike emitting the Agda names directly, which
+                  -- need not be Haskell Prelude exports).
+                  then return $ PreludeOpts False (Just (preludeImportsFromUsage usedPreludeUsage)) [] q
+                  else return $ PreludeOpts True Nothing hsHiding' q
+            | otherwise ->
+                warnIgnore "the Prelude imports use different qualifiers or aliases."
+          Just [] -> return preludeOpts
+      if derived /= preludeOpts && optPreludeConfigured opts
+        then do
+          setCurrentRange (importDirRange d0) $
+            agda2hsWarningM $ text "Ignoring the `using`/`hiding` directive of `open import Haskell.Prelude` because the Prelude handling is set in the configuration file."
+          return preludeOpts
+        else return derived
+  where
+    preludeOpts = optPrelude opts
+
+    isUsing d = case using d of
+      Using _       -> True
+      UseEverything -> False
+
+-- | The qualifier/alias of a Haskell Prelude import, if it can be preserved in
+-- the generated single import declaration.
+directiveQualifier :: ModuleInfo -> TCM (Maybe Qualifier)
+directiveQualifier minfo = case minfoAsName minfo of
+  Nothing -> Just <$> qual Nothing
+  Just name -> do
+    let hmod = hsModuleName $ prettyShow name
+    if validModuleName hmod
+      then Just <$> qual (Just hmod)
+      else return Nothing
+  where
+    isOpen = case minfoOpenShort minfo of
+      C.DoOpen{} -> True
+      C.DontOpen -> False
+    qual ma = return $ case (isOpen, ma) of
+      (True,  Nothing) -> Unqualified Nothing
+      (True,  Just a)  -> Unqualified (Just a)
+      (False, Nothing) -> QualifiedAs Nothing
+      (False, Just a)  -> QualifiedAs (Just a)
+
+-- | The import directives of the top-level @Haskell.Prelude@ imports of a
+-- module, together with their module information. Imports inside nested modules
+-- are ignored, since Haskell cannot scope imports per nested module. Other
+-- primitive modules (such as @Haskell.Prim@) are left alone.
+preludeDirectives :: TopLevelInfo -> [(ModuleInfo, A.ImportDirective)]
+preludeDirectives topInfo = mapMaybe getDirective $ insideDecls topInfo
+  where
+    getDirective = \case
+      A.Import minfo m dir | isPreludeModule m -> Just (minfo, dir)
+      A.Open   minfo m dir | isPreludeModule m -> Just (minfo, dir)
+      _ -> Nothing
+
+    isPreludeModule m = prettyShow m == "Haskell.Prelude"
+
+translatePreludeName :: SpecialRules -> ImportedName' QName ModuleName -> TCM (Maybe (Hs.Name ()))
+translatePreludeName rules = \case
+  ImportedName q -> do
+    info <- compileNameInfo rules q
+    let hf = nameInfoName info
+    return $ if nameInfoModule info == Hs.prelude_mod () && validHsName hf then Just hf else Nothing
+  ImportedModule _ -> return Nothing
+
+validHsName :: Hs.Name () -> Bool
+validHsName (Hs.Ident  _ s) = validVarId s || validConId s
+-- '.', '-' and '!' are valid operators but lex as special tokens, so
+-- 'validVarSym' and 'validConSym' reject them.
+validHsName (Hs.Symbol _ s) = validVarSym s || validConSym s || s `elem` [".", "-", "!"]
+
+-- | All names referenced by a used-Prelude map, including constructors.
+usedPreludeNameSet :: PreludeImportMap -> Set (Hs.Name ())
+usedPreludeNameSet usage =
+  Map.keysSet usage `Set.union` Set.unions (Map.elems usage)
+
+-- | Convert the recorded used-Prelude names into valid Haskell import items.
+preludeImportsFromUsage :: PreludeImportMap -> [PreludeImport]
+preludeImportsFromUsage usage =
+  [ PreludeImport name cons
+  | (name, cons0) <- Map.toAscList usage
+  , validHsName name
+  , let cons = Set.filter validHsName cons0
+  , Set.null cons0 || not (Set.null cons)
+  ]
+
 -- | Generate a prelude import considering prelude config options (hiding, implicit, etc).
 preludeImportDecl :: PreludeOptions -> Hs.ImportDecl ()
 preludeImportDecl (PreludeOpts{..}) =
-  let toName s | validVarId s || validConId s = Hs.Ident () s
-      toName s = Hs.Symbol () s
-
-      -- if the prelude is implicit, we use the provided hiding list.
+  let -- if the prelude is implicit, we use the provided hiding list.
       -- if it is explicit, we use the import list.
       spec = Hs.ImportSpecList () preludeImplicit $
-              map (Hs.IVar () . toName) $
-                if preludeImplicit then preludeHiding
-                                   else concat preludeImports
+              if preludeImplicit
+                then map (Hs.IVar ()) preludeHiding
+                else map preludeImportToSpec (fromMaybe [] preludeImports)
   in Hs.ImportDecl
     { importAnn       = ()
     , importModule    = Hs.prelude_mod ()
-    , importQualified = False
+    , importQualified = isQualified preludeQualifier
     , importSrc       = False
     , importSafe      = False
     , importPkg       = Nothing
-    , importAs        = Nothing
+    , importAs        = importAlias preludeQualifier
     , importSpecs     = Just spec
     }
 
@@ -287,6 +402,11 @@ makeImportSpec :: NamespacedName -> Set (Hs.Name ()) -> Hs.ImportSpec ()
 makeImportSpec (NamespacedName namespace q) qs
   | Set.null qs = Hs.IAbs () namespace q
   | otherwise   = Hs.IThingWith () q $ map makeCName $ Set.toList qs
+
+preludeImportToSpec :: PreludeImport -> Hs.ImportSpec ()
+preludeImportToSpec (PreludeImport name cons)
+  | Set.null cons = Hs.IVar () name
+  | otherwise     = Hs.IThingWith () name (map makeCName (Set.toAscList cons))
 
 makeImportDecl :: Hs.ModuleName () -> Qualifier -> Maybe ImportSpecMap -> Hs.ImportDecl ()
 makeImportDecl mod qual specs = Hs.ImportDecl ()

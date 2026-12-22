@@ -7,18 +7,22 @@ import Control.Monad.Except ( catchError )
 import Control.Monad.Reader
 
 import Data.Foldable1
+import Data.Generics ( listify )
 import Data.List ( intercalate )
 import qualified Data.Text as Text
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 
 import Agda.Compiler.Backend hiding ( topLevelModuleName )
 
+import Agda.Interaction.BasicOps ( parseName )
 import Agda.Syntax.Common hiding (Rewrite)
 import Agda.Syntax.Internal
 import Agda.Syntax.Position ( noRange )
 import qualified Agda.Syntax.Concrete as C
-import Agda.Syntax.Scope.Base ( inverseScopeLookupName )
-import Agda.Syntax.Scope.Monad ( isDatatypeModule )
+import Agda.Syntax.Scope.Base
+  ( ResolvedName(DefinedName), inverseScopeLookupName, publicNames )
+import Agda.Syntax.Scope.Monad ( isDatatypeModule, resolveName )
 import Agda.Syntax.Common.Pretty ( prettyShow )
 import qualified Agda.Syntax.Common.Pretty as P
 
@@ -82,6 +86,8 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Float.Float"      `to` "Double"       `importing` Nothing
   , "Agda.Builtin.Bool.Bool.false"  `to` "False"        `importing` Nothing
   , "Agda.Builtin.Bool.Bool.true"   `to` "True"         `importing` Nothing
+  , "Agda.Builtin.FromString.IsString"           `to` "IsString"   `importing` Just "Data.String"
+  , "Agda.Builtin.FromString.IsString.fromString" `to` "fromString" `importing` Just "Data.String"
   , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
   , "Haskell.Prelude.Sized.until"   `to` "until"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
@@ -106,10 +112,6 @@ defaultSpecialRules = Map.fromList
         to = (,)
         importing = toNameImport
 
--- | Check whether the given name should be rewritten to a special Haskell name, possibly with new imports.
-isSpecialName :: QName -> C (Maybe (Hs.Name (), Maybe Import))
-isSpecialName f = asks (Map.lookup (prettyShow f) . rewrites)
-
 compileQName :: QName -> C (Hs.QName ())
 compileQName f = do
   whenM (isInlinedFunction f) $
@@ -130,10 +132,13 @@ compileQName f = do
     (f, mparent) <- isRecordConstructor f <&> \case
       Just (r, def) | not (_recNamedCon def) -> (r, Just r) -- use record name for unnamed constructors
       _                                      -> (f, Nothing)
-    let hf0 = compileName (qnameName f)
-    special <- isSpecialName f
-    let (hf, mimpSpecial) = fromMaybe (hf0, Nothing) special
-    hf <- computeNamespacedName f hf
+    rules <- asks rewrites
+    info <- compileNameInfo rules f
+    let special    = nameInfoSpecial info
+        mimpSpecial = special >>= snd
+        mkind      = nameInfoKind info
+        mod        = nameInfoModule info
+    hf <- computeNamespacedName f (nameInfoName info)
 
     (parent, proj) <- case mparent of
       Just p  -> return (Just p, False)
@@ -157,7 +162,6 @@ compileQName f = do
       computeNamespacedName parent (compileName (qnameName parent))
 
     let mod0 = qnameModule $ fromMaybe f parent
-    (mkind, mod, mod0Top) <- compileModuleName mod0
 
     existsInHaskell <- orM
       [ pure $ isJust special
@@ -174,7 +178,7 @@ compileQName f = do
         "Symbol " ++ Hs.prettyPrint (nnName hf) ++ " is missing a COMPILE pragma or rewrite rule"
 
     currMod <- asks currModule
-    let skipModule = mod0Top == currMod
+    let skipModule = nameInfoTop info == currMod
                   || isJust mimpSpecial
                   || prettyShow mod0 `elem` primMonadModules
     qual <- if skipModule then return (Unqualified Nothing)
@@ -188,7 +192,19 @@ compileQName f = do
       qf = qualify mod (nnName hf) qual
 
     -- add (possibly qualified) import
-    whenM (asks writeImports) $
+    whenM (asks writeImports) $ do
+      -- Record which names are used from the Prelude (qualified or not), so
+      -- that they are not hidden by the `hiding` directive of `open import
+      -- Haskell.Prelude` and are imported by a `using` directive.
+      let effectiveMod = maybe mod importModule mimpSpecial
+      when (effectiveMod == Hs.prelude_mod ()) $
+        case (parent, proj) of
+          (Just p, False) -> do
+            pinfo <- compileNameInfo rules p
+            if nameInfoModule pinfo == Hs.prelude_mod ()
+              then tellUsedPreludeConstructor (nameInfoName pinfo) (nnName hf)
+              else tellUsedPreludeName (nnName hf)
+          _ -> tellUsedPreludeName (nnName hf)
       whenJust (mimpSpecial <|> mimp) $ \imp -> do
         tellImport imp
         tellTypeOperatorsImport imp
@@ -317,6 +333,96 @@ compileTopLevelModuleName tlm0 = liftTCM $ do
     PrimModule -> return (PrimModule, Hs.prelude_mod ())
     HsModule   -> return (HsModule, dropHaskellPrefix tlm)
     AgdaModule -> return (AgdaModule, tlm)
+
+-- | The result of resolving an Agda name to its Haskell counterpart.
+data NameInfo = NameInfo
+  { nameInfoName    :: Hs.Name ()
+    -- ^ The Haskell name of the Agda name.
+  , nameInfoSpecial :: Maybe (Hs.Name (), Maybe Import)
+    -- ^ The special rewrite rule that applies to the name, if any.
+  , nameInfoModule  :: Hs.ModuleName ()
+    -- ^ The module the name is imported from.
+  , nameInfoKind    :: HsModuleKind
+    -- ^ The kind of the module the name is defined in.
+  , nameInfoTop     :: TopLevelModuleName
+    -- ^ The top-level module the name is defined in.
+  }
+
+-- | Resolve the Haskell counterpart of an Agda name according to the given
+-- rewrite rules. Unlike 'compileQName' this does not look at the scope and does
+-- not register any imports, so it can be used to translate the names mentioned
+-- in an import directive.
+compileNameInfo :: (MonadTCM m) => SpecialRules -> QName -> m NameInfo
+compileNameInfo rules f = do
+  (kind, mod, top) <- compileModuleName (qnameModule f)
+  let hf0 = compileName (qnameName f)
+      special = Map.lookup (prettyShow f) rules
+      (hf, importMod) = case special of
+        Just (hf, Just imp) -> (hf, importModule imp)
+        Just (hf, Nothing)  -> (hf, mod)
+        Nothing             -> (hf0, mod)
+  return NameInfo
+    { nameInfoName    = hf
+    , nameInfoSpecial = special
+    , nameInfoModule  = importMod
+    , nameInfoKind    = kind
+    , nameInfoTop     = top
+    }
+
+-- | Resolve a Haskell name written in a pragma to an Agda name in the current
+-- scope, returning nothing if it is not in scope.
+resolvePragmaName :: String -> C (Maybe QName)
+resolvePragmaName s = liftTCM $ catchError
+  (do r <- resolveName =<< parseName noRange s
+      pure $ case r of
+        DefinedName _ an _ -> Just (anameName an)
+        _                  -> Nothing)
+  (\_ -> pure Nothing)
+
+-- | The Haskell names exported from @Haskell.Prelude@ that map to the Haskell
+-- Prelude. Used as a fallback for deriving-clause names that are not in the
+-- current Agda scope (for example because of a @using@ directive).
+preludeHaskellNames :: C (Set.Set (Hs.Name ()))
+preludeHaskellNames = do
+  rules <- asks rewrites
+  vis <- liftTCM getVisitedModules
+  case [ mi | (tlm, mi) <- Map.toList vis, prettyShow tlm == "Haskell.Prelude" ] of
+    [] -> pure Set.empty
+    (mi : _) -> do
+      let names = [ anameName an
+                  | an <- Set.toList (publicNames (iInsideScope (miInterface mi))) ]
+      Set.fromList . catMaybes <$> mapM (\q -> do
+        info <- compileNameInfo rules q
+        pure $ if nameInfoModule info == Hs.prelude_mod ()
+          then Just (nameInfoName info)
+          else Nothing) names
+
+-- | Record the names mentioned in a deriving clause (classes and the type in
+-- a @via@ strategy) that refer to names exported by the Haskell Prelude.
+tellDerivingNames :: [Hs.Deriving ()] -> C ()
+tellDerivingNames ds =
+  tellDerivingQNames (listify (const True) ds :: [Hs.QName ()])
+
+-- | Record the type mentioned in a standalone deriving strategy if it refers
+-- to a name exported by the Haskell Prelude.
+tellDerivingStrategyNames :: Maybe (Hs.DerivStrategy ()) -> C ()
+tellDerivingStrategyNames s =
+  tellDerivingQNames (listify (const True) s :: [Hs.QName ()])
+
+tellDerivingQNames :: [Hs.QName ()] -> C ()
+tellDerivingQNames qs = do
+  rules <- asks rewrites
+  preludeNames <- preludeHaskellNames
+  forM_ qs $ \case
+    Hs.UnQual _ n -> do
+      mq <- resolvePragmaName (pp n)
+      isPrelude <- case mq of
+        Just q -> do
+          info <- compileNameInfo rules q
+          pure $ nameInfoModule info == Hs.prelude_mod ()
+        Nothing -> pure $ n `Set.member` preludeNames
+      when isPrelude $ tellUsedPreludeName n
+    _ -> return ()
 
 importInstance :: QName -> C ()
 importInstance f = do

@@ -5,15 +5,17 @@ import Control.Monad.IO.Class ( MonadIO(liftIO) )
 
 import Data.Functor ( (<&>) )
 import Data.Foldable ( fold )
-import Data.Maybe ( fromMaybe )
+import Data.Maybe ( fromMaybe, isJust )
 import Data.Aeson ( FromJSON(parseJSON), withObject, (.:), (.:?), (.!=) )
 import qualified Data.Aeson.Types as Aeson
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 import qualified Data.Yaml as Yaml
 
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Name ( toNameImport )
 import Agda2Hs.Compile.Utils ( agda2hsError )
+import Agda2Hs.Language.Haskell.Utils ( hsNameFromString )
 
 import Agda.TypeChecking.Monad.Base ( TCM )
 import Agda.Syntax.Common.Pretty
@@ -33,8 +35,9 @@ instance FromJSON Rewrite where
 instance FromJSON PreludeOptions where
   parseJSON = withObject "prelude options" $ \v ->
     PreludeOpts <$> v .:  "implicit"
-                <*> v .:? "using"
-                <*> v .:? "hiding" .!= []
+                <*> (fmap (map $ \s -> PreludeImport (hsNameFromString s) Set.empty) <$> v .:? "using")
+                <*> (map hsNameFromString <$> v .:? "hiding" .!= [])
+                <*> pure (Unqualified Nothing)
 
 instance FromJSON Config where
   parseJSON (Aeson.Object v) =
@@ -57,6 +60,7 @@ readConfigFile src = do
 applyConfig :: Options -> Config -> Options
 applyConfig opts cfg =
   opts { optPrelude  = fromMaybe (optPrelude opts) (cfgPrelude cfg)
+       , optPreludeConfigured = optPreludeConfigured opts || isJust (cfgPrelude cfg)
        , optRewrites = foldl addRewrite (optRewrites opts) (fold $ cfgRewrites cfg)
        }
   where addRewrite :: SpecialRules -> Rewrite -> SpecialRules

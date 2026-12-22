@@ -9,7 +9,9 @@ import Control.DeepSeq ( NFData(..) )
 
 import Data.IORef
 import Data.Set ( Set )
+import qualified Data.Set as Set
 import Data.Map ( Map )
+import qualified Data.Map as Map
 import Data.String ( IsString(..) )
 
 import Agda.Compiler.Backend hiding ( Strictness )
@@ -58,11 +60,27 @@ type Rewrites = [Rewrite]
 -- | A lookup table for rewrite rules.
 type SpecialRules = Map String (Hs.Name (), Maybe Import)
 
-data PreludeOptions = PreludeOpts
-  { preludeImplicit :: Bool
-  , preludeImports  :: Maybe [String]
-  , preludeHiding   :: [String]
+-- | An item in an explicit Prelude import list. Constructors are grouped under
+-- the type they belong to, so that both @Maybe(Just)@ and @Just@ can be
+-- recorded while emitting a valid Haskell import.
+data PreludeImport = PreludeImport
+  { preludeImportName         :: Hs.Name ()
+  , preludeImportConstructors :: Set (Hs.Name ())
   }
+  deriving (Eq, Ord)
+
+-- | The Prelude names used by a module, grouped by imported name. An entry with
+-- a non-empty set of constructors corresponds to @Name(Con1, Con2)@; an empty
+-- set corresponds to importing just @Name@.
+type PreludeImportMap = Map (Hs.Name ()) (Set (Hs.Name ()))
+
+data PreludeOptions = PreludeOpts
+  { preludeImplicit  :: Bool
+  , preludeImports   :: Maybe [PreludeImport]
+  , preludeHiding    :: [Hs.Name ()]
+  , preludeQualifier :: Qualifier
+  }
+  deriving (Eq)
   -- ^ whether Prelude functions should be implicitly imported; if yes, then NamesToImport is a "hiding" list
 
 
@@ -73,6 +91,10 @@ data Options = Options
   , optExtensions :: [Hs.Extension]
   , optRewrites   :: SpecialRules
   , optPrelude    :: PreludeOptions
+  , optPreludeConfigured :: Bool
+    -- ^ whether the Prelude handling was set explicitly in the config file;
+    -- if so it takes precedence over the @open import Haskell.Prelude@
+    -- directives in the source module.
   }
 
 -- Required by Agda-2.6.2, but we don't really care.
@@ -175,14 +197,21 @@ data CompileOutput = CompileOutput
   -- ^ Haskell export list.
   , haskellExtensions :: [Hs.KnownExtension]
   -- ^ Required language extensions.
+  , usedPreludeNames :: PreludeImportMap
+  -- ^ Names that are used from the Haskell Prelude (qualified or not). These
+  -- must not be hidden by the @hiding@ directive of
+  -- @open import Haskell.Prelude@, and must be imported when a @using@
+  -- directive restricts the Prelude import; otherwise the generated code would
+  -- no longer compile.
   }
 
 instance Semigroup CompileOutput where
-  CompileOutput imps exps exts <> CompileOutput imps' exps' exts' =
+  CompileOutput imps exps exts names <> CompileOutput imps' exps' exts' names' =
     CompileOutput (imps <> imps') (exps <> exps') (exts <> exts')
+      (Map.unionWith Set.union names names')
 
 instance Monoid CompileOutput where
-  mempty = CompileOutput mempty mempty mempty
+  mempty = CompileOutput mempty mempty mempty mempty
 
 -- | State used while compiling a single module.
 newtype CompileState = CompileState
