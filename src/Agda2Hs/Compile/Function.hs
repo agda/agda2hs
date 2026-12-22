@@ -39,7 +39,7 @@ import Agda2Hs.Compile.Var ( compileDBVar )
 
 import qualified Agda2Hs.Language.Haskell as Hs
 import Agda2Hs.Language.Haskell.Utils
-  ( hsName, pApp, patToExp, constrainType, qualifyType )
+  ( alphaEqWith, hsName, matchType, pApp, patToExp, pp, constrainType, qualifyType )
 import Agda2Hs.Pragma
 
 -- | Compilation rules for specific constructors in patterns.
@@ -479,10 +479,10 @@ checkCompileToFunctionPragma def s = noCheckNames $ noWriteExports $ do
       -- The clauses of a compile-to function are not generated, so a mismatch
       -- only means that the generated code has different semantics, not that it
       -- fails to compile. Emit a warning instead of an error in that case.
-      warn reason = warning =<< (CustomBackendWarning "agda2hs" <$> vcat
+      header =
         [ "The function" <+> liftTCM ppd <+> "is annotated with a `to` pragma"
-            <+> "targeting" <+> (liftTCM ppr <> text ",")
-        , nest 2 $ "but" <+> reason ])
+            <+> "targeting" <+> (liftTCM ppr <> text ",") ]
+      warn docs = warning =<< (CustomBackendWarning "agda2hs" <$> vcat (header ++ docs))
   -- Start by adding the compile-to rule because it makes the check
   -- for matching clauses easier
   addCompileToName (defName def) r
@@ -497,17 +497,24 @@ checkCompileToFunctionPragma def s = noCheckNames $ noWriteExports $ do
   reportSDoc "agda2hs.compileto" 20 $ "Checking that type of" <+> ppd <+> "matches that of" <+> ppr
   dtype <- compileType $ unEl $ defType def
   rtype <- compileType $ unEl $ defType rdef
-  unless (dtype == rtype) $ fail $
-    "the type" <+> text (Hs.pp dtype) <+> "of" <+> prettyTCM (defName def) <+>
-    "does not match the type" <+> text (Hs.pp rtype) <+> "of" <+> prettyTCM r
-  -- Check that clauses match
+  typeRen <- case matchType dtype rtype of
+    Just ren -> pure ren
+    Nothing -> fail $
+      "the type" <+> text (Hs.pp dtype) <+> "of" <+> prettyTCM (defName def) <+>
+      "does not match the type" <+> text (Hs.pp rtype) <+> "of" <+> prettyTCM r
+  -- Check that clauses match. Use the type-variable renaming from the
+  -- top-level signature so that local signatures in the clauses are compared
+  -- consistently with it.
   reportSDoc "agda2hs.compileto" 20 $ "Checking that clauses of" <+> ppd <+> "matches those of" <+> ppr
-  [Hs.FunBind _ dcls] <- withoutSignature $ compileFun def
-  [Hs.FunBind _ rcls] <- withoutSignature
+  [d@(Hs.FunBind _ dcls)] <- withoutSignature $ compileFun def
+  [rd@(Hs.FunBind _ rcls)] <- withoutSignature
     $ withModuleOf r $ noWriteImports $ compileFun rdef
-  unless (length dcls == length rcls) $ warn $
-    "it has a different number of clauses than the target"
-  forM_ (zip dcls rcls) $ \(dcl , rcl) -> do
-    unless (dcl == rcl) $ warn $
-      "the clause" <+> text (Hs.pp dcl) <+>
-      "does not match the clause" <+> text (Hs.pp rcl)
+  let sameClauses = length dcls == length rcls
+                  && and (zipWith (alphaEqWith typeRen) dcls rcls)
+  unless sameClauses $ warn $
+    [ nest 2 "but the two functions do not compile to the same Haskell declaration:" ] ++
+    concat
+      [ ((text "compiled function" <+> prettyTCM q) <> text ":") :
+        map (nest 2 . text) (lines $ pp x)
+      | (q, x) <- [(defName def, d), (r, rd)]
+      ]

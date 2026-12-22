@@ -2,9 +2,32 @@
 test/Warn/CompileToFunctionClause.agda:15.1-7: warning: -W[no]CustomBackendWarning
 agda2hs:
   The function source is annotated with a `to` pragma targeting target,
-    but the clause target False = True does not match the clause target False = False
+    but the two functions do not compile to the same Haskell declaration:
+  compiled function source:
+    target True = False
+    target False = True
+  compiled function target:
+    target True = True
+    target False = False
 
-test/Warn/CompileToFunctionClause.agda:15.1-7: warning: -W[no]CustomBackendWarning
+test/Warn/CompileToFunctionClause.agda:30.1-13: warning: -W[no]CustomBackendWarning
 agda2hs:
-  The function source is annotated with a `to` pragma targeting target,
-    but the clause target True = False does not match the clause target True = True
+  The function sourceShadow is annotated with a `to` pragma targeting targetShadow,
+    but the two functions do not compile to the same Haskell declaration:
+  compiled function sourceShadow:
+    targetShadow x = go 0
+      where
+        go y = x
+  compiled function targetShadow:
+    targetShadow x = go 0
+      where
+        go x = x
+
+test/Warn/CompileToFunctionClause.agda:46.1-19: warning: -W[no]CustomBackendWarning
+agda2hs:
+  The function sourceLambdaShadow is annotated with a `to` pragma targeting targetLambdaShadow,
+    but the two functions do not compile to the same Haskell declaration:
+  compiled function sourceLambdaShadow:
+    targetLambdaShadow b = \ b -> b
+  compiled function targetLambdaShadow:
+    targetLambdaShadow a = \ b -> a

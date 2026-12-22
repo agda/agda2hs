@@ -10,6 +10,11 @@ Changes to agda2hs
 - Added support for deriving strategies in `COMPILE AGDA2HS` deriving clauses
   (and `via` in standalone `derive` pragmas), with the required Haskell
   language extensions enabled automatically (see issue #231).
+- The check performed for a `to` pragma now compares the translated Haskell code
+  up to alpha-equivalence, so the names of local variables (pattern variables,
+  type variables, and lambda, `let`, and `do` bound variables) and of auxiliary
+  definitions from a `where` block may differ between the source and the target
+  (see issue #479).
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the full list of changes.
 
