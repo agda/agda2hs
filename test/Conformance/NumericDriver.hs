@@ -2,9 +2,10 @@ module Main where
 
 import Control.Exception (SomeException, evaluate, try)
 import Data.Either (isLeft)
+import Test.SmallCheck (Property)
 import Test.Tasty (defaultMain, testGroup)
 import Test.Tasty.HUnit (assertBool, testCase)
-import Test.Tasty.SmallCheck (testProperty)
+import Test.Tasty.SmallCheck (monadic, testProperty)
 
 import qualified Numeric as Agda
 
@@ -56,15 +57,22 @@ propGcdInt x y = (Agda.gcd x y :: Int) == gcd x y
 propLcmInt :: Int -> Int -> Bool
 propLcmInt x y = (Agda.lcm x y :: Int) == lcm x y
 
-propPowInt :: Int -> Int -> Bool
-propPowInt x n
-  | n < 0     = True -- Agda returns 0, Haskell (^) throws on negative exponents
-  | otherwise = ((Agda.^) x n :: Int) == x ^ n
+sameResult :: Eq a => Either SomeException a -> Either SomeException a -> Bool
+sameResult (Right x) (Right y) = x == y
+sameResult (Left _)  (Left _)  = True
+sameResult _         _         = False
 
-propPowInteger :: Integer -> Int -> Bool
-propPowInteger x n
-  | n < 0     = True
-  | otherwise = ((Agda.^) x n :: Integer) == x ^ n
+propPowInt :: Int -> Int -> Property IO
+propPowInt x n = monadic $ do
+  agdaRes <- try (evaluate ((Agda.^) x n :: Int)) :: IO (Either SomeException Int)
+  haskRes <- try (evaluate (x ^ n)) :: IO (Either SomeException Int)
+  return $ sameResult agdaRes haskRes
+
+propPowInteger :: Integer -> Int -> Property IO
+propPowInteger x n = monadic $ do
+  agdaRes <- try (evaluate ((Agda.^) x n :: Integer)) :: IO (Either SomeException Integer)
+  haskRes <- try (evaluate (x ^ n)) :: IO (Either SomeException Integer)
+  return $ sameResult agdaRes haskRes
 
 propPowFrac :: Double -> Int -> Bool
 propPowFrac x n = ((Agda.^^) x n :: Double) == x ^^ n
