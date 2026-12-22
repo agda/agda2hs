@@ -60,6 +60,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#explicit-type-singatures">Explicit type singatures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#unicode-and-mixfix-syntax">Unicode and Mixfix Syntax</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#quantity-parameters">0-Quantity Parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#coinduction">Coinduction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#type-classes">Type Classes</a><ul>
@@ -443,6 +444,56 @@ five<span class="w"> </span><span class="ow">=</span><span class="w"> </span>the
 <p>Haskell:</p>
 <div class="highlight-hs notranslate"><div class="highlight"><pre><span></span><span class="nf">five</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Natural</span>
 <span class="nf">five</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Natural</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Natural</span><span class="p">)</span><span class="w"> </span><span class="mi">5</span>
+</pre></div>
+</div>
+</section>
+<section id="unicode-and-mixfix-syntax">
+<h2>Unicode and Mixfix Syntax<a class="headerlink" href="#unicode-and-mixfix-syntax" title="Link to this heading"></a></h2>
+<p>Definitions compiled by agda2hs should use Haskell-compatible ASCII names, but
+Agda’s <code class="docutils literal notranslate"><span class="pre">syntax</span></code> and <code class="docutils literal notranslate"><span class="pre">pattern</span></code> declarations can be used to write Unicode or
+mixfix notation. These declarations are elaborated by Agda before agda2hs sees
+the code, so they do not affect the generated Haskell.</p>
+<p>Agda:</p>
+<div class="highlight-agda notranslate"><div class="highlight"><pre><span></span><span class="kr">open</span><span class="w"> </span><span class="kr">import</span><span class="w"> </span><span class="n">Haskell.Prelude</span><span class="w"> </span><span class="kr">hiding</span><span class="w"> </span><span class="o">(</span>[];<span class="w"> </span>_∷_<span class="o">)</span>
+
+<span class="kr">data</span><span class="w"> </span>Vec<span class="w"> </span><span class="o">(</span>a<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Type<span class="o">)</span><span class="w"> </span><span class="ow">:</span><span class="w"> </span><span class="o">(</span>@0<span class="w"> </span>n<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Nat<span class="o">)</span><span class="w"> </span><span class="ow">→</span><span class="w"> </span>Type<span class="w"> </span><span class="kr">where</span>
+<span class="w">  </span><span class="nf">Nil</span><span class="w"> </span><span class="ow">:</span><span class="w"> </span>Vec<span class="w"> </span>a<span class="w"> </span><span class="mi">0</span>
+<span class="w">  </span><span class="nf">Cons</span><span class="w"> </span><span class="ow">:</span><span class="w"> </span><span class="o">{</span>@0<span class="w"> </span>n<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Nat<span class="o">}</span><span class="w"> </span><span class="ow">→</span><span class="w"> </span>a<span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>a<span class="w"> </span>n<span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>a<span class="w"> </span><span class="o">(</span>suc<span class="w"> </span>n<span class="o">)</span>
+<span class="cm">{-# COMPILE AGDA2HS Vec #-}</span>
+
+<span class="kr">pattern</span><span class="w"> </span>[]<span class="w"> </span><span class="ow">=</span><span class="w"> </span>Nil
+<span class="kr">pattern</span><span class="w"> </span>_∷_<span class="w"> </span>x<span class="w"> </span>xs<span class="w"> </span><span class="ow">=</span><span class="w"> </span>Cons<span class="w"> </span>x<span class="w"> </span>xs
+
+<span class="nf">mapV</span><span class="w"> </span><span class="ow">:</span><span class="w"> </span><span class="o">{</span>a<span class="w"> </span>b<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Type<span class="o">}</span><span class="w"> </span><span class="o">{</span>@0<span class="w"> </span>n<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Nat<span class="o">}</span><span class="w"> </span><span class="o">(</span>f<span class="w"> </span><span class="ow">:</span><span class="w"> </span>a<span class="w"> </span><span class="ow">→</span><span class="w"> </span>b<span class="o">)</span><span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>a<span class="w"> </span>n<span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>b<span class="w"> </span>n
+<span class="kr">syntax</span><span class="w"> </span>mapV<span class="w"> </span>f<span class="w"> </span>xs<span class="w"> </span><span class="ow">=</span><span class="w"> </span>f<span class="w"> </span>⟨$⟩<span class="w"> </span>xs
+mapV<span class="w"> </span>f<span class="w"> </span>[]<span class="w"> </span><span class="ow">=</span><span class="w"> </span>[]
+mapV<span class="w"> </span>f<span class="w"> </span><span class="o">(</span>x<span class="w"> </span>∷<span class="w"> </span>xs<span class="o">)</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span>f<span class="w"> </span>x<span class="w"> </span>∷<span class="w"> </span><span class="o">(</span>f<span class="w"> </span>⟨$⟩<span class="w"> </span>xs<span class="o">)</span>
+<span class="cm">{-# COMPILE AGDA2HS mapV #-}</span>
+
+<span class="nf">incV</span><span class="w"> </span><span class="ow">:</span><span class="w"> </span><span class="o">{</span>@0<span class="w"> </span>n<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Nat<span class="o">}</span><span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>Nat<span class="w"> </span>n<span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>Nat<span class="w"> </span>n
+incV<span class="w"> </span>xs<span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="o">(</span><span class="mi">1</span><span class="w"> </span>+_<span class="o">)</span><span class="w"> </span>⟨$⟩<span class="w"> </span>xs
+<span class="cm">{-# COMPILE AGDA2HS incV #-}</span>
+
+<span class="nf">tailV</span><span class="w"> </span><span class="ow">:</span><span class="w"> </span><span class="o">{</span>a<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Type<span class="o">}</span><span class="w"> </span><span class="o">{</span>@0<span class="w"> </span>n<span class="w"> </span><span class="ow">:</span><span class="w"> </span>Nat<span class="o">}</span><span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>a<span class="w"> </span><span class="o">(</span>suc<span class="w"> </span>n<span class="o">)</span><span class="w"> </span><span class="ow">→</span><span class="w"> </span>Vec<span class="w"> </span>a<span class="w"> </span>n
+tailV<span class="w"> </span><span class="o">(</span>x<span class="w"> </span>∷<span class="w"> </span>xs<span class="o">)</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span>xs
+<span class="cm">{-# COMPILE AGDA2HS tailV #-}</span>
+</pre></div>
+</div>
+<p>Haskell:</p>
+<div class="highlight-hs notranslate"><div class="highlight"><pre><span></span><span class="kr">import</span><span class="w"> </span><span class="nn">Numeric.Natural</span><span class="w"> </span><span class="p">(</span><span class="kt">Natural</span><span class="p">)</span>
+
+<span class="kr">data</span><span class="w"> </span><span class="kt">Vec</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Nil</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="kt">Cons</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="p">(</span><span class="kt">Vec</span><span class="w"> </span><span class="n">a</span><span class="p">)</span>
+
+<span class="nf">mapV</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Vec</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Vec</span><span class="w"> </span><span class="n">b</span>
+<span class="nf">mapV</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="kt">Nil</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Nil</span>
+<span class="nf">mapV</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="p">(</span><span class="kt">Cons</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="kt">Cons</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">mapV</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span>
+
+<span class="nf">incV</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Vec</span><span class="w"> </span><span class="kt">Natural</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Vec</span><span class="w"> </span><span class="kt">Natural</span>
+<span class="nf">incV</span><span class="w"> </span><span class="n">xs</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">mapV</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="p">)</span><span class="w"> </span><span class="n">xs</span>
+
+<span class="nf">tailV</span><span class="w"> </span><span class="ow">::</span><span class="w"> </span><span class="kt">Vec</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="ow">-&gt;</span><span class="w"> </span><span class="kt">Vec</span><span class="w"> </span><span class="n">a</span>
+<span class="nf">tailV</span><span class="w"> </span><span class="p">(</span><span class="kt">Cons</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="ow">=</span><span class="w"> </span><span class="n">xs</span>
 </pre></div>
 </div>
 </section>
