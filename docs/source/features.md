@@ -359,6 +359,58 @@ five :: Natural
 five = (id :: Natural -> Natural) 5
 ```
 
+## Unicode and Mixfix Syntax
+
+Definitions compiled by agda2hs should use Haskell-compatible ASCII names, but
+Agda's `syntax` and `pattern` declarations can be used to write Unicode or
+mixfix notation. These declarations are elaborated by Agda before agda2hs sees
+the code, so they do not affect the generated Haskell.
+
+Agda:
+```agda
+open import Haskell.Prelude hiding ([]; _∷_)
+
+data Vec (a : Type) : (@0 n : Nat) → Type where
+  Nil : Vec a 0
+  Cons : {@0 n : Nat} → a → Vec a n → Vec a (suc n)
+{-# COMPILE AGDA2HS Vec #-}
+
+pattern [] = Nil
+pattern _∷_ x xs = Cons x xs
+
+mapV : {a b : Type} {@0 n : Nat} (f : a → b) → Vec a n → Vec b n
+syntax mapV f xs = f ⟨$⟩ xs
+mapV f [] = []
+mapV f (x ∷ xs) = f x ∷ (f ⟨$⟩ xs)
+{-# COMPILE AGDA2HS mapV #-}
+
+incV : {@0 n : Nat} → Vec Nat n → Vec Nat n
+incV xs = (1 +_) ⟨$⟩ xs
+{-# COMPILE AGDA2HS incV #-}
+
+tailV : {a : Type} {@0 n : Nat} → Vec a (suc n) → Vec a n
+tailV (x ∷ xs) = xs
+{-# COMPILE AGDA2HS tailV #-}
+```
+
+Haskell:
+```hs
+import Numeric.Natural (Natural)
+
+data Vec a = Nil
+           | Cons a (Vec a)
+
+mapV :: (a -> b) -> Vec a -> Vec b
+mapV f Nil = Nil
+mapV f (Cons x xs) = Cons (f x) (mapV f xs)
+
+incV :: Vec Natural -> Vec Natural
+incV xs = mapV (1 +) xs
+
+tailV :: Vec a -> Vec a
+tailV (Cons x xs) = xs
+```
+
 (0-Quantity)=
 ## 0-Quantity Parameters
 
