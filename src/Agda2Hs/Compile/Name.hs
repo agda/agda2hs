@@ -101,7 +101,6 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Float.primFloatNegate"           `to` "negate"         `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNaN"            `to` "isNaN"          `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNegativeZero"   `to` "isNegativeZero" `importing` Nothing
-  , "Agda.Builtin.Char.primCharToNat"              `to` "fromEnum"       `importing` Nothing
   , "Agda.Builtin.Float.primShowFloat"             `to` "show"           `importing` Nothing
   , "Agda.Builtin.Int.primShowInteger"             `to` "show"           `importing` Nothing
   , "Agda.Builtin.String.primStringToList"         `to` "id"             `importing` Nothing
