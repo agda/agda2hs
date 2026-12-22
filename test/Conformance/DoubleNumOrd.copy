@@ -1,0 +1,2 @@
+Haskell.Prim.Num: negateDouble absDouble signumDouble
+Haskell.Prim.Ord: maxFromLessThan minFromLessThan
