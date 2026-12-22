@@ -1,0 +1,4 @@
+Haskell.Prim.Show: showChar showString showParen defaultShowListGo defaultShowList shows showNat showDouble showBool showsPrecChar showsPrecList showsPrecApp showsPrecMaybe showsPrecEither showsPrecTuple2 showsPrecTuple3
+Haskell.Prim.Integer: showInteger
+Haskell.Prim.Int: showInt
+Haskell.Prim.Word: showWord

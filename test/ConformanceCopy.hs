@@ -44,7 +44,7 @@ generateConformanceModule baseDir modName spec = do
         , "#-}"
         , ""
         , "open import Haskell.Prelude hiding (" ++ intercalate "; " names ++ ")"
-        , "open import Haskell.Prim using (eqNat; ltNat; addNat; monusNat; mulNat; pos; negsuc)"
+        , "open import Haskell.Prim using (eqNat; ltNat; addNat; monusNat; mulNat; pos; negsuc; w2n; primStringToList; primStringFromList; primStringAppend; primStringEquality; primShowNat; primShowChar; primShowInteger)"
         , "open import Haskell.Prim.Dec"
         , "open import Haskell.Prim.Refinement"
         , "open import Haskell.Prim.EqLaw"
