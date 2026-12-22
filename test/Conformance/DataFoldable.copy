@@ -1,0 +1,1 @@
+Haskell.Data.Foldable: concat concatMap any all and or maximumBy minimumBy notElem find foldrM foldlM traverse₋ for₋ asum msum

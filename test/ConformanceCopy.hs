@@ -49,6 +49,9 @@ generateConformanceModule baseDir modName spec = do
         , "open import Haskell.Prim.Refinement"
         , "open import Haskell.Prim.EqLaw"
         , "open import Haskell.Prim.RecNat using (predNat)"
+        , "open import Haskell.Prim.Alternative"
+        , "open import Haskell.Prim.MonadPlus"
+        , "open import Haskell.Prim.Foldable using (toList)"
         , "open import Haskell.Prim.Tuple" ++
             if null tupleNames then "" else
               " hiding (" ++ intercalate "; " tupleNames ++ ")"
@@ -198,7 +201,7 @@ isInfixClause name line =
 -- | Translate an Agda name to the corresponding Haskell name for hiding from
 -- the Haskell Prelude.
 toHsName :: String -> String
-toHsName name = case name of
+toHsName name = map subscript $ case name of
   '_' : rest ->
     case reverse rest of
       '_' : revMid ->
@@ -212,3 +215,6 @@ toHsName name = case name of
   _ -> name
   where
     isSymbolChar c = not (isAlphaNum c) && c /= '_' && not (isSpace c)
+    -- Keep this in sync with agda2hs's hsName translation.
+    subscript '₋' = '_'
+    subscript c   = c
