@@ -74,11 +74,25 @@ initCompileState = CompileState { lcaseUsed = 0 }
 runC :: GlobalEnv -> ModuleEnv -> SpecialRules -> C a -> TCM (a, CompileOutput)
 runC genv menv rewrites c = evalRWST c (initCompileEnv genv menv rewrites) initCompileState
 
+-- | Record the side effects of a module's pragmas without compiling it.
+-- Recording pragmas does not need the abstract syntax of the module.
+recordModulePragmas :: GlobalEnv -> Options -> TopLevelModuleName -> TCM ()
+recordModulePragmas genv opts m = do
+  setScope . iInsideScope =<< curIF
+  defs <- map snd . sortDefs <$> curDefs
+  let menv = ModuleEnv { moduleName = m, moduleAbstrSyn = __IMPOSSIBLE__ }
+  mapM_ (runC genv menv (optRewrites opts) . recordPragma) defs
+
 moduleSetup :: GlobalEnv -> IsMain -> TopLevelModuleName -> Maybe FilePath -> TCM (Recompile ModuleEnv ModuleRes)
 moduleSetup genv _ m mifile = do
   let opts = globalOptions genv
   -- we never compile primitive modules
-  if any (`isPrefixOf` prettyShow m) primModules then pure $ Skip ()
+  if any (`isPrefixOf` prettyShow m) primModules then do
+    -- Even though we skip compiling primitive modules, we still need to
+    -- record their pragmas (e.g. @inline@) so that definitions in them can be
+    -- used from compiled modules.
+    recordModulePragmas genv opts m
+    pure $ Skip ()
   else do
     -- check whether the file needs to be recompiled
     uptodate <- case mifile of
@@ -90,11 +104,7 @@ moduleSetup genv _ m mifile = do
       -- Even though we skip compilation, we still need to record the pragmas
       -- of this module so that modules depending on it are compiled correctly
       -- (see Issue #486).
-      setScope . iInsideScope =<< curIF
-      defs <- map snd . sortDefs <$> curDefs
-      -- recording pragmas does not need the abstract syntax of the module
-      let menv = ModuleEnv { moduleName = m, moduleAbstrSyn = __IMPOSSIBLE__ }
-      mapM_ (runC genv menv (optRewrites opts) . recordPragma) defs
+      recordModulePragmas genv opts m
       return $ Skip ()
     else do
       reportSDoc "agda2hs.compile" 3 $ text "Compiling module: " <+> prettyTCM m

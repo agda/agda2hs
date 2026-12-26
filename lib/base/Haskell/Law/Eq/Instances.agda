@@ -27,16 +27,9 @@ open import Haskell.Law.Nat
 
 open _×_×_
 
-instance
-  iLawfulEqNat : IsLawfulEq Nat
-  iLawfulEqNat .isEquality zero    zero    = refl
-  iLawfulEqNat .isEquality zero    (suc _) = λ ()
-  iLawfulEqNat .isEquality (suc _) zero    = λ ()
-  iLawfulEqNat .isEquality (suc x) (suc y) = mapReflects
-    (cong suc)
-    suc-injective
-    (isEquality x y)
+open import Haskell.Prim.EqLaw  using (iLawfulEqNat) public
 
+instance
   iLawfulEqWord : IsLawfulEq Word
   iLawfulEqWord .isEquality x y
     with (w2n x) in h₁ | (w2n y) in h₂
