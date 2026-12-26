@@ -1,8 +1,8 @@
 module Haskell.Law.Num.Integer where
 
 open import Haskell.Prim
-open import Haskell.Prim.Num
-open import Haskell.Prim.Integer
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.Integer
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Num.Def

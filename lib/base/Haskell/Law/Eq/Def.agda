@@ -1,10 +1,10 @@
 module Haskell.Law.Eq.Def where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
+open import Haskell.Prelude.Bool
 open import Haskell.Prim.Double
 
-open import Haskell.Prim.Eq
+open import Haskell.Prelude.Eq
 
 
 open import Haskell.Law.Bool

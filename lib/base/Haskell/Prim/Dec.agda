@@ -1,9 +1,9 @@
 module Haskell.Prim.Dec where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Either
-open import Haskell.Prim.Tuple
+open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Either
+open import Haskell.Prelude.Tuple
 open import Haskell.Prim.Refinement
 
 open import Agda.Primitive

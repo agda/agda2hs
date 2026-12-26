@@ -3,12 +3,12 @@
 module Haskell.Prim.RealFloat where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
+open import Haskell.Prelude.Bool
 open import Haskell.Prim.Double
 open import Haskell.Prim.Floating
-open import Haskell.Prim.Int
+open import Haskell.Prelude.Int
 open import Haskell.Prim.RealFrac
-open import Haskell.Prim.Tuple
+open import Haskell.Prelude.Tuple
 
 --------------------------------------------------
 -- RealFloat

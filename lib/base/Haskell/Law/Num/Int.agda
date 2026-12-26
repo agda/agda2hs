@@ -1,9 +1,9 @@
 module Haskell.Law.Num.Int where
 
 open import Haskell.Prim using (refl; tt)
-open import Haskell.Prim.Num
-open import Haskell.Prim.Int
-open import Haskell.Prim.Word
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Word
 
 open import Haskell.Law.Num.Def
 open import Haskell.Law.Num.Word

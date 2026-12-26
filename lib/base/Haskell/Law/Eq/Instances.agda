@@ -4,14 +4,14 @@ open import Agda.Builtin.Char.Properties renaming (primCharToNatInjective to c2n
 open import Agda.Builtin.Word.Properties renaming (primWord64ToNatInjective to w2n-injective)
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq
+open import Haskell.Prelude.Eq
 
-open import Haskell.Prim.Either using ( Either; Left; Right )
-open import Haskell.Prim.Int    using ( Int; int64 )
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Ord    using ( Ordering; LT; GT; EQ )
-open import Haskell.Prim.Tuple
-open import Haskell.Prim.Word   using ( Word )
+open import Haskell.Prelude.Either using ( Either; Left; Right )
+open import Haskell.Prelude.Int    using ( Int; int64 )
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Ord    using ( Ordering; LT; GT; EQ )
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Word   using ( Word )
 
 open import Haskell.Extra.Dec   using ( mapReflects )
 

@@ -19,7 +19,7 @@ open import Haskell.Prim                public
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Absurd public
   using (absurd)
-open import Haskell.Prim.Bool public
+open import Haskell.Prelude.Bool public
   using (_&&_; _||_; not; otherwise)
 open import Haskell.Prim.Bounded public
   using (Bounded; BoundedAbove; BoundedBelow; iBounded; iBoundedAboveBool;
@@ -30,7 +30,7 @@ open import Haskell.Prim.Bounded public
          iBoundedBelowTuple₂; iBoundedBelowTuple₃; iBoundedBelowUnit;
          iBoundedBelowWord; maxBound; minBound; module Bounded;
          module BoundedAbove; module BoundedBelow)
-open import Haskell.Prim.Char public
+open import Haskell.Data.Char public
   using (eqChar)
 open import Haskell.Prim.Double public
   using (Double; iNegativeDouble; iNumberDouble; primACos; primASin; primATan;
@@ -47,38 +47,38 @@ open import Haskell.Prim.Double public
          primFloatTimes; primFloatToRatio; primFloatToWord64; primFloor;
          primIntToFloat; primLog; primNatToFloat; primRatioToFloat; primRound;
          primShowFloat; primSin; primTan)
-open import Haskell.Prim.Either public
+open import Haskell.Prelude.Either public
   using (Either; Left; Right; either; testBool; module Either)
-open import Haskell.Prim.Enum public
+open import Haskell.Prelude.Enum public
   using (Enum; IfBoundedAbove; IfBoundedBelow; enumFrom; enumFromThen;
          enumFromThenTo; enumFromTo; fromEnum; iEnumBool; iEnumChar; iEnumInt;
          iEnumInteger; iEnumNat; iEnumOrdering; iEnumUnit; iEnumWord; pred;
          succ; toEnum; module Enum)
-open import Haskell.Prim.Int public
+open import Haskell.Prelude.Int public
   using (Int; IsNonNegativeInt; absInt; addInt; eqInt; iNegativeInt; iNumberInt;
          int64; intToInteger; intToNat; intToWord; integerToInt; isNegativeInt;
          ltInt; mulInt; negateInt; showInt; signInt; subInt; unsafeIntToNat;
          module Int)
-open import Haskell.Prim.Integer public
+open import Haskell.Prelude.Integer public
   using (IsNonNegativeInteger; absInteger; addInteger; eqInteger;
          iNegativeInteger; iNumberInteger; isNegativeInteger; ltInteger;
          mulInteger; negateInteger; showInteger; signInteger; subInteger)
 open import Haskell.Prim.IO public
   using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
          print; putChar; putStr; putStrLn; readFile; writeFile)
-open import Haskell.Prim.Maybe public
+open import Haskell.Prelude.Maybe public
   using (Just; Maybe; Nothing; maybe; module Maybe)
-open import Haskell.Prim.Tuple public
+open import Haskell.Prelude.Tuple public
   using (_,_; _,_,_; _×_; _×_×_; curry; fst; snd; uncurry; module _×_;
          module _×_×_)
-open import Haskell.Prim.Word public
+open import Haskell.Prelude.Word public
   using (Word; addWord; eqWord; iNumberWord; integerToWord; ltWord; mulWord;
          negateWord; showWord; subWord; wordToInteger)
-open import Haskell.Prim.Eq public
+open import Haskell.Prelude.Eq public
   using (_/=_; _==_; Eq; iEqBool; iEqChar; iEqDouble; iEqEither; iEqInt;
          iEqInteger; iEqList; iEqMaybe; iEqNat; iEqTuple₂; iEqTuple₃; iEqUnit;
          iEqWord; module Eq)
-open import Haskell.Prim.Ord public
+open import Haskell.Prelude.Ord public
   using (_<_; _<=_; _>_; _>=_; EQ; GT; LT; Ord; OrdFromCompare; OrdFromLessThan;
          Ordering; compare; iEqOrdering; iMonoidOrdering; iOrdBool; iOrdChar;
          iOrdDouble; iOrdEither; iOrdFromCompareBool; iOrdFromCompareEither;
@@ -90,12 +90,12 @@ open import Haskell.Prim.Ord public
          iOrdTuple₂; iOrdTuple₃; iOrdUnit; iOrdWord; iSemigroupOrdering; max;
          min; module Ord; module OrdFromCompare; module OrdFromLessThan;
          module Ordering)
-open import Haskell.Prim.Num public
+open import Haskell.Prelude.Num public
   using (_*_; _+_; _-_; FromIntegerOK'; MinusOK; MonoidProduct; MonoidSum;
          NegateOK; Num; abs; fromInteger; iNumDouble; iNumInt; iNumInteger;
          iNumNat; iNumWord; negate; numberFromNum; signum; subtract;
          module FromIntegerOK'; module Num)
-open import Haskell.Prim.Show public
+open import Haskell.Prelude.Show public
   using (Show; ShowS; Show₁; Show₂; defaultShowList; iShowBool; iShowChar;
          iShowDouble; iShowEither; iShowInt; iShowInteger; iShowList;
          iShowMaybe; iShowNat; iShowTuple₂; iShowTuple₃; iShowWord; iShow₁Char;
@@ -103,11 +103,11 @@ open import Haskell.Prim.Show public
          iShow₂Bool; iShow₂Double; iShow₂Int; iShow₂Integer; iShow₂Nat;
          iShow₂Word; show; showChar; showList; showParen; showString; shows;
          showsPrec; module Show; module Show₁; module Show₂)
-open import Haskell.Prim.Semigroup public
+open import Haskell.Prelude.Semigroup public
   using (_<>_; Semigroup; iSemigroupEither; iSemigroupFun; iSemigroupList;
          iSemigroupMaybe; iSemigroupTuple₂; iSemigroupTuple₃; iSemigroupUnit;
          module Semigroup)
-open import Haskell.Prim.Monoid public
+open import Haskell.Prelude.Monoid public
   using (DefaultMonoid; Monoid; MonoidConj; MonoidDisj; MonoidEndo;
          MonoidEndoᵒᵖ; MonoidFirst; MonoidLast; iDefaultMonoidFun;
          iDefaultMonoidList; iDefaultMonoidMaybe; iDefaultMonoidTuple₂;
@@ -122,7 +122,7 @@ open import Haskell.Prim.Floating public
 open import Haskell.Prim.Fractional public
   using (_/_; Fractional; fromRational; iFractionalDouble; iFractionalRational;
          recip; module Fractional)
-open import Haskell.Prim.Integral public
+open import Haskell.Prelude.Integral public
   using (Integral; _^_; _^^_; div; divMod; even; fromIntegral; gcd; iIntegralInt;
          iIntegralInteger; iIntegralNat; iIntegralWord; lcm; mod; odd; quot;
          quotRem; realToFrac; rem; toInteger; module Integral)
@@ -188,7 +188,7 @@ _=<<_ = Haskell.Control.Monad._=<<_
 
 -------------------------------------------------
 
-open import Haskell.Prim.Foldable public
+open import Haskell.Prelude.Foldable public
   using (DefaultFoldable; Foldable; elem; foldMap; foldl; foldl'; foldl1; foldr;
          foldr1; iDefaultFoldableEither; iDefaultFoldableList;
          iDefaultFoldableMaybe; iDefaultFoldablePair; iFoldableEither;
@@ -240,9 +240,9 @@ unwords = Haskell.Data.String.unwords
 -- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
 import Haskell.Data.List
 
--- The list constructors and core functions are defined in Haskell.Prim.List;
+-- The list constructors and core functions are defined in Haskell.Prelude.List;
 -- re-export them from there so that their names are shared with that module.
-open import Haskell.Prim.List public
+open import Haskell.Prelude.List public
   using (_++_; map; lengthNat; head; last; tail; init)
 
 reverse : List a → List a
@@ -404,18 +404,18 @@ IsJust (Just _) = ⊤
 -- Instance re-exports
 
 open Haskell.Prim.Bounded.Instances     public
-open Haskell.Prim.Enum.Instances        public
-open Haskell.Prim.Eq.Instances          public
-open Haskell.Prim.Ord.Instances         public
-open Haskell.Prim.Num.Instances         public
-open Haskell.Prim.Show.Instances        public
-open Haskell.Prim.Semigroup.Instances   public
-open Haskell.Prim.Monoid.Instances      public
+open Haskell.Prelude.Enum.Instances        public
+open Haskell.Prelude.Eq.Instances          public
+open Haskell.Prelude.Ord.Instances         public
+open Haskell.Prelude.Num.Instances         public
+open Haskell.Prelude.Show.Instances        public
+open Haskell.Prelude.Semigroup.Instances   public
+open Haskell.Prelude.Monoid.Instances      public
 open Haskell.Prim.Functor.Instances     public
 open Haskell.Prim.Applicative.Instances public
 open Haskell.Prim.Monad.Instances       public
 open Haskell.Prim.MonadFail.Instances   public
-open Haskell.Prim.Foldable.Instances    public
+open Haskell.Prelude.Foldable.Instances    public
 open Haskell.Prim.Traversable.Instances public
 
 -------------------------------------------------

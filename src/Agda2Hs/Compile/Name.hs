@@ -83,25 +83,18 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Float.Float"      `to` "Double"       `importing` Nothing
   , "Agda.Builtin.Bool.Bool.false"  `to` "False"        `importing` Nothing
   , "Agda.Builtin.Bool.Bool.true"   `to` "True"         `importing` Nothing
-  , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
-  , "Haskell.Prim.Integer.integerToNat"
+  , "Haskell.Prelude.Function._∘_"              `to` "_._"          `importing` Nothing
+  , "Haskell.Prelude.Integer.integerToNat"
                                     `to` "fromInteger"  `importing` Nothing
-  , "Haskell.Prim.Int.intToNat"     `to` "fromIntegral" `importing` Nothing
-  , "Haskell.Prim.Int.intToWord"    `to` "fromIntegral" `importing` Nothing
-  , "Haskell.Prim.Int.integerToInt" `to` "fromIntegral" `importing` Nothing
-  , "Haskell.Prim.Integer.integerFromNat" `to` "toInteger" `importing` Nothing
-  , "Haskell.Prim.Integer.integerNegate" `to` "negate"    `importing` Nothing
-  , "Haskell.Prim.Integer.integerLt" `to` "_<_"          `importing` Nothing
-  , "Haskell.Prim.Integer.integerEq" `to` "_==_"         `importing` Nothing
-  , "Haskell.Prim.Int.intToInteger" `to` "toInteger"    `importing` Nothing
-  , "Haskell.Prim.Word.wordToInteger"
-                                    `to` "toInteger"    `importing` Nothing
-  , "Haskell.Prim.Word.integerToWord"
-                                    `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prelude.Int.intToNat"     `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prelude.Int.intToWord"    `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prelude.Integer.integerFromNat" `to` "toInteger" `importing` Nothing
+  , "Haskell.Prelude.Integer.integerNegate" `to` "negate"    `importing` Nothing
+  , "Haskell.Prelude.Integer.integerLt" `to` "_<_"          `importing` Nothing
+  , "Haskell.Prelude.Integer.integerEq" `to` "_==_"         `importing` Nothing
   , "Agda.Builtin.Float.primFloatNegate"           `to` "negate"         `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNaN"            `to` "isNaN"          `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNegativeZero"   `to` "isNegativeZero" `importing` Nothing
-  , "Agda.Builtin.Char.primCharToNat"              `to` "fromEnum"       `importing` Nothing
   , "Agda.Builtin.Float.primShowFloat"             `to` "show"           `importing` Nothing
   , "Agda.Builtin.Int.primShowInteger"             `to` "show"           `importing` Nothing
   , "Agda.Builtin.String.primStringToList"         `to` "id"             `importing` Nothing
@@ -121,9 +114,6 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim.MonadPlus.MonadPlus" `to` "MonadPlus" `importing` Just "Control.Monad"
   , "Haskell.Prim.MonadPlus.MonadPlus.mzero" `to` "mzero" `importing` Just "Control.Monad"
   , "Haskell.Prim.MonadPlus.MonadPlus.mplus" `to` "mplus" `importing` Just "Control.Monad"
-  , "Haskell.Prim.Tuple.first"      `to` "first"        `importing` Just "Control.Arrow"
-  , "Haskell.Prim.Tuple.second"     `to` "second"       `importing` Just "Control.Arrow"
-  , "Haskell.Prim.Tuple._***_"      `to` "_***_"        `importing` Just "Control.Arrow"
   , "Haskell.Prim.Rational.Ratio"             `to` "Ratio"       `importing` Just "Data.Ratio"
   , "Haskell.Prim.Rational.Rational"          `to` "Rational"    `importing` Just "Data.Ratio"
   , "Haskell.Prim.Rational.Ratio.numerator"   `to` "numerator"   `importing` Just "Data.Ratio"

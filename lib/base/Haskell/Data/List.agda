@@ -1,18 +1,19 @@
 module Haskell.Data.List where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Tuple
-open import Haskell.Prim.Int
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Eq
-open import Haskell.Prim.Ord
-open import Haskell.Prim.Num
-open import Haskell.Prim.RecNat using (recNat)
+open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Tuple
+open import Haskell.Control.Arrow
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Eq
+open import Haskell.Prelude.Ord
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.RecNat using (recNat)
 
-open import Haskell.Prim.List public
+open import Haskell.Prelude.List public
   using (_++_; head; init; last; lengthNat; map; tail)
-open import Haskell.Prim.Foldable public
+open import Haskell.Prelude.Foldable public
   using (null; length; foldl; foldl'; foldl1; foldr; foldr1; sum; product; maximum; minimum; elem)
 open import Haskell.Data.Foldable public
   using (concat; concatMap; and; or; any; all; maximumBy; minimumBy; notElem; find)

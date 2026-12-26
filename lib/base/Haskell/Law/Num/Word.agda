@@ -1,8 +1,8 @@
 module Haskell.Law.Num.Word where
 
 open import Haskell.Prim
-open import Haskell.Prim.Num
-open import Haskell.Prim.Word
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.Word
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Function

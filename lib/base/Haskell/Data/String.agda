@@ -1,9 +1,9 @@
 module Haskell.Data.String where
 
 open import Haskell.Prim
-open import Haskell.Prim.Char
-open import Haskell.Prim.List
-open import Haskell.Prim.Foldable
+open import Haskell.Data.Char
+open import Haskell.Prelude.List
+open import Haskell.Prelude.Foldable
 open import Haskell.Data.Foldable
 
 open import Haskell.Prim.String public

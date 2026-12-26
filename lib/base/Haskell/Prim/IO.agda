@@ -1,7 +1,7 @@
 module Haskell.Prim.IO where
 
 open import Haskell.Prim
-open import Haskell.Prim.Show
+open import Haskell.Prelude.Show
 open import Haskell.Prim.String
 
 

@@ -1,13 +1,13 @@
 module Haskell.Control.Monad where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Int
-open import Haskell.Prim.Tuple
+open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Tuple
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Alternative
 open import Haskell.Prim.Traversable
-open import Haskell.Prim.Foldable
+open import Haskell.Prelude.Foldable
 open import Haskell.Data.Foldable using (sequenceA₋; foldlM)
 open import Haskell.Data.List using (unzip; zipWith)
 open import Haskell.Extra.Erase

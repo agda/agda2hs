@@ -4,11 +4,11 @@ open import Haskell.Prim
 open import Haskell.Prim.Functor hiding (module Instances)
 open import Haskell.Prim.Applicative hiding (module Instances)
 open import Haskell.Prim.Monad hiding (module Instances)
-open import Haskell.Prim.Foldable hiding (module Instances)
-open import Haskell.Prim.List
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Either
-open import Haskell.Prim.Tuple
+open import Haskell.Prelude.Foldable hiding (module Instances)
+open import Haskell.Prelude.List
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Either
+open import Haskell.Prelude.Tuple
 
 
 --------------------------------------------------------------------------------

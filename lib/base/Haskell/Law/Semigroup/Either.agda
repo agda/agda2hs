@@ -1,9 +1,9 @@
 module Haskell.Law.Semigroup.Either where
 
 open import Haskell.Prim
-open import Haskell.Prim.Either
+open import Haskell.Prelude.Either
 
-open import Haskell.Prim.Semigroup
+open import Haskell.Prelude.Semigroup
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Semigroup.Def

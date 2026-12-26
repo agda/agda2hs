@@ -54,8 +54,9 @@ isSpecialDef q = case prettyShow q of
   "Haskell.Prim.the"             -> Just expTypeSig
   "Haskell.Extra.Delay.runDelay" -> Just compileErasedApp
   "Agda.Builtin.Word.primWord64FromNat" -> Just primWord64FromNat
-  "Haskell.Prim.RecNat.predNat"           -> Just predNat
+  "Haskell.Prelude.RecNat.predNat"           -> Just predNat
   "Haskell.Control.Exception.runMayThrow" -> Just runMayThrow
+  "Agda.Builtin.Char.primCharToNat"       -> Just primCharToNat
   _                              -> Nothing
 
 
@@ -142,6 +143,15 @@ runMayThrow ty args = compileArgs ty args >>= \case
   [x] -> return $ eApp (hsVar "return") [x]
   _   -> agda2hsError "runMayThrow must be applied to a single argument"
 
+-- | Compile @primCharToNat@ to a conversion from 'Char' to 'Natural'.
+-- Haskell's @fromEnum@ returns 'Int', not 'Natural', so insert @fromIntegral@.
+primCharToNat :: DefCompileRule
+primCharToNat ty args = compileArgs ty args >>= \case
+  [] -> return $ comp (hsVar "fromIntegral") (hsVar "fromEnum")
+  c : es -> return $ eApp (hsVar "fromIntegral") [eApp (hsVar "fromEnum") [c]] `eApp` es
+  where
+    comp f g = Hs.InfixApp () f (Hs.QVarOp () $ hsUnqualName "_._") g
+
 
 compileVar :: Int -> Type -> [Term] -> C (Hs.Exp ())
 compileVar i ty es = do
@@ -211,10 +221,10 @@ type ProjCompileRule = Type -> Term -> Type -> [Term] -> C (Hs.Exp ())
 isSpecialProj :: QName -> Maybe ProjCompileRule
 isSpecialProj q = case prettyShow q of
   "Agda.Builtin.FromNat.Number.fromNat"         -> Just fromNat
-  "Haskell.Prim.Enum.Enum.enumFrom"             -> Just mkEnumFrom
-  "Haskell.Prim.Enum.Enum.enumFromTo"           -> Just mkEnumFromTo
-  "Haskell.Prim.Enum.Enum.enumFromThen"         -> Just mkEnumFromThen
-  "Haskell.Prim.Enum.Enum.enumFromThenTo"       -> Just mkEnumFromThenTo
+  "Haskell.Prelude.Enum.Enum.enumFrom"             -> Just mkEnumFrom
+  "Haskell.Prelude.Enum.Enum.enumFromTo"           -> Just mkEnumFromTo
+  "Haskell.Prelude.Enum.Enum.enumFromThen"         -> Just mkEnumFromThen
+  "Haskell.Prelude.Enum.Enum.enumFromThenTo"       -> Just mkEnumFromThenTo
   "Haskell.Prim.Monad.Do.Monad._>>=_"           -> Just monadBind
   "Haskell.Prim.Monad.Do.Monad._>>_"            -> Just monadSeq
   "Haskell.Prim.Functor.Functor.fmap"           -> Just $ transparentClassMethod q compileTransparentFmap
@@ -463,9 +473,9 @@ type ConCompileRule = Type -> [Term] -> C (Hs.Exp ())
 -- | Custom compilation rules for special constructors.
 isSpecialCon :: QName -> Maybe ConCompileRule
 isSpecialCon = prettyShow >>> \case
-  "Haskell.Prim.Tuple._,_"          -> Just tupleTerm
-  "Haskell.Prim.Tuple._×_×_._,_,_"  -> Just tupleTerm
-  "Haskell.Prim.Int.Int.int64"      -> Just int64Term
+  "Haskell.Prelude.Tuple._,_"          -> Just tupleTerm
+  "Haskell.Prelude.Tuple._×_×_._,_,_"  -> Just tupleTerm
+  "Haskell.Prelude.Int.Int.int64"      -> Just int64Term
   "Haskell.Extra.Sigma._,_"         -> Just tupleTerm
   "Haskell.Extra.Erase.Erased"      -> Just erasedTerm
   "Haskell.Extra.Delay.Delay.now"   -> Just compileErasedApp

@@ -1,7 +1,7 @@
 module Haskell.Law.Applicative.Either where
 
 open import Haskell.Prim
-open import Haskell.Prim.Either
+open import Haskell.Prelude.Either
 
 open import Haskell.Prim.Applicative
 
