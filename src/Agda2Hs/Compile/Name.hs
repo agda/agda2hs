@@ -88,6 +88,7 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim.Integer.integerToNat"
                                     `to` "fromInteger"  `importing` Nothing
   , "Haskell.Prim.Int.intToNat"        `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.unsafeIntToNat"  `to` "fromIntegral" `importing` Nothing
   , "Haskell.Prim.Int.intToWord"       `to` "fromIntegral" `importing` Nothing
   , "Haskell.Prim.Int.intToInteger"    `to` "toInteger"    `importing` Nothing
   , "Haskell.Prim.Int.integerToInt"    `to` "fromIntegral" `importing` Nothing

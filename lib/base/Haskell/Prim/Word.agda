@@ -15,6 +15,10 @@ open Agda.Builtin.Word public using (Word)
 2⁶⁴ = 18446744073709551616
 {-# COMPILE AGDA2HS 2⁶⁴ inline #-}
 
+postulate
+  -- `n2w` is a right inverse of `w2n` on the range of `Word64`.
+  w2n-n2w : ∀ n → IsTrue (ltNat n 2⁶⁴) → w2n (n2w n) ≡ n
+
 
 --------------------------------------------------
 -- Arithmetic
