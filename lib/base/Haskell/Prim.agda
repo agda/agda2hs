@@ -21,6 +21,7 @@ open import Agda.Builtin.String     public renaming (String to AgdaString)
 open import Agda.Builtin.Word       public renaming (primWord64ToNat to w2n; primWord64FromNat to n2w)
 open import Agda.Builtin.Strict     public
 open import Agda.Builtin.List       public
+open import Agda.Builtin.Reflection renaming (bindTC to _>>=_; absurd to absurdP; Type to ReflType; abs to reflAbs)
 
 
 variable
@@ -95,6 +96,30 @@ data ⊥ : Type where
 
 magic : {@0 A : Type ℓ} → ⊥ → A
 magic ()
+
+pattern vArg x = arg (arg-info visible (modality relevant quantity-ω)) x
+
+lengthList : List a → Nat
+lengthList [] = 0
+lengthList (_ ∷ xs) = suc (lengthList xs)
+
+refute : Nat → Term
+refute i = def (quote (_$_))
+  ( vArg (pat-lam (absurd-clause [] (vArg (absurdP 0) ∷ []) ∷ []) [])
+  ∷ vArg (var i []) ∷ [])
+
+tryRefute : Nat → Term → TC ⊤
+tryRefute 0 _ = typeError (strErr "No variable of empty type found in the context" ∷ [])
+tryRefute (suc n) hole = catchTC (unify hole (refute n)) (tryRefute n hole)
+
+absurd : Term → TC ⊤
+absurd hole = do
+  Γ ← getContext
+  tryRefute (lengthList Γ) hole
+
+-- | Throw an error with the given message.
+error : {@0 @(tactic absurd) i : ⊥} → List Char → a
+error {i = ()} err
 
 -- Principle of explosion
 exFalso : {x : Bool} → (x ≡ True) → (x ≡ False) → ⊥

@@ -15,6 +15,7 @@ open import Haskell.Prim                public
          Number; fromNat; Negative; fromNeg;
          IsString; fromString;
          _≡_; refl;
+         error;
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Absurd public
   using (absurd)
@@ -386,9 +387,6 @@ asTypeOf x _ = x
 
 undefined : {@0 @(tactic absurd) i : ⊥} → a
 undefined {i = ()}
-
-error : {@0 @(tactic absurd) i : ⊥} → String → a
-error {i = ()} err
 
 errorWithoutStackTrace : {@0 @(tactic absurd) i : ⊥} → String → a
 errorWithoutStackTrace {i = ()} err
