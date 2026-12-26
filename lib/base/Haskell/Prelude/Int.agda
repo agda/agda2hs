@@ -110,3 +110,8 @@ intToNat : (a : Int) → @0 ⦃ IsNonNegativeInt a ⦄ → Nat
 intToNat a = w2n (the Word64 (intToWord a))
 {-# COMPILE AGDA2HS intToInteger to Haskell.Prelude.Primitive.toInteger #-}
 {-# COMPILE AGDA2HS integerToInt to Haskell.Prelude.Primitive.fromIntegral #-}
+-- | Trusted primitive corresponding to Haskell's 'fromIntegral' from 'Int'
+-- to 'Nat', used for non-negative 'Int' values such as character codes.
+primIntToNat : Int → Nat
+primIntToNat = unsafeIntToNat
+{-# COMPILE AGDA2HS primIntToNat to Haskell.Prelude.Primitive.fromIntegral #-}

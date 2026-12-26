@@ -4,6 +4,7 @@ open import Agda.Builtin.Char.Properties renaming (primCharToNatInjective to c2n
 open import Agda.Builtin.Word.Properties renaming (primWord64ToNatInjective to w2n-injective)
 
 open import Haskell.Prim
+open import Haskell.Prelude.Char using (c2n; c2n-correct)
 open import Haskell.Prelude.Eq
 
 open import Haskell.Prelude.Either using ( Either; Left; Right )
@@ -48,7 +49,9 @@ instance
   iLawfulEqChar .isEquality x y
     with (c2n x) in h₁ | (c2n y) in h₂
   ... | a | b  = mapReflects { a ≡ b } { x ≡ y } { eqNat a b }
-    (λ h → c2n-injective x y $ sym $ trans (trans h₂ $ sym h) (sym h₁))
+    (λ h → c2n-injective x y $
+      trans (sym (c2n-correct x))
+        (trans (trans h₁ (trans h (sym h₂))) (c2n-correct y)))
     (λ h → trans (sym $ trans (cong c2n (sym h)) h₁) h₂)
     (isEquality a b)
 

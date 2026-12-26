@@ -1,6 +1,7 @@
 module Haskell.Data.Char where
 
 open import Haskell.Prim
+open import Haskell.Prelude.Char using (c2n)
 open import Haskell.Prelude.Bool
 
 import Agda.Builtin.Char
