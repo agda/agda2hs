@@ -106,4 +106,4 @@ IsNonNegativeInt a =
                      else ⊤
 
 intToNat : (a : Int) → @0 ⦃ IsNonNegativeInt a ⦄ → Nat
-intToNat a = unsafeIntToNat a
+intToNat a = w2n (the Word64 (intToWord a))
