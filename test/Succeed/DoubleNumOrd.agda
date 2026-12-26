@@ -1,5 +1,7 @@
 module DoubleNumOrd where
 
+open import Agda.Builtin.Float
+
 open import Haskell.Prelude
 
 -- Regression tests for https://github.com/agda/agda2hs/issues/500.

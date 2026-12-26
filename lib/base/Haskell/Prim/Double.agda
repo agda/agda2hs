@@ -1,9 +1,14 @@
 
 module Haskell.Prim.Double where
 
-open import Agda.Builtin.Float public renaming (Float to Double)
+open import Agda.Builtin.Float
 
 open import Haskell.Prim
+
+Double : Set
+Double = Float
+
+ltDouble = primFloatLess
 
 instance
   iNumberDouble : Number Double

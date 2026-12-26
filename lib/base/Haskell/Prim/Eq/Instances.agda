@@ -1,5 +1,7 @@
 module Haskell.Prim.Eq.Instances where
 
+open import Agda.Builtin.Float
+
 open import Haskell.Prim
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Double

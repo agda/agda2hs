@@ -1,6 +1,8 @@
 
 module Haskell.Prim.Show where
 
+open import Agda.Builtin.Float
+
 open import Haskell.Prim
 open import Haskell.Prim.Eq
 open import Haskell.Prim.String

@@ -1,6 +1,6 @@
 module Haskell.Prim.Natural where
 
-open import Agda.Builtin.Nat public renaming
+open import Agda.Builtin.Nat public using (Nat; zero; suc) renaming
   ( _==_ to eqNat
   ; _<_ to ltNat
   ; _+_ to addNat

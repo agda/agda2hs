@@ -179,7 +179,7 @@ module Instances where
     iOrdWord = record {OrdFromLessThan iOrdFromLessThanWord}
 
     iOrdFromLessThanDouble : OrdFromLessThan Double
-    iOrdFromLessThanDouble .OrdFromLessThan._<_ = primFloatLess
+    iOrdFromLessThanDouble .OrdFromLessThan._<_ = ltDouble
 
     iOrdDouble : Ord Double
     iOrdDouble = record {OrdFromLessThan iOrdFromLessThanDouble}

@@ -4,9 +4,9 @@ open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Integer
 
-import Agda.Builtin.Word renaming (Word64 to Word)
-open Agda.Builtin.Word public using (Word)
+import Agda.Builtin.Word
 
+Word = Word64
 
 --------------------------------------------------
 -- Literals

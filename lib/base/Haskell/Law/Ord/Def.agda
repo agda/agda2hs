@@ -89,13 +89,13 @@ lte2LtEq x y
     | compareEq x y
   with (x <= y) in h₁ | (compare x y) in h₂
 ... | False | LT = refl
-... | False | EQ = magic $ exFalso (reflexivity x) $ begin
+... | False | EQ = magic (exFalso (reflexivity x) (begin
     (x <= x)  ≡⟨ (cong (x <=_) (equality x y (begin
       (x == y)            ≡⟨ compareEq x y ⟩
       (compare x y == EQ) ≡⟨ equality' (compare x y) EQ h₂ ⟩
       True                ∎ ) ) ) ⟩
     (x <= y)  ≡⟨ h₁ ⟩
-    False ∎
+    False ∎))
 ... | False | GT = refl
 ... | True  | LT = refl
 ... | True  | EQ = refl

@@ -1,7 +1,6 @@
 module Haskell.Prim.Enum where
 
 open import Haskell.Prim
-open import Haskell.Prim using (errorEnumBounds) public
 open import Haskell.Prim.Eq hiding (_==_)
 open import Haskell.Prim.Bounded
 open import Haskell.Prim.Bool

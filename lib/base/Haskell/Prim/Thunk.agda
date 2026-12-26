@@ -2,7 +2,7 @@
 
 module Haskell.Prim.Thunk where
 
-open import Agda.Builtin.Size public
+open import Agda.Builtin.Size public using (Size; Size<_)
 
 open import Haskell.Prim
 
