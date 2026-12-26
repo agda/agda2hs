@@ -15,6 +15,9 @@ Changes to agda2hs
   type variables, and lambda, `let`, and `do` bound variables) and of auxiliary
   definitions from a `where` block may differ between the source and the target
   (see issue #479).
+- Pattern-matching lambdas (`λ where`) with more than one argument are now
+  supported. They are compiled to multi-way lambda expressions (`\cases`) (see
+  issue #335).
 
 See https://github.com/agda/agda2hs/issues?q=milestone%3A1.6+is%3Apr for the full list of changes.
 

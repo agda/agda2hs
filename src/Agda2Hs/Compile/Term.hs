@@ -80,15 +80,22 @@ lambdaCase q ty args = compileLocal $ setCurrentRangeQ q $ do
       | null ps -> return rhs
       | all isVarPat ps -> return $ Hs.Lambda () ps rhs
     _ -> do
-      ty'   <- piApplyM ty pars
-      lcase <- hsLCase =<< mapM clauseToAlt cs -- Pattern lambdas cannot have where blocks
-      eApp lcase <$> compileArgs ty' rest
+      ty'  <- piApplyM ty pars
+      -- Pattern lambdas cannot have where blocks.
+      body <- if multiArgLambda cs
+        then hsLCases cs
+        else hsLCase =<< mapM clauseToAlt cs
+      eApp body <$> compileArgs ty' rest
       -- undefined -- compileApp lcase (undefined, undefined, rest)
 
   where
     isVarPat :: Hs.Pat () -> Bool
     isVarPat Hs.PVar{} = True
     isVarPat _ = False
+
+-- | Whether a pattern-matching lambda has more than one argument.
+multiArgLambda :: [Hs.Match ()] -> Bool
+multiArgLambda cs = any (\case Hs.Match _ _ ps _ _ -> length ps > 1; _ -> False) cs
 
 -- | Compile @if_then_else_@ to a Haskell @if ... then ... else ... @ expression.
 ifThenElse :: DefCompileRule

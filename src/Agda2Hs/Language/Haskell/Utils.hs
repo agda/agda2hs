@@ -5,10 +5,11 @@ import Prelude hiding ( foldl' )
 
 import Control.Monad ( guard )
 
+import Data.Char ( isSpace )
 import Data.Data ( Data, cast, toConstr )
 import Data.Generics ( listify, everywhere, everything, everythingWithContext, mkQ, mkT, extQ, extT )
 import Data.Generics.Twins ( gzipWithQ )
-import Data.List ( find, foldl' )
+import Data.List ( find, foldl', intercalate, isInfixOf, isPrefixOf )
 import Data.Map ( Map )
 
 import qualified Data.Map as Map
@@ -448,11 +449,48 @@ dropPatterns n = everywhere (mkT go)
 
 -- Utilities for building Haskell constructs
 
+-- | Marker used internally to encode multi-way lambda case expressions.
+--
+-- @haskell-src-exts@ does not support the @\cases@ syntax introduced in GHC
+-- 9.4, so we encode a multi-way lambda case as a normal @\case@ whose
+-- alternatives start with this marker pattern. 'pp' translates it back to the
+-- @\cases@ syntax when pretty printing. The marker is not a valid Haskell
+-- identifier, so it cannot clash with user-written code.
+lcasesMarker :: String
+lcasesMarker = "\\AGDA2HS_LCASES\\"
+
 pp :: Pretty a => a -> String
-pp = prettyPrintWithMode defaultMode{ spacing = False
-                                    , classIndent = 4
-                                    , whereIndent = 2
-                                    }
+pp = fixMultiWayLambdaCases . prettyPrintWithMode defaultMode{ spacing = False
+                                                            , classIndent = 4
+                                                            , whereIndent = 2
+                                                            }
+
+-- | Translate the internal encoding of multi-way lambda cases to @\cases@.
+fixMultiWayLambdaCases :: String -> String
+fixMultiWayLambdaCases =
+    replace lcasesMarker ""
+  . replace (lcasesMarker ++ " ") ""
+  . intercalate "\n"
+  . markCases
+  . lines
+  where
+    markCases [] = []
+    markCases (l : ls) =
+      let l' = case ls of
+            (next : _)
+              | "\\case" `isInfixOf` l
+              , lcasesMarker `isPrefixOf` dropWhile isSpace next
+              -> replace "\\case" "\\cases" l
+            _ -> l
+      in l' : markCases ls
+
+    replace :: String -> String -> String -> String
+    replace needle replacement = go
+      where
+        go [] = []
+        go s@(c : cs)
+          | needle `isPrefixOf` s = replacement ++ go (drop (length needle) s)
+          | otherwise            = c : go cs
 
 
 -- exactPrint really looks at the line numbers (and we're using the locations from the agda source
@@ -585,6 +623,7 @@ insertPars fixs = \case
 
     needParenExpr (InfixApp _ _ _ e2) = needParenExpr e2
     needParenExpr Lambda{} = True
+    needParenExpr LCase{} = True
     needParenExpr If{} = True
     needParenExpr _ = False
 

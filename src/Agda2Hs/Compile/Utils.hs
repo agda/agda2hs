@@ -53,7 +53,7 @@ import qualified Data.List as L
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 
 import Agda2Hs.Language.Haskell.Utils
-  ( validVarName, validTypeName, validConName, hsName )
+  ( validVarName, validTypeName, validConName, hsName, lcasesMarker )
 
 agda2hsError :: (HasCallStack, MonadTCError m) => Doc -> m a
 agda2hsError msg = typeError $ CustomBackendError "agda2hs" msg
@@ -468,6 +468,18 @@ decrementLCase = modify $ modifyLCase (\n -> n - 1)
 -- Always construct lambda cases with this function.
 hsLCase :: [Hs.Alt ()] -> C (Hs.Exp ())
 hsLCase = (incrementLCase >>) . return . Hs.LCase ()
+
+-- Always construct multi-way lambda cases with this function.
+--
+-- @haskell-src-exts@ does not support @\cases@ syntax, so we encode a
+-- multi-way lambda case as a normal @\case@ whose alternatives start with the
+-- 'lcasesMarker' pattern. 'pp' translates this back to @\cases@ syntax.
+hsLCases :: [Hs.Match ()] -> C (Hs.Exp ())
+hsLCases cs = incrementLCase >> return (Hs.LCase () (map toAlt cs))
+  where
+    toAlt (Hs.Match _ _ ps rhs wh) =
+      Hs.Alt () (Hs.PApp () (Hs.UnQual () (Hs.Ident () lcasesMarker)) ps) rhs wh
+    toAlt Hs.InfixMatch{} = __IMPOSSIBLE__
 
 ensureNoLocals :: String -> C ()
 ensureNoLocals msg = unlessM (null <$> asks locals) $ agda2hsStringError msg
