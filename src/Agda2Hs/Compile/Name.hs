@@ -86,6 +86,9 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
   , "Haskell.Prim.Integer.integerToNat"
                                     `to` "fromInteger"  `importing` Nothing
+  , "Agda.Builtin.Float.primFloatNegate"           `to` "negate"         `importing` Nothing
+  , "Agda.Builtin.Float.primFloatIsNaN"            `to` "isNaN"          `importing` Nothing
+  , "Agda.Builtin.Float.primFloatIsNegativeZero"   `to` "isNegativeZero" `importing` Nothing
   , "Haskell.Prelude.Sized.until"   `to` "until"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing
