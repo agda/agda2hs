@@ -3,6 +3,7 @@ module Haskell.Law.Ord.Def where
 open import Haskell.Prim
 
 open import Haskell.Prelude.Ord
+open import Haskell.Prelude.Natural
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Word

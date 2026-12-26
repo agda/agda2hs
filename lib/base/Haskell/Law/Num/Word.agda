@@ -3,6 +3,7 @@ module Haskell.Law.Num.Word where
 open import Haskell.Prim
 
 open import Haskell.Prelude.Num
+open import Haskell.Prelude.Natural
 open import Haskell.Prelude.Word
 
 open import Haskell.Law.Equality
@@ -11,7 +12,7 @@ open import Haskell.Law.Nat
 open import Haskell.Law.Num.Def
 open import Haskell.Law.Num.Nat
 
-open Num Instances.iNumNat  renaming (_+_ to _+ⁿ_; _*_ to _*ⁿ_)
+open Num iNumNat  renaming (_+_ to _+ⁿ_; _*_ to _*ⁿ_)
 open Num Instances.iNumWord renaming (_+_ to _+ʷ_; _*_ to _*ʷ_)
 
 -- Word arithmetic wraps around modulo 2⁶⁴, so `w2n` is not a homomorphism from

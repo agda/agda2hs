@@ -34,9 +34,6 @@ infix 4 _/=_
 
 module Instances where
   instance
-    iEqNat : Eq Nat
-    iEqNat ._==_ = eqNat
-
     iEqInteger : Eq Integer
     iEqInteger ._==_ = eqInteger
 

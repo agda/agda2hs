@@ -54,7 +54,7 @@ isSpecialDef q = case prettyShow q of
   "Haskell.Prim.the"             -> Just expTypeSig
   "Haskell.Extra.Delay.runDelay" -> Just compileErasedApp
   "Agda.Builtin.Word.primWord64FromNat" -> Just primWord64FromNat
-  "Haskell.Prelude.RecNat.predNat"           -> Just predNat
+  "Haskell.Prelude.Natural.predNat"           -> Just predNat
   "Haskell.Control.Exception.runMayThrow" -> Just runMayThrow
   _                              -> Nothing
 
@@ -210,10 +210,10 @@ type ProjCompileRule = Type -> Term -> Type -> [Term] -> C (Hs.Exp ())
 isSpecialProj :: QName -> Maybe ProjCompileRule
 isSpecialProj q = case prettyShow q of
   "Agda.Builtin.FromNat.Number.fromNat"         -> Just fromNat
-  "Haskell.Prelude.Enum.Enum.enumFrom"             -> Just mkEnumFrom
-  "Haskell.Prelude.Enum.Enum.enumFromTo"           -> Just mkEnumFromTo
-  "Haskell.Prelude.Enum.Enum.enumFromThen"         -> Just mkEnumFromThen
-  "Haskell.Prelude.Enum.Enum.enumFromThenTo"       -> Just mkEnumFromThenTo
+  "Haskell.Prim.Enum.Enum.enumFrom"             -> Just mkEnumFrom
+  "Haskell.Prim.Enum.Enum.enumFromTo"           -> Just mkEnumFromTo
+  "Haskell.Prim.Enum.Enum.enumFromThen"         -> Just mkEnumFromThen
+  "Haskell.Prim.Enum.Enum.enumFromThenTo"       -> Just mkEnumFromThenTo
   "Haskell.Prim.Monad.Do.Monad._>>=_"           -> Just monadBind
   "Haskell.Prim.Monad.Do.Monad._>>_"            -> Just monadSeq
   "Haskell.Prim.Functor.Functor.fmap"           -> Just $ transparentClassMethod q compileTransparentFmap

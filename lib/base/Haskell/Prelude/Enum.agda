@@ -3,148 +3,26 @@ module Haskell.Prelude.Enum where
 
 open import Haskell.Prim
 open import Haskell.Prim.Bounded hiding (module Instances)
+open import Haskell.Prim.Enum public
 open import Haskell.Prim.String
 
+open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Char using (c2n)
 open import Haskell.Prelude.Eq hiding (module Instances)
-open import Haskell.Prelude.Ord hiding (module Instances)
-open import Haskell.Prelude.Num hiding (module Instances)
-open import Haskell.Prelude.Bool
-open import Haskell.Prelude.Either
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Integer
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Natural
+  using (errorEnumBounds; fromThenTo; fromTo; integerFromThenTo;
+         integerFromTo)
+open import Haskell.Prelude.Num hiding (module Instances)
+open import Haskell.Prelude.Ord hiding (module Instances)
 open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Word
-open import Haskell.Prelude.RecNat using (recNat)
 
 
 --------------------------------------------------------------------------------
--- Enum
---    Assumptions: unbounded enums have no constraints on their
---    operations and bounded enums should work on all values between
---    minBound and maxBound. Unbounded enums do not support enumFrom
---    and enumFromThen (since they return infinite lists).
-
-@0 IfBoundedBelow : ∀ {@0 ℓ} {a : Type ℓ} → Maybe (BoundedBelow a) → (⦃ BoundedBelow a ⦄ → Type) → Type
-IfBoundedBelow Nothing  k = ⊤
-IfBoundedBelow (Just i) k = k ⦃ i ⦄
-
-@0 IfBoundedAbove : ∀ {@0 ℓ} {a : Type ℓ} → Maybe (BoundedAbove a) → (⦃ BoundedAbove a ⦄ → Type) → Type
-IfBoundedAbove Nothing  k = ⊤
-IfBoundedAbove (Just i) k = k ⦃ i ⦄
-
-record Enum {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
-  field
-    BoundedBelowEnum : Maybe (BoundedBelow a)
-    BoundedAboveEnum : Maybe (BoundedAbove a)
-    fromEnum         : a → Int
-
-  private
-    @0 IsBoundedBelow : Type
-    IsBoundedBelow = maybe ⊥ (λ _ → ⊤) BoundedBelowEnum
-
-    @0 IsBoundedAbove : Type
-    IsBoundedAbove = maybe ⊥ (λ _ → ⊤) BoundedAboveEnum
-
-    @0 TrueIfLB : (⦃ BoundedBelow a ⦄ → Bool) → Type
-    TrueIfLB C = IfBoundedBelow BoundedBelowEnum (IsTrue C)
-
-    @0 TrueIfUB : (⦃ BoundedAbove a ⦄ → Bool) → Type
-    TrueIfUB C = IfBoundedAbove BoundedAboveEnum (IsTrue C)
-
-    @0 FalseIfLB : (⦃ BoundedBelow a ⦄ → Bool) → Type
-    FalseIfLB C = IfBoundedBelow BoundedBelowEnum (IsFalse C)
-
-    @0 FalseIfUB : (⦃ BoundedAbove a ⦄ → Bool) → Type
-    FalseIfUB C = IfBoundedAbove BoundedAboveEnum (IsFalse C)
-
-    minInt : ⦃ BoundedBelow a ⦄ → Int
-    minInt ⦃ _ ⦄ = fromEnum minBound
-
-    maxInt : ⦃ BoundedAbove a ⦄ → Int
-    maxInt ⦃ _ ⦄ = fromEnum maxBound
-
-  field
-    toEnum : (n : Int) → @0 ⦃ TrueIfLB (minInt <= n) ⦄ → @0 ⦃ TrueIfUB (n <= maxInt) ⦄ → a
-    succ   : (x : a) → @0 ⦃ FalseIfUB (fromEnum x == maxInt) ⦄ → a
-    pred   : (x : a) → @0 ⦃ FalseIfLB (fromEnum x == minInt) ⦄ → a
-
-    enumFrom       : @0 ⦃ IsBoundedAbove ⦄ → a → List a
-    enumFromTo     : a → a → List a
-    -- In the Prelude Enum instances `enumFromThenTo x x y` gives the
-    -- infinite list of `x`s. The constraint is a little bit stronger than it needs to be,
-    -- since it rules out different x and x₁ that maps to the same Int, but this saves us
-    -- requiring an Eq instance for `a`, and it's not a terrible limitation to not be able to
-    -- write [0, 2^64 .. 2^66].
-    enumFromThenTo : (x x₁ : a) → @0 ⦃ IsFalse (fromEnum x == fromEnum x₁) ⦄ → a → List a
-    enumFromThen   : @0 ⦃ IsBoundedBelow ⦄ → @0 ⦃ IsBoundedAbove ⦄ → (x x₁ : a) → @0 ⦃ IsFalse (fromEnum x == fromEnum x₁) ⦄ → List a
-
-open Enum ⦃...⦄ public
-
-{-# COMPILE AGDA2HS Enum existing-class #-}
-
--- ** Integer Enum helpers
--- These definitions are exposed so they can be tested independently of the
--- primitive class instance.  They avoid Nat pattern matching and the
--- primitive div-helper so that they can be copied verbatim by the
--- conformance test generator.
-
-postulate
-  errorEnumBounds : ⊥
-
-divNat : Nat → Nat → Nat
-divNat a b =
-  if eqNat b 0
-  then error {i = errorEnumBounds} "divide by zero"
-  else case recNat (λ _ → Nat × Nat)
-         (0 , monusNat b 1)
-         (λ _ rec → case rec of λ where
-           (k , j) → if eqNat j 0
-                     then (addNat k 1 , monusNat b 1)
-                     else (k , monusNat j 1))
-         a of λ where
-    (k , _) → k
-
-@0 nonNegativeInteger : (x : Integer) → IsNonNegativeInteger x
-nonNegativeInteger (pos _)    = tt
-nonNegativeInteger (negsuc _) =
-  error {i = errorEnumBounds} "negative"
-
-unsafeIntegerToNat : Integer → Nat
-unsafeIntegerToNat x = integerToNat x ⦃ nonNegativeInteger x ⦄
-
-diff : Integer → Integer → Maybe Nat
-diff a b = if a < b then Nothing else Just (unsafeIntegerToNat (a - b))
-
-integerFromCount : Integer → Integer → Nat → List Integer
-integerFromCount a step n =
-  recNat (λ _ → Integer → List Integer)
-    (λ _ → [])
-    (λ _ rec x → x ∷ rec (x + step))
-    n a
-
-integerFromTo : Integer → Integer → List Integer
-integerFromTo a b = maybe [] (integerFromCount a 1 ∘ suc) (diff b a)
-
-integerFromThenTo : (a a₁ : Integer) → Integer → List Integer
-integerFromThenTo a a₁ b =
-  case compare a a₁ of λ where
-    LT → maybe [] (λ d → integerFromCount a (a₁ - a) (suc (divNat d (unsafeIntegerToNat (a₁ - a))))) (diff b a)
-    EQ → [] -- impossible
-    GT → maybe [] (λ d → integerFromCount a (a₁ - a) (suc (divNat d (unsafeIntegerToNat (a - a₁))))) (diff a b)
-
--- ** Generic Enum helpers
-
-fromTo : ∀ {a : Type} → (from : a → Integer) (to : Integer → a)
-       → a → a → List a
-fromTo from to x y = map to (integerFromTo (from x) (from y))
-
-fromThenTo : ∀ {a : Type} → (from : a → Integer) (to : Integer → a)
-           → (x x₁ : a) → a → List a
-fromThenTo from to x x₁ y = map to (integerFromThenTo (from x) (from x₁) (from y))
-
 -- ** Enum instance method helpers
 
 fromEnumInteger : Integer → Int
@@ -158,33 +36,6 @@ succInteger = _+ 1
 
 predInteger : Integer → Integer
 predInteger = _- 1
-
-natToInteger : Nat → Integer
-natToInteger n = fromNat n
-
-fromEnumNat : Nat → Int
-fromEnumNat n =
-  if natToInteger n > intToInteger maxBoundInt
-  then error {i = errorEnumBounds} "fromEnum: out of Int range"
-  else integerToInt (natToInteger n)
-
-toEnumNat : Int → Nat
-toEnumNat n =
-  if n < 0
-  then error {i = errorEnumBounds} "toEnum: unexpected negative Int"
-  else unsafeIntegerToNat (intToInteger n)
-
-succNat : Nat → Nat
-succNat n = suc n
-
-predNatEnum : Nat → Nat
-predNatEnum n = monusNat n 1
-
-enumFromToNat : Nat → Nat → List Nat
-enumFromToNat x y = fromTo natToInteger unsafeIntegerToNat x y
-
-enumFromThenToNat : (x x₁ : Nat) → @0 ⦃ IsFalse (fromEnumNat x == fromEnumNat x₁) ⦄ → Nat → List Nat
-enumFromThenToNat x x₁ y = fromThenTo natToInteger unsafeIntegerToNat x x₁ y
 
 fromEnumInt : Int → Int
 fromEnumInt x = integerToInt (intToInteger x)
@@ -269,16 +120,6 @@ module Instances where
     iEnumInteger .enumFromThenTo x x₁ y = integerFromThenTo x x₁ y
 
   instance
-    iEnumNat : Enum Nat
-    iEnumNat .BoundedBelowEnum = Just it
-    iEnumNat .BoundedAboveEnum = Nothing
-    iEnumNat .fromEnum = fromEnumNat
-    iEnumNat .toEnum n = toEnumNat n
-    iEnumNat .succ n = succNat n
-    iEnumNat .pred n = predNatEnum n
-    iEnumNat .enumFromTo = enumFromToNat
-    iEnumNat .enumFromThenTo = enumFromThenToNat
-
     iEnumInt : Enum Int
     iEnumInt .BoundedBelowEnum      = Just it
     iEnumInt .BoundedAboveEnum      = Just it

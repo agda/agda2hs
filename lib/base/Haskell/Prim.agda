@@ -10,7 +10,6 @@ module Haskell.Prim where
 open import Agda.Primitive          public renaming (Set to Type)
 open import Agda.Builtin.Bool       public renaming (true to True; false to False)
 open import Agda.Builtin.Int        public renaming (Int to Integer)
-open import Agda.Builtin.Nat        public renaming (_==_ to eqNat; _<_ to ltNat; _+_ to addNat; _-_ to monusNat; _*_ to mulNat)
 open import Agda.Builtin.Char       public hiding (primCharToNat)
 open import Agda.Builtin.Unit       public
 open import Agda.Builtin.Equality   public
@@ -21,6 +20,7 @@ open import Agda.Builtin.String     public renaming (String to AgdaString)
 open import Agda.Builtin.Word       public renaming (primWord64ToNat to w2n; primWord64FromNat to n2w)
 open import Agda.Builtin.Strict     public
 open import Agda.Builtin.List       public
+open import Haskell.Prim.Natural     public
 open import Haskell.Prelude.Function public
 open import Agda.Builtin.Reflection renaming (bindTC to _>>=_; absurd to absurdP; Type to ReflType; abs to reflAbs)
 
@@ -56,15 +56,6 @@ instance
   iIsStringAgdaString : IsString AgdaString
   iIsStringAgdaString .IsString.Constraint _ = ⊤
   iIsStringAgdaString .fromString s = s
-
-
---------------------------------------------------
--- Numbers
-
-instance
-  iNumberNat : Number Nat
-  iNumberNat .Number.Constraint _ = ⊤
-  iNumberNat .fromNat n = n
 
 
 --------------------------------------------------

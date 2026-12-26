@@ -78,9 +78,6 @@ shows = showsPrec 0
 -- These definitions are exposed so they can be tested independently of the
 -- primitive class instance.
 
-showNat : Nat → String
-showNat = primStringToList ∘ primShowNat
-
 showDouble : Double → String
 showDouble = primStringToList ∘ primShowFloat
 
@@ -120,12 +117,6 @@ showsPrecTuple3 _ (x , y , z) =
 -- ** instances
 module Instances where
   instance
-    iShow₂Nat : Show₂ Nat
-    iShow₂Nat .Show₂.show = showNat
-
-    iShowNat : Show Nat
-    iShowNat = record {Show₂ iShow₂Nat}
-
     iShow₂Integer : Show₂ Integer
     iShow₂Integer .Show₂.show = showInteger
 

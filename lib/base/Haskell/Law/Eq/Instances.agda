@@ -26,7 +26,7 @@ open import Haskell.Law.Nat
 
 open _×_×_
 
-open import Haskell.Prim.EqLaw  using (iLawfulEqNat) public
+open import Haskell.Prelude.Natural using (iLawfulEqNat) public
 
 instance
   iLawfulEqWord : IsLawfulEq Word

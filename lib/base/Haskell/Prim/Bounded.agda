@@ -59,9 +59,6 @@ module Instances where
     iBounded .Bounded.above = it
 
   instance
-    iBoundedBelowNat : BoundedBelow Nat
-    iBoundedBelowNat .minBound = 0
-
     iBoundedBelowWord : BoundedBelow Word
     iBoundedBelowWord .minBound = minBoundWord
     iBoundedAboveWord : BoundedAbove Word

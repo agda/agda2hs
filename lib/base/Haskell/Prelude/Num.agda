@@ -72,35 +72,6 @@ signumDouble x = if primFloatIsNaN x then x
 -- These definitions are exposed so they can be tested independently of the
 -- primitive class instances.
 
--- Nat
-
-numPlusNat : Nat → Nat → Nat
-numPlusNat = addNat
-
-numMinusNat : (x y : Nat) → @0 ⦃ IsFalse (ltNat x y) ⦄ → Nat
-numMinusNat x y = monusNat x y
-
-numTimesNat : Nat → Nat → Nat
-numTimesNat = mulNat
-
-numNegateNat : Nat → Nat
-numNegateNat n = n
-
-numAbsNat : Nat → Nat
-numAbsNat n = n
-
-numSignumNat : Nat → Nat
-numSignumNat n = if eqNat n 0 then 0 else 1
-
-postulate
-  errorNumFromIntegerNat : ⊥
-
-numFromIntegerNat : Integer → Nat
-numFromIntegerNat n =
-  if integerLt n 0
-  then error {i = errorNumFromIntegerNat} "fromInteger{Nat}: negative"
-  else integerAbsToNat n
-
 -- Int
 
 numPlusInt : Int → Int → Int
@@ -172,20 +143,6 @@ numFromIntegerWord = integerToWord
 
 module Instances where
   instance
-    iNumNat : Num Nat
-    iNumNat .MinusOK n m      = IsFalse (ltNat n m)
-    iNumNat .NegateOK 0       = ⊤
-    iNumNat .NegateOK (suc _) = ⊥
-    iNumNat .Num.FromIntegerOK (negsuc _) = ⊥
-    iNumNat .Num.FromIntegerOK (pos _) = ⊤
-    iNumNat ._+_ x y = numPlusNat x y
-    iNumNat ._-_ x y = numMinusNat x y
-    iNumNat ._*_ x y = numTimesNat x y
-    iNumNat .negate x = numNegateNat x
-    iNumNat .abs    x = numAbsNat x
-    iNumNat .signum x = numSignumNat x
-    iNumNat .fromInteger n = numFromIntegerNat n
-
     iNumInt : Num Int
     iNumInt .MinusOK _ _         = ⊤
     iNumInt .NegateOK _          = ⊤

@@ -25,7 +25,6 @@ open Real ⦃...⦄ public hiding (num; ord)
 {-# COMPILE AGDA2HS Real existing-class #-}
 
 instance
-  postulate iRealNat      : Real Nat
   postulate iRealInt      : Real Int
   postulate iRealInteger  : Real Integer
   postulate iRealWord     : Real Word

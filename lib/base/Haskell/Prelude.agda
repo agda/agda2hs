@@ -24,7 +24,7 @@ open import Haskell.Prim.Bounded public
          iBoundedAboveChar; iBoundedAboveInt; iBoundedAboveOrdering;
          iBoundedAboveTuple₂; iBoundedAboveTuple₃; iBoundedAboveUnit;
          iBoundedAboveWord; iBoundedBelowBool; iBoundedBelowChar;
-         iBoundedBelowInt; iBoundedBelowNat; iBoundedBelowOrdering;
+         iBoundedBelowInt; iBoundedBelowOrdering;
          iBoundedBelowTuple₂; iBoundedBelowTuple₃; iBoundedBelowUnit;
          iBoundedBelowWord; maxBound; minBound; module Bounded;
          module BoundedAbove; module BoundedBelow)
@@ -54,7 +54,7 @@ open import Haskell.Prelude.Either public
 open import Haskell.Prelude.Enum public
   using (Enum; IfBoundedAbove; IfBoundedBelow; enumFrom; enumFromThen;
          enumFromThenTo; enumFromTo; fromEnum; iEnumBool; iEnumChar; iEnumInt;
-         iEnumInteger; iEnumNat; iEnumOrdering; iEnumUnit; iEnumWord; pred;
+         iEnumInteger; iEnumOrdering; iEnumUnit; iEnumWord; pred;
          succ; toEnum; module Enum)
 open import Haskell.Prelude.Int public
   using (Int; IsNonNegativeInt; absInt; addInt; eqInt; iNegativeInt; iNumberInt;
@@ -75,7 +75,7 @@ open import Haskell.Prelude.Word public
          negateWord; showWord; subWord; wordToInteger)
 open import Haskell.Prelude.Eq public
   using (_/=_; _==_; Eq; iEqBool; iEqChar; iEqDouble; iEqEither; iEqInt;
-         iEqInteger; iEqList; iEqMaybe; iEqNat; iEqTuple₂; iEqTuple₃; iEqUnit;
+         iEqInteger; iEqList; iEqMaybe; iEqTuple₂; iEqTuple₃; iEqUnit;
          iEqWord; module Eq)
 open import Haskell.Prelude.Ord public
   using (_<_; _<=_; _>_; _>=_; EQ; GT; LT; Ord; OrdFromCompare; OrdFromLessThan;
@@ -84,24 +84,24 @@ open import Haskell.Prelude.Ord public
          iOrdFromCompareList; iOrdFromCompareMaybe; iOrdFromCompareOrdering;
          iOrdFromCompareTuple₂; iOrdFromCompareTuple₃; iOrdFromCompareUnit;
          iOrdFromLessThanChar; iOrdFromLessThanDouble; iOrdFromLessThanInt;
-         iOrdFromLessThanInteger; iOrdFromLessThanNat; iOrdFromLessThanWord;
-         iOrdInt; iOrdInteger; iOrdList; iOrdMaybe; iOrdNat; iOrdOrdering;
+         iOrdFromLessThanInteger; iOrdFromLessThanWord;
+         iOrdInt; iOrdInteger; iOrdList; iOrdMaybe; iOrdOrdering;
          iOrdTuple₂; iOrdTuple₃; iOrdUnit; iOrdWord; iSemigroupOrdering; max;
          min; module Ord; module OrdFromCompare; module OrdFromLessThan;
          module Ordering)
 open import Haskell.Prelude.Num public
   using (_*_; _+_; _-_; FromIntegerOK'; MinusOK; MonoidProduct; MonoidSum;
          NegateOK; Num; abs; fromInteger; iNumDouble; iNumInt; iNumInteger;
-         iNumNat; iNumWord; negate; numberFromNum; signum; subtract;
+         iNumWord; negate; numberFromNum; signum; subtract;
          module FromIntegerOK'; module Num)
 open import Haskell.Prelude.Show public
   using (Show; ShowS; Show₁; Show₂; defaultShowList; iShowBool; iShowChar;
          iShowDouble; iShowEither; iShowInt; iShowInteger; iShowList;
-         iShowMaybe; iShowNat; iShowTuple₂; iShowTuple₃; iShowWord; iShow₁Char;
+         iShowMaybe; iShowTuple₂; iShowTuple₃; iShowWord; iShow₁Char;
          iShow₁Either; iShow₁List; iShow₁Maybe; iShow₁Tuple₂; iShow₁Tuple₃;
-         iShow₂Bool; iShow₂Double; iShow₂Int; iShow₂Integer; iShow₂Nat;
-         iShow₂Word; show; showChar; showList; showParen; showString; shows;
-         showsPrec; module Show; module Show₁; module Show₂)
+         iShow₂Bool; iShow₂Double; iShow₂Int; iShow₂Integer; iShow₂Word;
+         show; showChar; showList; showParen; showString; shows; showsPrec;
+         module Show; module Show₁; module Show₂)
 open import Haskell.Prelude.Semigroup public
   using (_<>_; Semigroup; iSemigroupEither; iSemigroupFun; iSemigroupList;
          iSemigroupMaybe; iSemigroupTuple₂; iSemigroupTuple₃; iSemigroupUnit;
@@ -113,6 +113,10 @@ open import Haskell.Prelude.Monoid public
          iDefaultMonoidTuple₃; iDefaultMonoidUnit; iMonoidFun; iMonoidList;
          iMonoidMaybe; iMonoidTuple₂; iMonoidTuple₃; iMonoidUnit; mappend;
          mconcat; mempty; module DefaultMonoid; module Monoid)
+
+open import Haskell.Prelude.Natural public
+  using (iBoundedBelowNat; iEnumNat; iEqNat; iIntegralNat; iNumNat;
+         iOrdFromLessThanNat; iOrdNat; iRealNat; iShowNat; iShow₂Nat)
 
 open import Haskell.Data.Char public
   using (eqChar)
@@ -127,7 +131,7 @@ open import Haskell.Prim.Fractional public
 open import Haskell.Prim.Rational public
   using (_:%_; Ratio; Rational; denominator; numerator; module Ratio)
 open import Haskell.Prim.Real public
-  using (Real; iRealDouble; iRealInt; iRealInteger; iRealNat; iRealRational;
+  using (Real; iRealDouble; iRealInt; iRealInteger; iRealRational;
          iRealWord; toRational; module Real)
 open import Haskell.Prim.RealFloat public
   using (RealFloat; atan2; decodeFloat; encodeFloat; exponent; floatDigits;
@@ -140,7 +144,7 @@ open import Haskell.Prim.RealFrac public
 
 open import Haskell.Prelude.Integral public
   using (Integral; _^_; _^^_; div; divMod; even; fromIntegral; gcd; iIntegralInt;
-         iIntegralInteger; iIntegralNat; iIntegralWord; lcm; mod; odd; quot;
+         iIntegralInteger; iIntegralWord; lcm; mod; odd; quot;
          quotRem; realToFrac; rem; toInteger; module Integral)
 
 

@@ -3,7 +3,6 @@ module Haskell.Prim.EqLaw where
 open import Haskell.Prim
 open import Haskell.Prim.Dec
 open import Haskell.Prim.Refinement
-open import Haskell.Prim.Nat using (suc-injective)
 
 open import Haskell.Prelude.Eq
 
@@ -36,17 +35,3 @@ _≟_ : {{_ : Eq a}} {{_ : IsLawfulEq a}} → (x y : a) → Dec (x ≡ y)
 x ≟ y = (x == y) ⟨ isEquality x y ⟩
 
 {-# COMPILE AGDA2HS _≟_ inline #-}
-
-private
-  cong-suc : ∀ {x y : Nat} → x ≡ y → suc x ≡ suc y
-  cong-suc refl = refl
-
-instance
-  iLawfulEqNat : IsLawfulEq Nat
-  iLawfulEqNat .isEquality zero    zero    = refl
-  iLawfulEqNat .isEquality zero    (suc _) = λ ()
-  iLawfulEqNat .isEquality (suc _) zero    = λ ()
-  iLawfulEqNat .isEquality (suc x) (suc y) = mapReflects
-    cong-suc
-    suc-injective
-    (isEquality x y)
