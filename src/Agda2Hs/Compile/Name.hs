@@ -87,6 +87,18 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim.Integer.integerToNat"
                                     `to` "fromInteger"  `importing` Nothing
   , "Haskell.Prim.Int.intToNat"     `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.integerToInt" `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.intToInteger" `to` "toInteger"    `importing` Nothing
+  , "Haskell.Prim.Word.wordToInteger"
+                                    `to` "toInteger"    `importing` Nothing
+  , "Haskell.Prim.Word.integerToWord"
+                                    `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Enum.minBoundInt" `to` "minBound"     `importing` Nothing
+  , "Haskell.Prim.Enum.maxBoundInt" `to` "maxBound"     `importing` Nothing
+  , "Haskell.Prim.Enum.minBoundWord"
+                                    `to` "minBound"     `importing` Nothing
+  , "Haskell.Prim.Enum.maxBoundWord"
+                                    `to` "maxBound"     `importing` Nothing
   , "Agda.Builtin.Float.primFloatNegate"           `to` "negate"         `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNaN"            `to` "isNaN"          `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNegativeZero"   `to` "isNegativeZero" `importing` Nothing
