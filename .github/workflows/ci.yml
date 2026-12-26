@@ -91,8 +91,8 @@ jobs:
     - name: Check import formatting
       if: ${{ matrix.ghc == '9.8.4' }}
       run: |
-        cabal install --ignore-project --installdir="$RUNNER_TEMP/bin" stylish-haskell
-        PATH="$RUNNER_TEMP/bin:$PATH" make checkFormat
+        curl -sSL https://github.com/haskell/stylish-haskell/releases/download/v0.15.1.0/stylish-haskell-v0.15.1.0-linux-x86_64.tar.gz | tar -xz -C "$RUNNER_TEMP"
+        PATH="$RUNNER_TEMP/stylish-haskell-v0.15.1.0-linux-x86_64:$PATH" make checkFormat
 
     - name: Run test suite
       run: make test-on-CI && git diff --exit-code
