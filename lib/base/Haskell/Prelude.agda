@@ -56,7 +56,7 @@ open import Haskell.Prelude.Either public
 open import Haskell.Prelude.Enum public
   using (Enum; IfBoundedAbove; IfBoundedBelow; enumFrom; enumFromThen;
          enumFromThenTo; enumFromTo; fromEnum; iEnumBool; iEnumChar; iEnumInt;
-         iEnumInteger; iEnumNat; iEnumOrdering; iEnumUnit; iEnumWord; pred;
+         iEnumInteger; iEnumOrdering; iEnumUnit; iEnumWord; pred;
          succ; toEnum; module Enum)
 open import Haskell.Prelude.Int public
   using (Int; IsNonNegativeInt; absInt; addInt; eqInt; iNegativeInt; iNumberInt;
@@ -117,7 +117,7 @@ open import Haskell.Prelude.Monoid public
          mconcat; mempty; module DefaultMonoid; module Monoid)
 
 open import Haskell.Prelude.Natural public
-  using (iBoundedBelowNat; iEqNat; iIntegralNat; iNumNat;
+  using (iBoundedBelowNat; iEnumNat; iEqNat; iIntegralNat; iNumNat;
          iOrdFromLessThanNat; iOrdNat; iRealNat; iShowNat; iShow₂Nat)
 
 open import Haskell.Data.Char public

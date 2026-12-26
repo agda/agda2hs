@@ -13,7 +13,6 @@ open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
-open import Haskell.Prelude.Natural using (Nat; iBoundedBelowNat; predNatEnum; succNat)
 open import Haskell.Prelude.Num hiding (module Instances)
 open import Haskell.Prelude.Ord hiding (module Instances)
 open import Haskell.Prelude.Tuple
@@ -30,24 +29,6 @@ fromTo from to x y = map to (integerFromTo (from x) (from y))
 fromThenTo : ∀ {a : Type} → (from : a → Integer) (to : Integer → a)
            → (x x₁ : a) → a → List a
 fromThenTo from to x x₁ y = map to (integerFromThenTo (from x) (from x₁) (from y))
-
-fromEnumNat : Nat → Int
-fromEnumNat n =
-  if natToInteger n > intToInteger maxBoundInt
-  then error {i = errorEnumBounds} "fromEnum: out of Int range"
-  else integerToInt (natToInteger n)
-
-toEnumNat : Int → Nat
-toEnumNat n =
-  if n < 0
-  then error {i = errorEnumBounds} "toEnum: unexpected negative Int"
-  else unsafeIntegerToNat (intToInteger n)
-
-enumFromToNat : Nat → Nat → List Nat
-enumFromToNat x y = fromTo natToInteger unsafeIntegerToNat x y
-
-enumFromThenToNat : (x x₁ : Nat) → @0 ⦃ IsFalse (fromEnumNat x == fromEnumNat x₁) ⦄ → Nat → List Nat
-enumFromThenToNat x x₁ y = fromThenTo natToInteger unsafeIntegerToNat x x₁ y
 
 --------------------------------------------------------------------------------
 -- ** Enum instance method helpers
@@ -130,17 +111,6 @@ enumFromThenWord x x₁ =
             else fromThenTo wordToInteger integerToWord x x₁ minBoundWord
 
 module Instances where
-  instance
-    iEnumNat : Enum Nat
-    iEnumNat .BoundedBelowEnum = Just it
-    iEnumNat .BoundedAboveEnum = Nothing
-    iEnumNat .fromEnum = fromEnumNat
-    iEnumNat .toEnum n = toEnumNat n
-    iEnumNat .succ n = succNat n
-    iEnumNat .pred n = predNatEnum n
-    iEnumNat .enumFromTo = enumFromToNat
-    iEnumNat .enumFromThenTo = enumFromThenToNat
-
   instance
     iEnumInteger : Enum Integer
     iEnumInteger .BoundedBelowEnum  = Nothing

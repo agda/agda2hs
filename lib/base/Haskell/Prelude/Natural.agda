@@ -3,9 +3,12 @@ module Haskell.Prelude.Natural where
 open import Haskell.Prim
 open import Haskell.Prim.Bounded
 open import Haskell.Prim.Dec
+open import Haskell.Prim.Enum
 open import Haskell.Prim.EqLaw
 open import Haskell.Prim.Integral
+open import Haskell.Prim.Maybe
 open import Haskell.Prim.Real
+open import Haskell.Prim.Rational
 open import Haskell.Prim.Refinement
 open import Haskell.Prim.Natural public
   using (Nat; zero; suc; eqNat; ltNat; addNat; monusNat; mulNat; iNumberNat;
@@ -13,6 +16,7 @@ open import Haskell.Prim.Natural public
 open import Haskell.Prim.String
 
 open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Enum using (fromTo; fromThenTo)
 open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Integer
@@ -98,7 +102,15 @@ instance
 
 
 --------------------------------------------------------------------------------
--- Enum helpers
+-- Bounded instance
+
+instance
+  iBoundedBelowNat : BoundedBelow Nat
+  iBoundedBelowNat .minBound = 0
+
+
+--------------------------------------------------------------------------------
+-- Enum helpers and instance
 
 succNat : Nat → Nat
 succNat n = suc n
@@ -106,12 +118,34 @@ succNat n = suc n
 predNatEnum : Nat → Nat
 predNatEnum n = monusNat n 1
 
---------------------------------------------------------------------------------
--- Bounded instance
+fromEnumNat : Nat → Int
+fromEnumNat n =
+  if natToInteger n > intToInteger maxBoundInt
+  then error {i = errorEnumBounds} "fromEnum: out of Int range"
+  else integerToInt (natToInteger n)
+
+toEnumNat : Int → Nat
+toEnumNat n =
+  if n < 0
+  then error {i = errorEnumBounds} "toEnum: unexpected negative Int"
+  else unsafeIntegerToNat (intToInteger n)
+
+enumFromToNat : Nat → Nat → List Nat
+enumFromToNat x y = fromTo natToInteger unsafeIntegerToNat x y
+
+enumFromThenToNat : (x x₁ : Nat) → @0 ⦃ IsFalse (fromEnumNat x == fromEnumNat x₁) ⦄ → Nat → List Nat
+enumFromThenToNat x x₁ y = fromThenTo natToInteger unsafeIntegerToNat x x₁ y
 
 instance
-  iBoundedBelowNat : BoundedBelow Nat
-  iBoundedBelowNat .minBound = 0
+  iEnumNat : Enum Nat
+  iEnumNat .BoundedBelowEnum = Just it
+  iEnumNat .BoundedAboveEnum = Nothing
+  iEnumNat .fromEnum = fromEnumNat
+  iEnumNat .toEnum n = toEnumNat n
+  iEnumNat .succ n = succNat n
+  iEnumNat .pred n = predNatEnum n
+  iEnumNat .enumFromTo = enumFromToNat
+  iEnumNat .enumFromThenTo = enumFromThenToNat
 
 
 --------------------------------------------------------------------------------
@@ -132,7 +166,32 @@ instance
 -- Integral helpers and instance
 
 instance
-  postulate iIntegralNat : Integral Nat
+  iRealNat : Real Nat
+  iRealNat = record
+    { num = iNumNat
+    ; ord = iOrdNat
+    ; toRational = λ n → integerFromNat n :% integerFromNat 1
+    }
+
+modNat : Nat → Nat → Nat
+modNat a b = monusNat a (mulNat (divNat a b) b)
+
+divModNat : Nat → Nat → Nat × Nat
+divModNat a b = divNat a b , modNat a b
+
+instance
+  iIntegralNat : Integral Nat
+  iIntegralNat = record
+    { real = iRealNat
+    ; enum = iEnumNat
+    ; quot = divNat
+    ; rem = modNat
+    ; div = divNat
+    ; mod = modNat
+    ; quotRem = divModNat
+    ; divMod = divModNat
+    ; toInteger = integerFromNat
+    }
 
 @0 absNonNegative : (x : Integer) → IsNonNegativeInteger (if x < 0 then negate x else x)
 absNonNegative (pos _)    = tt
@@ -175,10 +234,3 @@ lcmNat x y = if eqNat x 0 then 0
 
 powNat : ⦃ Num a ⦄ → a → Nat → a
 powNat x = recNat (λ _ → _) (fromInteger 1) (λ _ acc → x * acc)
-
-
---------------------------------------------------------------------------------
--- Real instance
-
-instance
-  postulate iRealNat : Real Nat
