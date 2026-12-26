@@ -10,6 +10,26 @@ open import Haskell.Prim.Tuple
 open import Haskell.Prim.Word
 
 
+-- Numeric constants rather than projection of 'BoundedBelow'/'BoundedAbove',
+-- so they can be inlined into copied definitions without triggering the
+-- record-projection export check.
+minBoundInt : Int
+minBoundInt = -9223372036854775808
+{-# COMPILE AGDA2HS minBoundInt inline #-}
+
+maxBoundInt : Int
+maxBoundInt = 9223372036854775807
+{-# COMPILE AGDA2HS maxBoundInt inline #-}
+
+minBoundWord : Word
+minBoundWord = 0
+{-# COMPILE AGDA2HS minBoundWord inline #-}
+
+maxBoundWord : Word
+maxBoundWord = 18446744073709551615
+{-# COMPILE AGDA2HS maxBoundWord inline #-}
+
+
 --------------------------------------------------------------------------------
 -- Bounded
 
@@ -42,14 +62,14 @@ module Instances where
     iBoundedBelowNat .minBound = 0
 
     iBoundedBelowWord : BoundedBelow Word
-    iBoundedBelowWord .minBound = 0
+    iBoundedBelowWord .minBound = minBoundWord
     iBoundedAboveWord : BoundedAbove Word
-    iBoundedAboveWord .maxBound = 18446744073709551615
+    iBoundedAboveWord .maxBound = maxBoundWord
 
     iBoundedBelowInt : BoundedBelow Int
-    iBoundedBelowInt .minBound = -9223372036854775808
+    iBoundedBelowInt .minBound = minBoundInt
     iBoundedAboveInt : BoundedAbove Int
-    iBoundedAboveInt .maxBound = 9223372036854775807
+    iBoundedAboveInt .maxBound = maxBoundInt
 
     iBoundedBelowBool : BoundedBelow Bool
     iBoundedBelowBool .minBound = False
