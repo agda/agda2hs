@@ -4,7 +4,6 @@ open import Haskell.Prim
 open import Haskell.Prim.Bounded
 open import Haskell.Prim.Dec
 open import Haskell.Prim.Enum hiding (_<=_; _==_)
-open import Haskell.Prim.EqLaw
 open import Haskell.Prim.Integral
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Real
@@ -12,7 +11,7 @@ open import Haskell.Prim.Rational
 open import Haskell.Prim.Refinement
 open import Haskell.Prim.Natural public
   using (Nat; zero; suc; eqNat; ltNat; addNat; monusNat; mulNat; iNumberNat;
-         divNat; iEqNat; iLawfulEqNat; predNat; recNat)
+         divNat; iEqNat; predNat; recNat)
 open import Haskell.Prim.String
 
 open import Haskell.Prelude.Bool

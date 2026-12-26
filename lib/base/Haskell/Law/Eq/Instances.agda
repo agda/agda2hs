@@ -30,9 +30,16 @@ open import Haskell.Law.Nat
 
 open _×_×_
 
-open import Haskell.Prelude.Natural using (iLawfulEqNat) public
-
 instance
+  iLawfulEqNat : IsLawfulEq Nat
+  iLawfulEqNat .isEquality zero    zero    = refl
+  iLawfulEqNat .isEquality zero    (suc _) = λ ()
+  iLawfulEqNat .isEquality (suc _) zero    = λ ()
+  iLawfulEqNat .isEquality (suc x) (suc y) = mapReflects
+    (cong suc)
+    suc-injective
+    (isEquality x y)
+
   iLawfulEqWord : IsLawfulEq Word
   iLawfulEqWord .isEquality x y
     with (w2n x) in h₁ | (w2n y) in h₂

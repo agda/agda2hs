@@ -14,7 +14,6 @@ open import Agda.Builtin.Unit using (⊤)
 open import Haskell.Prim
 open import Haskell.Prim.Dec
 open import Haskell.Prim.Eq
-open import Haskell.Prim.EqLaw
 open import Haskell.Prim.Refinement
 open import Haskell.Prim.String
 open import Haskell.Prim.Tuple
@@ -32,27 +31,20 @@ instance
   iEqNat : Eq Nat
   iEqNat ._==_ = eqNat
 
-private
-  cong-suc : ∀ {x y : Nat} → x ≡ y → suc x ≡ suc y
-  cong-suc refl = refl
-
-instance
-  iLawfulEqNat : IsLawfulEq Nat
-  iLawfulEqNat .isEquality zero    zero    = refl
-  iLawfulEqNat .isEquality zero    (suc _) = λ ()
-  iLawfulEqNat .isEquality (suc _) zero    = λ ()
-  iLawfulEqNat .isEquality (suc x) (suc y) = mapReflects
-    cong-suc
-    suc-injective
-    (isEquality x y)
-
-
 --------------------------------------------------------------------------------
 -- Recursion
 
 private
   absurd0 : {@0 A : Type} → @0 ⊥ → A
   absurd0 ()
+
+  isZeroNat : (n : Nat) → Reflects (n ≡ 0) (eqNat n 0)
+  isZeroNat zero    = refl
+  isZeroNat (suc _) = λ ()
+
+  decZeroNat : (n : Nat) → Dec (n ≡ 0)
+  decZeroNat n = eqNat n 0 ⟨ isZeroNat n ⟩
+  {-# COMPILE AGDA2HS decZeroNat inline #-}
 
 -- | The predecessor of a nonzero natural number, together with a proof
 -- that the original number is its successor.
@@ -65,7 +57,7 @@ recNat : (a : @0 Nat → Type)
        → (z : a 0)
        → (s : (m : Nat) → a m → a (suc m))
        → (n : Nat) → a n
-recNat a z s n = ifDec (n ≟ 0)
+recNat a z s n = ifDec (decZeroNat n)
   (λ where {{refl}} → z)
   (λ {{n≠0}} →
     case predNat n n≠0 of λ where
