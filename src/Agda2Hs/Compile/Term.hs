@@ -54,7 +54,7 @@ isSpecialDef q = case prettyShow q of
   "Haskell.Prim.the"             -> Just expTypeSig
   "Haskell.Extra.Delay.runDelay" -> Just compileErasedApp
   "Agda.Builtin.Word.primWord64FromNat" -> Just primWord64FromNat
-  "Haskell.Extra.Nat.predNat"            -> Just predNat
+  "Haskell.Prelude.Natural.predNat"           -> Just predNat
   "Haskell.Control.Exception.runMayThrow" -> Just runMayThrow
   _                              -> Nothing
 
@@ -132,7 +132,8 @@ primWord64FromNat ty args = compileArgs ty args >>= \case
   -- literal
   n@Hs.Lit{} : _ -> return n
   -- anything else
-  _ -> agda2hsError "primWord64FromNat must be applied to a literal"
+  n : es -> return $ eApp (hsVar "fromIntegral") [n] `eApp` es
+  [] -> agda2hsError "primWord64FromNat must be applied to an argument"
 
 -- | Compile 'predNat' to Haskell's 'pred'. The erased proof argument is
 -- dropped by 'compileArgs', so the single remaining argument is the
@@ -147,7 +148,6 @@ runMayThrow :: DefCompileRule
 runMayThrow ty args = compileArgs ty args >>= \case
   [x] -> return $ eApp (hsVar "return") [x]
   _   -> agda2hsError "runMayThrow must be applied to a single argument"
-
 
 compileVar :: Int -> Type -> [Term] -> C (Hs.Exp ())
 compileVar i ty es = do
@@ -469,9 +469,9 @@ type ConCompileRule = Type -> [Term] -> C (Hs.Exp ())
 -- | Custom compilation rules for special constructors.
 isSpecialCon :: QName -> Maybe ConCompileRule
 isSpecialCon = prettyShow >>> \case
-  "Haskell.Prim.Tuple._,_"          -> Just tupleTerm
-  "Haskell.Prim.Tuple._×_×_._,_,_"  -> Just tupleTerm
-  "Haskell.Prim.Int.Int.int64"      -> Just int64Term
+  "Haskell.Prelude.Tuple._,_"          -> Just tupleTerm
+  "Haskell.Prelude.Tuple._×_×_._,_,_"  -> Just tupleTerm
+  "Haskell.Prelude.Int.Int.int64"      -> Just int64Term
   "Haskell.Extra.Sigma._,_"         -> Just tupleTerm
   "Haskell.Extra.Erase.Erased"      -> Just erasedTerm
   "Haskell.Extra.Delay.Delay.now"   -> Just compileErasedApp
@@ -488,7 +488,8 @@ erasedTerm _ _ = pure (Hs.Tuple () Hs.Boxed [])
 int64Term :: ConCompileRule
 int64Term ty args = compileArgs ty args >>= \case
   n@Hs.Lit{} : _ -> return n
-  _ -> agda2hsError "int64 must be applied to a literal"
+  n : es -> return $ eApp (hsVar "fromIntegral") [n] `eApp` es
+  [] -> agda2hsError "int64 must be applied to an argument"
 
 -- | @compileErasedApp@ compiles the application of unboxed constructors
 -- and transparent functions.

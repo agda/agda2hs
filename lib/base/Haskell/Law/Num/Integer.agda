@@ -1,16 +1,33 @@
 module Haskell.Law.Num.Integer where
 
 open import Haskell.Prim
-open import Haskell.Prim.Num
-open import Haskell.Prim.Integer
+
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.Natural
+open import Haskell.Prelude.Integer
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Num.Def
 open import Haskell.Law.Num.Nat
 
--- Open the internal definitions because
--- these must be transparent for proofs.
-open Haskell.Prim.Integer.Internal
+integerAbsToNat-negsuc : ∀ n → integerAbsToNat (negsuc n) ≡ suc n
+integerAbsToNat-negsuc n = refl
+
+addNat-suc-abs : ∀ A B → suc (A + B) ≡ addNat A (integerAbsToNat (negsuc B))
+addNat-suc-abs A B = begin
+  suc (A + B)                           ≡⟨ sym (addNat-suc A B) ⟩
+  addNat A (suc B)                      ≡⟨ cong (addNat A) (sym (integerAbsToNat-negsuc B)) ⟩
+  addNat A (integerAbsToNat (negsuc B)) ∎
+
+addNat-suc-assoc : ∀ m n o → (m + suc n) + suc o ≡ m + suc (n + suc o)
+addNat-suc-assoc m n o = begin
+  (m + suc n) + suc o       ≡⟨ addNat-suc (m + suc n) o ⟩
+  suc ((m + suc n) + o)     ≡⟨ cong (λ x → suc (x + o)) (addNat-suc m n) ⟩
+  suc (suc (m + n) + o)     ≡⟨ cong (λ x → suc (suc x)) (addNat-assoc m n o) ⟩
+  suc (suc (m + (n + o)))   ≡⟨ cong suc (sym (addNat-suc m (n + o))) ⟩
+  suc (m + suc (n + o))     ≡⟨ cong (λ x → suc (m + x)) (sym (addNat-suc n o)) ⟩
+  suc (m + (n + suc o))     ≡⟨ sym (addNat-suc m (n + suc o)) ⟩
+  m + suc (n + suc o)       ∎
 
 addInteger-idˡ : ∀ (x : Integer) → 0 + x ≡ x
 addInteger-idˡ (pos _)    = refl
@@ -54,11 +71,16 @@ addInteger-comm : ∀ (x y : Integer) → x + y ≡ y + x
 addInteger-comm (pos x)    (pos y)    = cong pos (addNat-comm x y)
 addInteger-comm (pos _)    (negsuc _) = refl
 addInteger-comm (negsuc _) (pos _)    = refl
-addInteger-comm (negsuc x) (negsuc y) = cong negsuc (cong suc (addNat-comm x y))
+addInteger-comm (negsuc x) (negsuc y) = cong negsuc (begin
+  x + suc y   ≡⟨ addNat-suc x y ⟩
+  suc (x + y) ≡⟨ cong suc (addNat-comm x y) ⟩
+  suc (y + x) ≡⟨ sym (addNat-suc y x) ⟩
+  y + suc x ∎)
 
 subNat|x-[y+z]≡x-y-z : ∀ (x y z : Nat) → subNat x (y + suc z) ≡ subNat x y + negsuc z
 subNat|x-[y+z]≡x-y-z _       zero    _ = refl
-subNat|x-[y+z]≡x-y-z zero    (suc y) z = cong negsuc (addNat-suc y z)
+subNat|x-[y+z]≡x-y-z zero    (suc y) z =
+  cong (λ p → negsuc (addNat y p)) (sym (integerAbsToNat-negsuc z))
 subNat|x-[y+z]≡x-y-z (suc x) (suc y) z = subNat|x-[y+z]≡x-y-z x y z
 
 subNat|x-y+z≡[x+z]-y : ∀ (x y z : Nat) → subNat x y + pos (suc z) ≡ subNat (x + suc z) y
@@ -136,6 +158,7 @@ addInteger-assoc i (pos zero) k rewrite addInteger-idʳ  i      | addInteger-id�
 addInteger-assoc i j (pos zero) rewrite addInteger-idʳ (i + j) | addInteger-idʳ  j      = refl
 addInteger-assoc (negsuc m) (negsuc n) (pos (suc o)) =
   (negsuc m + negsuc n) + pos (suc o)       ≡⟨⟩
+  negsuc (m + suc n) + pos (suc o)          ≡⟨ cong (λ p → negsuc p + pos (suc o)) (addNat-suc m n) ⟩
   negsuc (suc (m + n)) + pos (suc o)        ≡⟨⟩
   subNat o (suc m + n)                      ≡⟨ cong (subNat o) (addNat-comm (suc m) n) ⟩
   subNat o (n + suc m)                      ≡⟨ subNat|x-[y+z]≡x-y-z o n m ⟩
@@ -153,7 +176,8 @@ addInteger-assoc (pos (suc m)) (negsuc n) (negsuc o) =
   subNat m n + negsuc o                     ≡⟨ sym $ subNat|x-[y+z]≡x-y-z m n o ⟩
   subNat m (n + suc o)                      ≡⟨ cong (subNat m) (addNat-suc n o) ⟩
   subNat m (suc (n + o))                    ≡⟨⟩
-  pos (suc m) + (negsuc (suc (n + o)))      ≡⟨⟩
+  pos (suc m) + (negsuc (suc (n + o)))      ≡⟨ cong (λ p → pos (suc m) + negsuc p) (sym (addNat-suc n o)) ⟩
+  pos (suc m) + (negsuc (n + suc o))        ≡⟨⟩
   pos (suc m) + (negsuc n + negsuc o)       ∎
 addInteger-assoc (pos (suc m)) (negsuc n) (pos (suc o)) =
   (pos (suc m) + negsuc n) + pos (suc o)    ≡⟨⟩
@@ -168,10 +192,8 @@ addInteger-assoc (pos (suc x)) (pos (suc y)) (negsuc z) = begin
   subNat (suc  x + y)  z                    ≡⟨ subNat|[1+x+y]-z≡[1+x]+[y-z] x y z ⟩
   pos (suc x) + subNat y z                  ≡⟨⟩
   pos (suc x) + (pos (suc y)   + negsuc z)  ∎
-addInteger-assoc (negsuc m) (negsuc n) (negsuc o) = cong negsuc $ cong suc $
-  suc ((m + n) + o)                         ≡⟨ cong suc (addNat-assoc m n o) ⟩
-  suc (m + (n + o))                         ≡⟨ sym (addNat-suc m (n + o)) ⟩
-  m + (suc (n + o))                         ∎
+addInteger-assoc (negsuc m) (negsuc n) (negsuc o) =
+  cong negsuc (addNat-suc-assoc m n o)
 addInteger-assoc (negsuc m) (pos (suc n)) (negsuc o) =
   (negsuc m + pos (suc n)) + negsuc o       ≡⟨⟩
   subNat n m + negsuc o                     ≡⟨ subNat|x-y+[-[1+z]]≡x-z+[-[1+y]] n m o ⟩
@@ -226,15 +248,21 @@ mulInteger-distributeʳ-addInteger (negsuc m)    (negsuc n)    (pos (suc o)) = b
 mulInteger-distributeʳ-addInteger (negsuc m)    (pos (suc n)) (pos (suc o)) = cong negsuc $ begin
   m + ((n + suc o) * suc m)                       ≡⟨ cong (m +_) (mulNat-distributeʳ-addNat (suc m) n (suc o)) ⟩
   m + (     (n * suc m) + (suc m + (o * suc m)))  ≡⟨ distrib-lemma2 m n o ⟩
-  suc ((m + (n * suc m)) +     (m + (o * suc m))) ∎ -- Y
-mulInteger-distributeʳ-addInteger (pos (suc m)) (negsuc n)    (negsuc o)    = cong negsuc $ begin
+  suc ((m + (n * suc m)) +     (m + (o * suc m))) ≡⟨ addNat-suc-abs (m + (n * suc m)) (m + (o * suc m)) ⟩
+  addNat (m + (n * suc m)) (integerAbsToNat (negsuc (m + (o * suc m)))) ∎ -- Y
+mulInteger-distributeʳ-addInteger (pos (suc m)) (negsuc n)    (negsuc o)    =
+  cong negsuc $ begin
+  m + (n + suc o) * suc m                         ≡⟨ cong (λ p → m + p * suc m) (addNat-suc n o) ⟩
   m + (suc (m + ((n + o) * suc m)))               ≡⟨⟩
   m + (suc m  + ((n + o) * suc m))                ≡⟨ cong (m +_) (distrib-lemma m n o) ⟩
   m + (     (n * suc m) + (suc m + (o * suc m)))  ≡⟨ distrib-lemma2 m n o ⟩
-  suc ((m + (n * suc m)) + (m + (o * suc m)))     ∎ -- Y
+  suc ((m + (n * suc m)) + (m + (o * suc m)))     ≡⟨ addNat-suc-abs (m + (n * suc m)) (m + (o * suc m)) ⟩
+  addNat (m + (n * suc m)) (integerAbsToNat (negsuc (m + (o * suc m)))) ∎ -- Y
 mulInteger-distributeʳ-addInteger (pos (suc m)) (negsuc n)    (pos (suc o)) = subNat-distrib-minus-cong-+ m n o
 mulInteger-distributeʳ-addInteger (pos (suc m)) (pos (suc n)) (negsuc o)    = subNat-distrib-minus-cong-+ m o n
-mulInteger-distributeʳ-addInteger (negsuc m)    (negsuc n)    (negsuc o)    = cong pos $ cong suc $
+mulInteger-distributeʳ-addInteger (negsuc m)    (negsuc n)    (negsuc o)    =
+  cong (λ x → pos (suc x)) $ begin
+  m + (n + suc o) * suc m                     ≡⟨ cong (λ p → m + p * suc m) (addNat-suc n o) ⟩
   m + (suc (m + ((n + o) * suc m)))           ≡⟨⟩
   m + (suc m  + ((n + o) * suc m))            ≡⟨ cong (m +_) (distrib-lemma m n o) ⟩
   m + ((n * suc m) + (suc m  + (o * suc m)))  ≡⟨ sym (addNat-assoc m (n * suc m) (suc m + (o * suc m))) ⟩

@@ -4,20 +4,19 @@ open import Agda.Builtin.Char.Properties renaming (primCharToNatInjective to c2n
 open import Agda.Builtin.Word.Properties renaming (primWord64ToNatInjective to w2n-injective)
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq
 
-open import Haskell.Prim.Either using ( Either; Left; Right )
-open import Haskell.Prim.Int    using ( Int; int64 )
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Ord    using ( Ordering; LT; GT; EQ )
-open import Haskell.Prim.Tuple
-open import Haskell.Prim.Word   using ( Word )
+open import Haskell.Prelude.Char using (c2n; c2n-correct)
+open import Haskell.Prelude.Eq
+open import Haskell.Prelude.Either using ( Either; Left; Right )
+open import Haskell.Prelude.Int    using ( Int; int64 )
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Ord    using ( Ordering; LT; GT; EQ )
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Word   using ( Word )
 
 open import Haskell.Extra.Dec   using ( mapReflects )
-
 open import Haskell.Law.Eq.Def
 open import Haskell.Law.Equality
-
 open import Haskell.Law.Either
 open import Haskell.Law.Int
 open import Haskell.Law.Integer
@@ -27,16 +26,9 @@ open import Haskell.Law.Nat
 
 open _×_×_
 
-instance
-  iLawfulEqNat : IsLawfulEq Nat
-  iLawfulEqNat .isEquality zero    zero    = refl
-  iLawfulEqNat .isEquality zero    (suc _) = λ ()
-  iLawfulEqNat .isEquality (suc _) zero    = λ ()
-  iLawfulEqNat .isEquality (suc x) (suc y) = mapReflects
-    (cong suc)
-    suc-injective
-    (isEquality x y)
+open import Haskell.Prelude.Natural using (iLawfulEqNat) public
 
+instance
   iLawfulEqWord : IsLawfulEq Word
   iLawfulEqWord .isEquality x y
     with (w2n x) in h₁ | (w2n y) in h₂
@@ -55,7 +47,9 @@ instance
   iLawfulEqChar .isEquality x y
     with (c2n x) in h₁ | (c2n y) in h₂
   ... | a | b  = mapReflects { a ≡ b } { x ≡ y } { eqNat a b }
-    (λ h → c2n-injective x y $ sym $ trans (trans h₂ $ sym h) (sym h₁))
+    (λ h → c2n-injective x y $
+      trans (sym (c2n-correct x))
+        (trans (trans h₁ (trans h (sym h₂))) (c2n-correct y)))
     (λ h → trans (sym $ trans (cong c2n (sym h)) h₁) h₂)
     (isEquality a b)
 

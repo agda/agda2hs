@@ -1,12 +1,11 @@
 module Haskell.Law.Applicative.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prim.Maybe
-
 open import Haskell.Prim.Applicative
 
-open import Haskell.Law.Applicative.Def
+open import Haskell.Prelude.Maybe
 
+open import Haskell.Law.Applicative.Def
 open import Haskell.Law.Functor.Maybe
 
 instance

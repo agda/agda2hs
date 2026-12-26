@@ -1,17 +1,21 @@
 module Haskell.Data.List where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Tuple
-open import Haskell.Prim.Int
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Eq
-open import Haskell.Prim.Ord
-open import Haskell.Prim.Num
 
-open import Haskell.Prim.List public
+open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Eq
+open import Haskell.Prelude.Ord
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.Natural using (recNat)
+
+open import Haskell.Control.Arrow
+
+open import Haskell.Prelude.List public
   using (_++_; head; init; last; lengthNat; map; tail)
-open import Haskell.Prim.Foldable public
+open import Haskell.Prelude.Foldable public
   using (null; length; foldl; foldl'; foldl1; foldr; foldr1; sum; product; maximum; minimum; elem)
 open import Haskell.Data.Foldable public
   using (concat; concatMap; and; or; any; all; maximumBy; minimumBy; notElem; find)
@@ -56,42 +60,50 @@ scanl1 f (x ∷ xs) = scanl f x xs
 scanr : (a → b → b) → b → List a → List b
 scanr f z [] = z ∷ []
 scanr f z (x ∷ xs) = case scanr f z xs of λ where
-  []         → [] -- impossible
-  qs@(q ∷ _) → f x q ∷ qs
+  []          → [] -- impossible
+  (q ∷ qs)    → f x q ∷ q ∷ qs
 
 scanr1 : (a → a → a) → List a → List a
 scanr1 f []       = []
 scanr1 f (x ∷ xs) = case scanr1 f xs of λ where
-  []         → x ∷ []
-  qs@(q ∷ _) → f x q ∷ qs
+  []       → x ∷ []
+  (q ∷ qs) → f x q ∷ q ∷ qs
 
 replicateNat : Nat → a → List a
-replicateNat zero    _ = []
-replicateNat (suc n) x = x ∷ replicateNat n x
+replicateNat = recNat (λ _ → _)
+  (λ _ → [])
+  (λ _ rec x → x ∷ rec x)
 
 replicate : (n : Int) → @0 ⦃ IsNonNegativeInt n ⦄ → a → List a
 replicate n = replicateNat (intToNat n)
 
 takeNat : Nat → List a → List a
-takeNat n       [] = []
-takeNat zero    xs = []
-takeNat (suc n) (x ∷ xs) = x ∷ takeNat n xs
+takeNat = recNat (λ _ → _)
+  (λ _ → [])
+  (λ _ rec xs → case xs of λ where
+    [] → []
+    (x ∷ xs') → x ∷ rec xs')
 
 take : (n : Int) → @0 ⦃ IsNonNegativeInt n ⦄ → List a → List a
 take n xs = takeNat (intToNat n) xs
 
 dropNat : Nat → List a → List a
-dropNat n       [] = []
-dropNat zero    xs = xs
-dropNat (suc n) (_ ∷ xs) = dropNat n xs
+dropNat = recNat (λ _ → _)
+  (λ xs → xs)
+  (λ _ rec xs → case xs of λ where
+    [] → []
+    (_ ∷ xs') → rec xs')
 
 drop : (n : Int) → @0 ⦃ IsNonNegativeInt n ⦄ → List a → List a
 drop n xs = dropNat (intToNat n) xs
 
 splitAtNat : (n : Nat) → List a → List a × List a
-splitAtNat _       []       = [] , []
-splitAtNat 0       xs       = [] , xs
-splitAtNat (suc n) (x ∷ xs) = first (x ∷_) (splitAtNat n xs)
+splitAtNat = recNat (λ _ → _)
+  (λ xs → [] , xs)
+  (λ _ rec xs → case xs of λ where
+    [] → [] , []
+    (x ∷ xs') → case rec xs' of λ where
+      (ys , zs) → x ∷ ys , zs)
 
 splitAt : (n : Int) → @0 ⦃ IsNonNegativeInt n ⦄ → List a → List a × List a
 splitAt n xs = splitAtNat (intToNat n) xs
@@ -127,8 +139,8 @@ inits : List a → List (List a)
 inits = map reverse ∘ scanl (flip _∷_) []
 
 tails : List a → List (List a)
-tails []           = singleton []
-tails xs@(_ ∷ xs') = xs ∷ tails xs'
+tails []          = singleton []
+tails (x ∷ xs')   = (x ∷ xs') ∷ tails xs'
 
 isPrefixOf : ⦃ Eq a ⦄ → List a → List a → Bool
 isPrefixOf []       _        = True
@@ -144,8 +156,8 @@ isInfixOf xs ys = any (isPrefixOf xs) (tails ys)
 isSubsequenceOf : ⦃ Eq a ⦄ → List a → List a → Bool
 isSubsequenceOf []           _        = True
 isSubsequenceOf _            []       = False
-isSubsequenceOf xs@(x ∷ xs') (y ∷ ys) = if x == y then isSubsequenceOf xs' ys
-                                        else isSubsequenceOf xs ys
+isSubsequenceOf (x ∷ xs') (y ∷ ys) = if x == y then isSubsequenceOf xs' ys
+                                     else isSubsequenceOf (x ∷ xs') ys
 
 lookup : ⦃ Eq a ⦄ → a → List (a × b) → Maybe b
 lookup _ []              = Nothing
@@ -167,16 +179,30 @@ _!?_ : List a → Int → Maybe a
   EQ → Just x
   GT → xs !? (n - 1)
 
+indexNat : ∀ {a : Type} → (xs : List a) (n : Nat) → @0 ⦃ IsTrue (n < lengthNat xs) ⦄ → a
+indexNat {a = a} xs n ⦃ p ⦄ = go n xs ⦃ p ⦄
+  where
+    z : (ys : List a) → @0 ⦃ IsTrue (0 < lengthNat ys) ⦄ → a
+    z (x ∷ _) = x
+    z [] ⦃ () ⦄
+
+    step : (k : Nat) → ((ys : List a) → @0 ⦃ IsTrue (k < lengthNat ys) ⦄ → a)
+         → (ys : List a) → @0 ⦃ IsTrue (suc k < lengthNat ys) ⦄ → a
+    step k rec (x ∷ xs) ⦃ q ⦄ = rec xs ⦃ q ⦄
+    step k rec [] ⦃ () ⦄
+
+    go : (k : Nat) → (ys : List a) → @0 ⦃ IsTrue (k < lengthNat ys) ⦄ → a
+    go = recNat (λ _ → _) z step
+
 infixl 9 _!!ᴺ_
-_!!ᴺ_ : (xs : List a) (n : Nat) → @0 ⦃ IsTrue (n < lengthNat xs) ⦄ → a
-(x ∷ xs) !!ᴺ zero  = x
-(x ∷ xs) !!ᴺ suc n = xs !!ᴺ n
+_!!ᴺ_ : ∀ {a : Type} → (xs : List a) (n : Nat) → @0 ⦃ IsTrue (n < lengthNat xs) ⦄ → a
+_!!ᴺ_ = indexNat
 
 infixl 9 _!!_
 _!!_ : (xs : List a) (n : Int)
      → ⦃ @0 _ : IsNonNegativeInt n ⦄
      → ⦃ @0 _  : IsTrue (intToNat n < lengthNat xs) ⦄ → a
-xs !! n = xs !!ᴺ intToNat n
+_!!_ xs n = indexNat xs (intToNat n)
 
 findIndices : (a → Bool) → List a → List Int
 findIndices p xs = let go x r k = if p x then k ∷ r (k + 1) else r (k + 1)
@@ -205,7 +231,9 @@ zipWith3 f _        _        []       = []
 zipWith3 f (x ∷ xs) (y ∷ ys) (z ∷ zs) = f x y z ∷ zipWith3 f xs ys zs
 
 zip : List a → List b → List (a × b)
-zip = zipWith _,_
+zip []       _        = []
+zip _        []       = []
+zip (x ∷ xs) (y ∷ ys) = (x , y) ∷ zip xs ys
 
 zip3 : List a → List b → List c → List (a × b × c)
 zip3 = zipWith3 _,_,_
@@ -274,15 +302,15 @@ intersect = intersectBy _==_
 
 insertBy : (a → a → Ordering) → a → List a → List a
 insertBy _   x []           = singleton x
-insertBy cmp x ys@(y ∷ ys') = case cmp x y of λ where
+insertBy cmp x (y ∷ ys') = case cmp x y of λ where
   GT → y ∷ insertBy cmp x ys'
-  _  → x ∷ ys
+  _  → x ∷ y ∷ ys'
 
 insert : ⦃ Ord a ⦄ → a → List a → List a
 insert = insertBy compare
 
-postulate
-  sortBy : (a → a → Ordering) → List a → List a
+sortBy : (a → a → Ordering) → List a → List a
+sortBy cmp = foldr (insertBy cmp) []
 {-# COMPILE AGDA2HS sortBy existing #-}
 
 sort : ⦃ Ord a ⦄ → List a → List a

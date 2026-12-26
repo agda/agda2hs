@@ -1,9 +1,9 @@
 module Haskell.Law.Semigroup.Def where
 
 open import Haskell.Prim
-open import Haskell.Prim.Tuple
 
-open import Haskell.Prim.Semigroup
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Semigroup
 
 record IsLawfulSemigroup (a : Type) ⦃ iSemigroupA : Semigroup a ⦄ : Type₁ where
   field

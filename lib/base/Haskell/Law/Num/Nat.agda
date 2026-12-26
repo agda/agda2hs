@@ -1,7 +1,9 @@
 module Haskell.Law.Num.Nat where
 
 open import Haskell.Prim
-open import Haskell.Prim.Num
+
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.Natural
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Num.Def

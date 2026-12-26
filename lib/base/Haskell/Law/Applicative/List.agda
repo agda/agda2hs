@@ -1,13 +1,12 @@
 module Haskell.Law.Applicative.List where
 
 open import Haskell.Prim
-open import Haskell.Prim.List
-
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Functor
 
-open import Haskell.Law.Applicative.Def
+open import Haskell.Prelude.List
 
+open import Haskell.Law.Applicative.Def
 open import Haskell.Law.Equality
 open import Haskell.Law.Functor.List
 open import Haskell.Law.List

@@ -1,13 +1,12 @@
 module Haskell.Law.Nat where
 
 open import Haskell.Prim
-open import Haskell.Prim.Num
+open import Haskell.Prim.Natural public using (suc-injective)
 
-open import Haskell.Law.Def
+open import Haskell.Prelude.Num
+open import Haskell.Prelude.Natural
+
 open import Haskell.Law.Equality
-
-suc-injective : Injective suc
-suc-injective refl = refl
 
 {-|
 The canonical formalization of the

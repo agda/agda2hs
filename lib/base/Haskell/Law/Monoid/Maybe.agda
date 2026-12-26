@@ -1,9 +1,9 @@
 module Haskell.Law.Monoid.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prim.Maybe
 
-open import Haskell.Prim.Monoid
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Monoid
 
 open import Haskell.Law.Monoid.Def
 open import Haskell.Law.Semigroup.Def

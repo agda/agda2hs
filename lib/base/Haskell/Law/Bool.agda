@@ -1,7 +1,8 @@
 module Haskell.Law.Bool where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
+
+open import Haskell.Prelude.Bool
 
 open import Haskell.Law.Equality
 
