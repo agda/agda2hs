@@ -55,16 +55,16 @@ msum = asum
 {-# COMPILE AGDA2HS msum existing #-}
 
 concat : ⦃ Foldable t ⦄ → t (List a) → List a
-concat = fold
+concat = foldMap id
 
 concatMap : ⦃ Foldable t ⦄ → (a → List b) → t a → List b
 concatMap = foldMap
 
 any : ⦃ Foldable t ⦄ → (a → Bool) → t a → Bool
-any ⦃ i ⦄ = foldMap ⦃ i ⦄ ⦃ MonoidDisj ⦄
+any p = foldr (λ x acc → p x || acc) False
 
 all : ⦃ Foldable t ⦄ → (a → Bool) → t a → Bool
-all ⦃ i ⦄ = foldMap ⦃ i ⦄ ⦃ MonoidConj ⦄
+all p = foldr (λ x acc → p x && acc) True
 
 and : ⦃ Foldable t ⦄ → t Bool → Bool
 and = all id
@@ -73,24 +73,18 @@ or : ⦃ Foldable t ⦄ → t Bool → Bool
 or = any id
 
 maximumBy : ⦃ _ : Foldable t ⦄ → (a → a → Ordering) → (s : t a) → @0 ⦃ NonEmpty (toList s) ⦄ → a
-maximumBy {a = a} cmp = foldr1 max'
-  where
-    max' : a → a → a
-    max' x y with cmp x y
-    ...         | GT = x
-    ...         | _  = y
+maximumBy cmp = foldr1 λ x y → case cmp x y of λ where
+  GT → x
+  _  → y
 
 minimumBy : ⦃ _ : Foldable t ⦄ → (a → a → Ordering) → (s : t a) → @0 ⦃ NonEmpty (toList s) ⦄ → a
-minimumBy {a = a} cmp = foldr1 min'
-  where
-    min' : a → a → a
-    min' x y with cmp x y
-    ...         | GT = y
-    ...         | _  = x
+minimumBy cmp = foldr1 λ x y → case cmp x y of λ where
+  GT → y
+  _  → x
 
 notElem : ⦃ Foldable t ⦄ → ⦃ Eq a ⦄ → a → t a → Bool
 notElem x t = not (elem x t)
 
 find : ⦃ Foldable t ⦄ → (a → Bool) → t a → Maybe a
-find ⦃ i ⦄ p = foldMap ⦃ i ⦄ ⦃ MonoidFirst ⦄ (λ x → if p x then Just x else Nothing)
+find p = foldr (λ x acc → if p x then Just x else acc) Nothing
 

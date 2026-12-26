@@ -1,0 +1,2 @@
+Haskell.Prim.RecNat: recNat
+Haskell.Prim.Enum: unsafeIntegerToNat diff divNat integerFromCount integerFromTo integerFromThenTo fromTo fromThenTo fromEnumInteger toEnumInteger succInteger predInteger natToInteger fromEnumNat toEnumNat succNat predNatEnum enumFromToNat enumFromThenToNat fromEnumInt toEnumInt succInt predInt enumFromToInt enumFromThenToInt enumFromInt enumFromThenInt fromEnumWord toEnumWord succWord predWord enumFromToWord enumFromThenToWord enumFromWord enumFromThenWord

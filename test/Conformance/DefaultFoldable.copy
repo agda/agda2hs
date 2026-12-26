@@ -1,0 +1,1 @@
+Haskell.Prim.Foldable: foldDefault foldrDefault foldr'Default foldlDefault foldl'Default foldMap'Default toListDefault foldr1Default foldl1Default nullDefault lengthDefault elemDefault maximumDefault minimumDefault sumDefault productDefault foldMapListWith foldMapList foldMapMaybeWith foldMapMaybe foldMapEitherWith foldMapEither foldMapPairWith foldMapPair

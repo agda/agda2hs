@@ -1,0 +1,29 @@
+-- Helper recursor used by the list functions below.
+Haskell.Prim.RecNat: recNat
+
+-- Core list functions.
+Haskell.Prim.List: _++_ map lengthNat head last tail init
+
+-- List scanning.
+Haskell.Data.List: scanl scanl' scanl1 scanr scanr1
+
+-- take, drop, splitAt, replicate, and indexing.
+Haskell.Data.List: replicateNat replicate takeNat take dropNat drop splitAtNat splitAt indexNat _!!_
+
+-- Filtering and sorting.
+Haskell.Data.List: singleton filter partition nubBy nub insertBy sortBy sort sortOn
+
+-- Predicates and spans.
+Haskell.Data.List: takeWhile dropWhile dropWhileEnd span break
+
+-- Reversing and sublists.
+Haskell.Data.List: reverse inits tails
+
+-- Membership tests.
+Haskell.Data.List: isPrefixOf isSuffixOf isInfixOf isSubsequenceOf
+
+-- Lookup and zip/unzip.
+Haskell.Data.List: lookup zipWith zipWith3 zip zip3 unzip unzip3
+
+-- Other list operations.
+Haskell.Data.List: intersperse intercalate subsequences deleteBy

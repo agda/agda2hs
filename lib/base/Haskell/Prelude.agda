@@ -15,6 +15,7 @@ open import Haskell.Prim                public
          Number; fromNat; Negative; fromNeg;
          IsString; fromString;
          _≡_; refl;
+         error;
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Absurd public
   using (absurd)
@@ -61,8 +62,7 @@ open import Haskell.Prim.Int public
 open import Haskell.Prim.Integer public
   using (IsNonNegativeInteger; absInteger; addInteger; eqInteger;
          iNegativeInteger; iNumberInteger; isNegativeInteger; ltInteger;
-         mulInteger; negateInteger; showInteger; signInteger; subInteger;
-         module Internal)
+         mulInteger; negateInteger; showInteger; signInteger; subInteger)
 open import Haskell.Prim.IO public
   using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
          print; putChar; putStr; putStrLn; readFile; writeFile)
@@ -73,7 +73,7 @@ open import Haskell.Prim.Tuple public
          module _×_×_)
 open import Haskell.Prim.Word public
   using (Word; addWord; eqWord; iNumberWord; integerToWord; ltWord; mulWord;
-         negateWord; showWord; subWord; wordToInteger; module WordInternal)
+         negateWord; showWord; subWord; wordToInteger)
 open import Haskell.Prim.Eq public
   using (_/=_; _==_; Eq; iEqBool; iEqChar; iEqDouble; iEqEither; iEqInt;
          iEqInteger; iEqList; iEqMaybe; iEqNat; iEqTuple₂; iEqTuple₃; iEqUnit;
@@ -386,9 +386,6 @@ asTypeOf x _ = x
 
 undefined : {@0 @(tactic absurd) i : ⊥} → a
 undefined {i = ()}
-
-error : {@0 @(tactic absurd) i : ⊥} → String → a
-error {i = ()} err
 
 errorWithoutStackTrace : {@0 @(tactic absurd) i : ⊥} → String → a
 errorWithoutStackTrace {i = ()} err

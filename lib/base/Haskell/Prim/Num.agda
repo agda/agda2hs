@@ -11,6 +11,7 @@ open import Haskell.Prim.Word
 open import Haskell.Prim.Int
 open import Haskell.Prim.Integer
 open import Haskell.Prim.Double
+open import Haskell.Prim.String
 
 
 --------------------------------------------------------------------------------
@@ -30,16 +31,16 @@ record Num {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
     abs           : a → a
     signum        : a → a
     fromInteger   : (n : Integer) → @0 ⦃ FromIntegerOK n ⦄ → a
-    overlap ⦃ zeroOK ⦄ : FromIntegerOK (pos 0)
-    overlap ⦃ oneOK ⦄  : FromIntegerOK (pos 1)
+    overlap ⦃ zeroOK ⦄ : FromIntegerOK (integerFromNat 0)
+    overlap ⦃ oneOK ⦄  : FromIntegerOK (integerFromNat 1)
 
   record FromIntegerOK' (i : Integer) : Type ℓ where
     field
       @0 force : FromIntegerOK i
 
   numberFromNum : Number a
-  numberFromNum .Number.Constraint n = FromIntegerOK' (pos n)
-  numberFromNum .Number.fromNat n {{i}} = fromInteger (pos n) {{FromIntegerOK'.force i}}
+  numberFromNum .Number.Constraint n = FromIntegerOK' (integerFromNat n)
+  numberFromNum .Number.fromNat n {{i}} = fromInteger (integerFromNat n) {{FromIntegerOK'.force i}}
 
 open Num ⦃...⦄ public hiding (FromIntegerOK)
 
@@ -49,6 +50,125 @@ open Num ⦃...⦄ public hiding (FromIntegerOK)
 subtract : ⦃ iNum : Num a ⦄ → (x y : a) → @0 ⦃ Num.MinusOK iNum y x ⦄ → a
 subtract x y = y - x
 
+-- | Double-specific implementations of the 'Num' methods, exposed so they can
+-- be tested independently of the primitive class instance.
+negateDouble : Double → Double
+negateDouble x = primFloatNegate x
+
+absDouble : Double → Double
+absDouble x = if x < 0.0 then primFloatNegate x
+              else if primFloatIsNegativeZero x then primFloatNegate x
+              else x
+
+signumDouble : Double → Double
+signumDouble x = if primFloatIsNaN x then x
+                 else case compare x 0.0 of λ where
+                   LT → -1.0
+                   EQ → x
+                   GT → 1.0
+
+-- ** Num instance method helpers
+-- These definitions are exposed so they can be tested independently of the
+-- primitive class instances.
+
+-- Nat
+
+numPlusNat : Nat → Nat → Nat
+numPlusNat = addNat
+
+numMinusNat : (x y : Nat) → @0 ⦃ IsFalse (ltNat x y) ⦄ → Nat
+numMinusNat x y = monusNat x y
+
+numTimesNat : Nat → Nat → Nat
+numTimesNat = mulNat
+
+numNegateNat : Nat → Nat
+numNegateNat n = n
+
+numAbsNat : Nat → Nat
+numAbsNat n = n
+
+numSignumNat : Nat → Nat
+numSignumNat n = if eqNat n 0 then 0 else 1
+
+postulate
+  errorNumFromIntegerNat : ⊥
+
+numFromIntegerNat : Integer → Nat
+numFromIntegerNat n =
+  if integerLt n 0
+  then error {i = errorNumFromIntegerNat} "fromInteger{Nat}: negative"
+  else integerAbsToNat n
+
+-- Int
+
+numPlusInt : Int → Int → Int
+numPlusInt = addInt
+
+numMinusInt : Int → Int → Int
+numMinusInt = subInt
+
+numTimesInt : Int → Int → Int
+numTimesInt = mulInt
+
+numNegateInt : Int → Int
+numNegateInt = negateInt
+
+numAbsInt : Int → Int
+numAbsInt = absInt
+
+numSignumInt : Int → Int
+numSignumInt = signInt
+
+numFromIntegerInt : Integer → Int
+numFromIntegerInt = integerToInt
+
+-- Integer
+
+numPlusInteger : Integer → Integer → Integer
+numPlusInteger = addInteger
+
+numMinusInteger : Integer → Integer → Integer
+numMinusInteger = subInteger
+
+numTimesInteger : Integer → Integer → Integer
+numTimesInteger = mulInteger
+
+numNegateInteger : Integer → Integer
+numNegateInteger = negateInteger
+
+numAbsInteger : Integer → Integer
+numAbsInteger = absInteger
+
+numSignumInteger : Integer → Integer
+numSignumInteger = signInteger
+
+numFromIntegerInteger : Integer → Integer
+numFromIntegerInteger n = n
+
+-- Word
+
+numPlusWord : Word → Word → Word
+numPlusWord = addWord
+
+numMinusWord : Word → Word → Word
+numMinusWord = subWord
+
+numTimesWord : Word → Word → Word
+numTimesWord = mulWord
+
+numNegateWord : Word → Word
+numNegateWord = negateWord
+
+numAbsWord : Word → Word
+numAbsWord x = x
+
+numSignumWord : Word → Word
+numSignumWord x = if eqWord x 0 then 0 else 1
+
+numFromIntegerWord : Integer → Word
+numFromIntegerWord = integerToWord
+
 module Instances where
   instance
     iNumNat : Num Nat
@@ -57,51 +177,49 @@ module Instances where
     iNumNat .NegateOK (suc _) = ⊥
     iNumNat .Num.FromIntegerOK (negsuc _) = ⊥
     iNumNat .Num.FromIntegerOK (pos _) = ⊤
-    iNumNat ._+_ n m = addNat n m
-    iNumNat ._-_ n m = monusNat n m
-    iNumNat ._*_ n m = mulNat n m
-    iNumNat .negate n = n
-    iNumNat .abs    n = n
-    iNumNat .signum 0       = 0
-    iNumNat .signum (suc n) = 1
-    iNumNat .fromInteger (pos n) = n
-    iNumNat .fromInteger (negsuc _) ⦃ () ⦄
+    iNumNat ._+_ x y = numPlusNat x y
+    iNumNat ._-_ x y = numMinusNat x y
+    iNumNat ._*_ x y = numTimesNat x y
+    iNumNat .negate x = numNegateNat x
+    iNumNat .abs    x = numAbsNat x
+    iNumNat .signum x = numSignumNat x
+    iNumNat .fromInteger n = numFromIntegerNat n
 
     iNumInt : Num Int
     iNumInt .MinusOK _ _         = ⊤
     iNumInt .NegateOK _          = ⊤
     iNumInt .Num.FromIntegerOK _ = ⊤
-    iNumInt ._+_ x y             = addInt x y
-    iNumInt ._-_ x y             = subInt x y
-    iNumInt ._*_ x y             = mulInt x y
-    iNumInt .negate x            = negateInt x
-    iNumInt .abs x               = absInt x
-    iNumInt .signum x            = signInt x
-    iNumInt .fromInteger n       = integerToInt n
+    iNumInt ._+_ x y             = numPlusInt x y
+    iNumInt ._-_ x y             = numMinusInt x y
+    iNumInt ._*_ x y             = numTimesInt x y
+    iNumInt .negate x            = numNegateInt x
+    iNumInt .abs x               = numAbsInt x
+    iNumInt .signum x            = numSignumInt x
+    iNumInt .fromInteger n       = numFromIntegerInt n
 
     iNumInteger : Num Integer
     iNumInteger .MinusOK _ _ = ⊤
     iNumInteger .NegateOK _          = ⊤
     iNumInteger .Num.FromIntegerOK _ = ⊤
-    iNumInteger ._+_ x y             = addInteger x y
-    iNumInteger ._-_ x y             = subInteger x y
-    iNumInteger ._*_ x y             = mulInteger x y
-    iNumInteger .negate x            = negateInteger x
-    iNumInteger .abs x               = absInteger x
-    iNumInteger .signum x            = signInteger x
-    iNumInteger .fromInteger n       = n
+    iNumInteger ._+_ x y             = numPlusInteger x y
+    iNumInteger ._-_ x y             = numMinusInteger x y
+    iNumInteger ._*_ x y             = numTimesInteger x y
+    iNumInteger .negate x            = numNegateInteger x
+    iNumInteger .abs x               = numAbsInteger x
+    iNumInteger .signum x            = numSignumInteger x
+    iNumInteger .fromInteger n       = numFromIntegerInteger n
 
     iNumWord : Num Word
     iNumWord .MinusOK _ _         = ⊤
     iNumWord .NegateOK _          = ⊤
     iNumWord .Num.FromIntegerOK _ = ⊤
-    iNumWord ._+_ x y             = addWord x y
-    iNumWord ._-_ x y             = subWord x y
-    iNumWord ._*_ x y             = mulWord x y
-    iNumWord .negate x            = negateWord x
-    iNumWord .abs x               = x
-    iNumWord .signum x            = if x == 0 then 0 else 1
-    iNumWord .fromInteger n       = integerToWord n
+    iNumWord ._+_ x y             = numPlusWord x y
+    iNumWord ._-_ x y             = numMinusWord x y
+    iNumWord ._*_ x y             = numTimesWord x y
+    iNumWord .negate x            = numNegateWord x
+    iNumWord .abs x               = numAbsWord x
+    iNumWord .signum x            = numSignumWord x
+    iNumWord .fromInteger n       = numFromIntegerWord n
 
     iNumDouble : Num Double
     iNumDouble .MinusOK _ _         = ⊤
@@ -110,15 +228,9 @@ module Instances where
     iNumDouble ._+_ x y             = primFloatPlus x y
     iNumDouble ._-_ x y             = primFloatMinus x y
     iNumDouble ._*_ x y             = primFloatTimes x y
-    iNumDouble .negate x            = primFloatNegate x
-    iNumDouble .abs x               = if x < 0.0 then primFloatNegate x
-                                      else if primFloatIsNegativeZero x then primFloatNegate x
-                                      else x
-    iNumDouble .signum x            = if primFloatIsNaN x then x
-                                      else case compare x 0.0 of λ where
-                                        LT → -1.0
-                                        EQ → x
-                                        GT → 1.0
+    iNumDouble .negate x            = negateDouble x
+    iNumDouble .abs x               = absDouble x
+    iNumDouble .signum x            = signumDouble x
     iNumDouble .fromInteger (pos    n) = fromNat n
     iNumDouble .fromInteger (negsuc n) = fromNeg (suc n)
 
@@ -126,14 +238,38 @@ open Instances public
 
 open DefaultMonoid
 
+-- ** MonoidSum and MonoidProduct method helpers
+-- These mirror the fields of 'MonoidSum' and 'MonoidProduct' so they can be
+-- tested independently of the primitive class instances.
+
+monoidSumMempty : ⦃ Num a ⦄ → a
+monoidSumMempty = fromInteger 0
+
+monoidSumAppend : ⦃ Num a ⦄ → a → a → a
+monoidSumAppend x y = x + y
+
+monoidSumConcat : ⦃ Num a ⦄ → List a → a
+monoidSumConcat [] = fromInteger 0
+monoidSumConcat (x ∷ xs) = x + monoidSumConcat xs
+
+monoidProductMempty : ⦃ Num a ⦄ → a
+monoidProductMempty = fromInteger 1
+
+monoidProductAppend : ⦃ Num a ⦄ → a → a → a
+monoidProductAppend x y = x * y
+
+monoidProductConcat : ⦃ Num a ⦄ → List a → a
+monoidProductConcat [] = fromInteger 1
+monoidProductConcat (x ∷ xs) = x * monoidProductConcat xs
+
 MonoidSum : ⦃ iNum : Num a ⦄ → Monoid a
 MonoidSum = record {DefaultMonoid (λ where
-  .mempty      → fromInteger 0
-  .super ._<>_ → _+_
+  .mempty      → monoidSumMempty
+  .super ._<>_ → monoidSumAppend
  )}
 
 MonoidProduct : ⦃ iNum : Num a ⦄ → Monoid a
 MonoidProduct = record {DefaultMonoid (λ where
-  .mempty      → fromInteger 1
-  .super ._<>_ → _*_
+  .mempty      → monoidProductMempty
+  .super ._<>_ → monoidProductAppend
  )}

@@ -1,28 +1,28 @@
-
 module Haskell.Prim.Integer where
 
 open import Haskell.Prim
 open import Haskell.Prim.Bool
 
-{-|
-This module contains functions that should not be used
-within code that is supposed to be translated to Haskell.
-Nevertheless, these functions must be accessible for
-proofs (within the standard library).
-Hence, these functions are not flagged as private but
-instead are collected in a dedicated module that is not
-opened by default.
--}
-module Internal where
-  negNat : Nat → Integer
-  negNat 0       = pos 0
-  negNat (suc n) = negsuc n
+-- Trusted primitive corresponding to Haskell's 'toInteger' from 'Nat'.
+integerFromNat : Nat → Integer
+integerFromNat n = pos n
 
-  subNat : Nat → Nat → Integer
-  subNat n       zero    = pos n
-  subNat zero    (suc m) = negsuc m
-  subNat (suc n) (suc m) = subNat n m
-open Internal
+-- Trusted primitive corresponding to Haskell's 'negate' on 'Integer'.
+integerNegate : Integer → Integer
+integerNegate (pos 0)       = integerFromNat 0
+integerNegate (pos (suc n)) = negsuc n
+integerNegate (negsuc n)    = integerFromNat (suc n)
+
+{-|
+The internal helpers 'negNat' and 'subNat' are defined using primitive Nat
+operations so that they can be copied verbatim by the conformance test
+generator.
+-}
+negNat : Nat → Integer
+negNat n = if eqNat n 0 then integerFromNat 0 else integerNegate (integerFromNat n)
+
+subNat : Nat → Nat → Integer
+subNat n m = if ltNat n m then negNat (monusNat m n) else integerFromNat (monusNat n m)
 
 --------------------------------------------------
 -- Literals
@@ -31,76 +31,117 @@ open Internal
 instance
   iNumberInteger : Number Integer
   iNumberInteger .Number.Constraint _ = ⊤
-  iNumberInteger .fromNat n = pos n
+  iNumberInteger .fromNat n = integerFromNat n
 
   iNegativeInteger : Negative Integer
   iNegativeInteger .Negative.Constraint _ = ⊤
   iNegativeInteger .fromNeg n = negNat n
 
+--------------------------------------------------
+-- Constraints
+
+@0 IsNonNegativeInteger : Integer → Type
+IsNonNegativeInteger (pos _)      = ⊤
+IsNonNegativeInteger n@(negsuc _) =
+  UnsatisfiedConstraint (primStringAppend (primShowInteger n) (" is negative"))
+
+-- | Convert a non-negative integer to a natural number.
+-- In compiled Haskell code this is rewritten to @fromInteger@.
+integerToNat : (x : Integer) → @0 ⦃ IsNonNegativeInteger x ⦄ → Nat
+integerToNat (pos n) = n
+integerToNat (negsuc _) ⦃ () ⦄
+
+--------------------------------------------------
+-- Decomposition helpers
+-- These helpers use constructor patterns in Agda, but are not copied into
+-- conformance modules; agda2hs compiles references to them specially.
+
+integerLt : Integer → Integer → Bool
+integerLt (pos    n) (pos    m) = ltNat n m
+integerLt (pos    n) (negsuc _) = False
+integerLt (negsuc n) (pos    _) = True
+integerLt (negsuc n) (negsuc m) = ltNat m n
+
+integerEq : Integer → Integer → Bool
+integerEq (pos n)    (pos m)    = eqNat n m
+integerEq (negsuc n) (negsuc m) = eqNat n m
+integerEq _          _          = False
+
+@0 absIsNonNegative : (x : Integer) → IsNonNegativeInteger (if integerLt x 0 then integerNegate x else x)
+absIsNonNegative (pos _)    = tt
+absIsNonNegative (negsuc _) = tt
+
+integerAbsToNat : Integer → Nat
+integerAbsToNat x = integerToNat (if integerLt x 0 then integerNegate x else x) ⦃ absIsNonNegative x ⦄
 
 --------------------------------------------------
 -- Arithmetic
 
 negateInteger : Integer → Integer
-negateInteger (pos 0)       = pos 0
-negateInteger (pos (suc n)) = negsuc n
-negateInteger (negsuc n)    = pos (suc n)
+negateInteger x =
+  if integerLt x 0
+  then integerFromNat (integerAbsToNat x)
+  else negNat (integerAbsToNat x)
 
 addInteger : Integer → Integer → Integer
-addInteger (pos    n) (pos    m) = pos (addNat n m)
-addInteger (pos    n) (negsuc m) = subNat n (suc m)
-addInteger (negsuc n) (pos    m) = subNat m (suc n)
-addInteger (negsuc n) (negsuc m) = negsuc (suc (addNat n m))
+addInteger x y =
+  if integerLt x 0
+  then if integerLt y 0
+       then integerNegate (integerFromNat (addNat (integerAbsToNat x) (integerAbsToNat y)))
+       else subNat (integerAbsToNat y) (integerAbsToNat x)
+  else if integerLt y 0
+       then subNat (integerAbsToNat x) (integerAbsToNat y)
+       else integerFromNat (addNat (integerAbsToNat x) (integerAbsToNat y))
 
 subInteger : Integer → Integer → Integer
 subInteger n m = addInteger n (negateInteger m)
 
 mulInteger : Integer → Integer → Integer
-mulInteger (pos    n) (pos    m) = pos (mulNat n m)
-mulInteger (pos    n) (negsuc m) = negNat (mulNat n (suc m))
-mulInteger (negsuc n) (pos    m) = negNat (mulNat (suc n) m)
-mulInteger (negsuc n) (negsuc m) = pos (mulNat (suc n) (suc m))
+mulInteger x y =
+  if integerLt x 0
+  then if integerLt y 0
+       then integerFromNat (mulNat (integerAbsToNat x) (integerAbsToNat y))
+       else negNat (mulNat (integerAbsToNat x) (integerAbsToNat y))
+  else if integerLt y 0
+       then negNat (mulNat (integerAbsToNat x) (integerAbsToNat y))
+       else integerFromNat (mulNat (integerAbsToNat x) (integerAbsToNat y))
 
 absInteger : Integer → Integer
-absInteger (pos    n) = pos n
-absInteger (negsuc n) = pos (suc n)
+absInteger x = integerFromNat (integerAbsToNat x)
 
 signInteger : Integer → Integer
-signInteger (pos 0)       = 0
-signInteger (pos (suc _)) = 1
-signInteger (negsuc _)    = -1
-
+signInteger x =
+  if integerLt x 0 then -1
+  else if integerEq x 0 then 0 else 1
 
 --------------------------------------------------
 -- Comparisons
 
 eqInteger : Integer → Integer → Bool
-eqInteger (pos n)    (pos m)    = eqNat n m
-eqInteger (negsuc n) (negsuc m) = eqNat n m
-eqInteger _          _          = False
+eqInteger x y =
+  if integerLt x 0
+  then if integerLt y 0
+       then eqNat (integerAbsToNat x) (integerAbsToNat y)
+       else False
+  else if integerLt y 0
+       then False
+       else eqNat (integerAbsToNat x) (integerAbsToNat y)
 
 ltInteger : Integer → Integer → Bool
-ltInteger (pos    n) (pos    m) = ltNat n m
-ltInteger (pos    n) (negsuc _) = False
-ltInteger (negsuc n) (pos    _) = True
-ltInteger (negsuc n) (negsuc m) = ltNat m n
+ltInteger x y =
+  if integerLt x 0
+  then if integerLt y 0
+       then ltNat (integerAbsToNat y) (integerAbsToNat x)
+       else True
+  else if integerLt y 0
+       then False
+       else ltNat (integerAbsToNat x) (integerAbsToNat y)
 
+isNegativeInteger : Integer → Bool
+isNegativeInteger x = ltInteger x 0
 
 --------------------------------------------------
 -- Show
 
 showInteger : Integer → List Char
 showInteger n = primStringToList (primShowInteger n)
-
-
---------------------------------------------------
--- Constraints
-
-isNegativeInteger : Integer → Bool
-isNegativeInteger (pos _)    = False
-isNegativeInteger (negsuc _) = True
-
-@0 IsNonNegativeInteger : Integer → Type
-IsNonNegativeInteger (pos _)      = ⊤
-IsNonNegativeInteger n@(negsuc _) =
-  UnsatisfiedConstraint (primStringAppend (primShowInteger n) (" is negative"))

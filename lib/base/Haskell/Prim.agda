@@ -21,6 +21,7 @@ open import Agda.Builtin.String     public renaming (String to AgdaString)
 open import Agda.Builtin.Word       public renaming (primWord64ToNat to w2n; primWord64FromNat to n2w)
 open import Agda.Builtin.Strict     public
 open import Agda.Builtin.List       public
+open import Agda.Builtin.Reflection renaming (bindTC to _>>=_; absurd to absurdP; Type to ReflType; abs to reflAbs)
 
 
 variable
@@ -32,7 +33,7 @@ variable
 --------------------------------------------------
 -- Functions
 
-id : ∀ {@0 ℓ} {@0 a : Type ℓ} → a → a
+id : ∀ {@0 ℓ} {a : Type ℓ} → a → a
 id x = x
 
 infixr 9 _∘_
@@ -40,15 +41,15 @@ _∘_ : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} 
     → (b → c) → (a → b) → a → c
 (f ∘ g) x = f (g x)
 
-flip : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+flip : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {a : Type ℓ₁} {b : Type ℓ₂} {c : Type ℓ₃}
      → (a → b → c) → b → a → c
 flip f x y = f y x
 
-const : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → a → b → a
+const : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂} → a → b → a
 const x _ = x
 
 infixr 0 _$_
-_$_ : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → (a → b) → a → b
+_$_ : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂} → (a → b) → a → b
 f $ x = f x
 
 
@@ -96,6 +97,30 @@ data ⊥ : Type where
 magic : {@0 A : Type ℓ} → ⊥ → A
 magic ()
 
+pattern vArg x = arg (arg-info visible (modality relevant quantity-ω)) x
+
+lengthList : List a → Nat
+lengthList [] = 0
+lengthList (_ ∷ xs) = suc (lengthList xs)
+
+refute : Nat → Term
+refute i = def (quote (_$_))
+  ( vArg (pat-lam (absurd-clause [] (vArg (absurdP 0) ∷ []) ∷ []) [])
+  ∷ vArg (var i []) ∷ [])
+
+tryRefute : Nat → Term → TC ⊤
+tryRefute 0 _ = typeError (strErr "No variable of empty type found in the context" ∷ [])
+tryRefute (suc n) hole = catchTC (unify hole (refute n)) (tryRefute n hole)
+
+absurd : Term → TC ⊤
+absurd hole = do
+  Γ ← getContext
+  tryRefute (lengthList Γ) hole
+
+-- | Throw an error with the given message.
+error : {@0 @(tactic absurd) i : ⊥} → List Char → a
+error {i = ()} err
+
 -- Principle of explosion
 exFalso : {x : Bool} → (x ≡ True) → (x ≡ False) → ⊥
 exFalso {False} () b
@@ -123,5 +148,5 @@ data NonEmpty {@0 ℓ} {a : Type ℓ} : List a → Type ℓ where
 
 data UnsatisfiedConstraint (err : AgdaString) : Type where
 
-it : ∀ {@0 ℓ} {@0 a : Type ℓ} → ⦃ a ⦄ → a
+it : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ a ⦄ → a
 it ⦃ x ⦄ = x

@@ -84,6 +84,33 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Bool.Bool.false"  `to` "False"        `importing` Nothing
   , "Agda.Builtin.Bool.Bool.true"   `to` "True"         `importing` Nothing
   , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
+  , "Haskell.Prim.Integer.integerToNat"
+                                    `to` "fromInteger"  `importing` Nothing
+  , "Haskell.Prim.Int.intToNat"     `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.intToWord"    `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.integerToInt" `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Integer.integerFromNat" `to` "toInteger" `importing` Nothing
+  , "Haskell.Prim.Integer.integerNegate" `to` "negate"    `importing` Nothing
+  , "Haskell.Prim.Integer.integerLt" `to` "_<_"          `importing` Nothing
+  , "Haskell.Prim.Integer.integerEq" `to` "_==_"         `importing` Nothing
+  , "Haskell.Prim.Int.intToInteger" `to` "toInteger"    `importing` Nothing
+  , "Haskell.Prim.Word.wordToInteger"
+                                    `to` "toInteger"    `importing` Nothing
+  , "Haskell.Prim.Word.integerToWord"
+                                    `to` "fromIntegral" `importing` Nothing
+  , "Agda.Builtin.Float.primFloatNegate"           `to` "negate"         `importing` Nothing
+  , "Agda.Builtin.Float.primFloatIsNaN"            `to` "isNaN"          `importing` Nothing
+  , "Agda.Builtin.Float.primFloatIsNegativeZero"   `to` "isNegativeZero" `importing` Nothing
+  , "Agda.Builtin.Float.primShowFloat"             `to` "show"           `importing` Nothing
+  , "Agda.Builtin.Int.primShowInteger"             `to` "show"           `importing` Nothing
+  , "Agda.Builtin.String.primStringToList"         `to` "id"             `importing` Nothing
+  , "Agda.Builtin.String.primStringFromList"       `to` "id"             `importing` Nothing
+  , "Agda.Builtin.String.primStringAppend"         `to` "_++_"           `importing` Nothing
+  , "Agda.Builtin.String.primStringEquality"       `to` "_==_"           `importing` Nothing
+  , "Agda.Builtin.String.primShowString"           `to` "show"           `importing` Nothing
+  , "Agda.Builtin.String.primShowChar"             `to` "show"           `importing` Nothing
+  , "Agda.Builtin.String.primShowNat"              `to` "show"           `importing` Nothing
+  , "Agda.Builtin.Word.primWord64ToNat"            `to` "fromIntegral"   `importing` Nothing
   , "Haskell.Prelude.Sized.until"   `to` "until"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing

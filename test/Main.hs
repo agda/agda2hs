@@ -10,6 +10,7 @@ import System.Directory
   ( createDirectoryIfMissing
   , doesDirectoryExist
   , doesFileExist
+  , findExecutable
   , getCurrentDirectory
   , getModificationTime
   , getTemporaryDirectory
@@ -28,7 +29,9 @@ import System.Process
   )
 import Test.Tasty (TestTree, defaultMain, testGroup)
 import Test.Tasty.Golden (goldenVsStringDiff)
-import Test.Tasty.HUnit (assertBool, testCase, (@?=))
+import Test.Tasty.HUnit (assertBool, assertFailure, testCase, (@?=))
+
+import ConformanceCopy (generateConformanceModule)
 
 -- | Convert a String to a lazy ByteString using UTF-8 encoding.
 stringToLBS :: String -> LBS.ByteString
@@ -62,6 +65,7 @@ main = do
   failTests <- discoverFailTests testDir buildDir
   warnTests <- discoverWarnTests testDir buildDir
   customTests <- discoverIncrementalTests testDir buildDir
+  conformanceTests <- discoverConformanceTests testDir buildDir
 
   -- Run tests
   defaultMain $ testGroup "agda2hs"
@@ -70,6 +74,7 @@ main = do
     , testGroup "Warn" warnTests
     , testGroup "Custom"
         [ testGroup "Incremental" customTests ]
+    , testGroup "Conformance" conformanceTests
     , testGroup "CLI" (cliTests testDir)
     ]
 
@@ -106,6 +111,22 @@ discoverWarnTests testDir buildDir =
 discoverIncrementalTests :: FilePath -> FilePath -> IO [TestTree]
 discoverIncrementalTests testDir buildDir =
   discoverTests testDir buildDir "Custom/Incremental" ".hs" SkipHelpers incrementalTest
+
+-- | Discover the conformance tests under the Conformance directory.
+-- A test is an @<Name>.copy@ file that has a matching @<Name>Driver.hs@.
+-- The @.copy@ file lists the library definitions to copy into an Agda module;
+-- that module is compiled with agda2hs and the driver compares the generated
+-- Haskell code against the real Haskell implementation using smallcheck.
+discoverConformanceTests :: FilePath -> FilePath -> IO [TestTree]
+discoverConformanceTests testDir buildDir = do
+  let dir = testDir </> "Conformance"
+      driverOf f = dropExtension f ++ "Driver.hs"
+  copyFiles <- findFilesWithExt ".copy" dir
+  testFiles <- filterM (doesFileExist . driverOf) copyFiles
+  sorted <- sortByModTime testFiles driverOf
+  forM sorted $ \copyFile -> do
+    let testName = dropExtension (makeRelative dir copyFile)
+    return $ conformanceTest testDir buildDir testName copyFile (driverOf copyFile)
 
 -- | Whether .agda files without a matching golden file are helper modules that
 -- are skipped, or tests for which a missing golden is an error.
@@ -152,14 +173,18 @@ sortByModTime files goldenPath = do
 
 -- | Find all .agda files recursively in a directory.
 findAgdaFiles :: FilePath -> IO [FilePath]
-findAgdaFiles dir = do
+findAgdaFiles = findFilesWithExt ".agda"
+
+-- | Find all files with the given extension recursively in a directory.
+findFilesWithExt :: String -> FilePath -> IO [FilePath]
+findFilesWithExt ext dir = do
   entries <- listDirectory dir
   let paths = map (dir </>) entries
   files <- filterM doesFileExist paths
   dirs <- filterM doesDirectoryExist paths
-  let agdaFiles = filter (".agda" `isSuffixOf`) files
-  subFiles <- concat <$> mapM findAgdaFiles dirs
-  return $ agdaFiles ++ subFiles
+  let matching = filter (ext `isSuffixOf`) files
+  subFiles <- concat <$> mapM (findFilesWithExt ext) dirs
+  return $ matching ++ subFiles
 
 -- | Create a test for a succeed case.
 -- Runs agda2hs on the .agda file, checks that it produces no warnings, compares
@@ -311,6 +336,100 @@ incrementalTest testDir buildDir testName agdaFile goldenFile =
           ExitFailure _ -> return $ stringToLBS $
             "agda2hs (incremental) failed:\n" ++ stdout2 ++ stderr2
           ExitSuccess   -> LBS.readFile generatedFile
+
+-- | Create a test for a conformance case.
+-- Generates an Agda module by copying the definitions listed in the .copy
+-- file from the library, runs agda2hs on it, then compiles and runs the
+-- matching @<Name>Driver.hs@, which checks the generated Haskell code against
+-- the real Haskell implementation using smallcheck.
+conformanceTest :: FilePath -> FilePath -> String -> FilePath -> FilePath -> TestTree
+conformanceTest testDir buildDir testName copyFile driverFile =
+  testCase testName $ do
+    let confDir = testDir </> "Conformance"
+        baseDir = testDir </> ".." </> "lib" </> "base"
+        moduleName = map (\c -> if c == '/' then '.' else c) testName
+        -- Output to build directory to avoid polluting source tree. Each test
+        -- gets its own directory so that tests which import each other do not
+        -- race on the generated .hs files when the suite runs in parallel.
+        outDir = buildDir </> "Conformance" </> testName
+        agdaFile = outDir </> moduleName ++ ".agda"
+
+    createDirectoryIfMissing True outDir
+
+    spec <- readFile copyFile
+    generated <- generateConformanceModule baseDir moduleName spec
+    source <- case generated of
+      Left err -> assertFailure ("copying definitions failed:\n" ++ err)
+      Right source -> return source
+    writeFile agdaFile source
+
+    (exitCode, stdout, stderr) <- runAgda2Hs confDir
+      [ "--sized-types", "--erasure", "--no-projection-like"
+      , agdaFile, "-o", outDir, "-v0", "-i" ++ confDir, "-i" ++ outDir
+      ]
+
+    case exitCode of
+      ExitFailure _ -> assertFailure $
+        "agda2hs failed:\n" ++ stdout ++ stderr ++
+        "\nGenerated Agda module:\n" ++ source
+      ExitSuccess -> do
+        let objDir = outDir </> "obj"
+            driverDir = takeDirectory driverFile
+        createDirectoryIfMissing True objDir
+        compiled <- compileConformanceDriver (testDir </> "..") outDir objDir driverDir driverFile
+        case compiled of
+          Left err -> assertFailure err
+          Right exe -> do
+            (runExit, runOut, runErr) <- readProcessWithExitCode exe [] ""
+            case runExit of
+              ExitSuccess -> return ()
+              ExitFailure _ -> assertFailure $
+                "Conformance test failed:\n" ++ runOut ++ runErr
+
+-- | Compile a conformance driver against the generated module.
+--
+-- We first try invoking @ghc@ directly with explicit package flags; this
+-- works in environments such as the Nix build, where the packages of the
+-- test suite are already exposed to @ghc@ via its package environment. In a
+-- plain Cabal checkout the packages live in the Cabal store, so we fall back
+-- to @cabal exec -- ghc@ to pick up the project's package environment.
+compileConformanceDriver :: FilePath -> FilePath -> FilePath -> FilePath -> FilePath -> IO (Either String FilePath)
+compileConformanceDriver projectDir outDir objDir driverDir driverFile = do
+  let exe = outDir </> "conformance-driver"
+      commonArgs =
+        [ "-O0"
+        , "-i" ++ outDir, "-i" ++ driverDir
+        , "-outputdir", objDir
+        , driverFile, "-o", exe
+        ]
+      packageArgs = concatMap (\p -> ["-package", p]) conformanceGhcPackages
+      directArgs = ["-package-env", "-", "-hide-all-packages"] ++ packageArgs ++ commonArgs
+  ghc <- findExecutable "ghc"
+  case ghc of
+    Nothing -> return (Left "ghc not found")
+    Just ghcPath -> do
+      (directExit, directOut, directErr) <-
+        readCreateProcessWithExitCode (proc ghcPath directArgs) ""
+      case directExit of
+        ExitSuccess -> return (Right exe)
+        ExitFailure _ -> do
+          cabal <- findExecutable "cabal"
+          case cabal of
+            Nothing -> return (Left $
+              "GHC compilation failed:\n" ++ directOut ++ directErr)
+            Just cabalPath -> do
+              (exitCode, out, err) <- readCreateProcessWithExitCode
+                ((proc cabalPath (["exec", "--", "ghc"] ++ commonArgs))
+                  { cwd = Just projectDir }) ""
+              return $ case exitCode of
+                ExitSuccess -> Right exe
+                ExitFailure _ -> Left $
+                  "GHC compilation failed:\n" ++ out ++ err
+
+-- | Packages exposed to GHC when compiling conformance drivers.
+conformanceGhcPackages :: [String]
+conformanceGhcPackages =
+  [ "base", "smallcheck", "tasty", "tasty-hunit", "tasty-smallcheck" ]
 
 -- | Tests for command-line behaviour that is not covered by golden tests.
 cliTests :: FilePath -> [TestTree]

@@ -1,0 +1,2 @@
+Haskell.Prim.RecNat: recNat
+Haskell.Prim.Integral: evenNat oddNat absPos evenInteger oddInteger even odd natToNum gcdNatGo gcdNat quotNat lcmNat gcd lcm powNat _^_ _^^_ fromIntegral realToFrac
