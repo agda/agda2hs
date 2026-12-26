@@ -56,7 +56,6 @@ isSpecialDef q = case prettyShow q of
   "Agda.Builtin.Word.primWord64FromNat" -> Just primWord64FromNat
   "Haskell.Prelude.RecNat.predNat"           -> Just predNat
   "Haskell.Control.Exception.runMayThrow" -> Just runMayThrow
-  "Agda.Builtin.Char.primCharToNat"       -> Just primCharToNat
   _                              -> Nothing
 
 
@@ -142,16 +141,6 @@ runMayThrow :: DefCompileRule
 runMayThrow ty args = compileArgs ty args >>= \case
   [x] -> return $ eApp (hsVar "return") [x]
   _   -> agda2hsError "runMayThrow must be applied to a single argument"
-
--- | Compile @primCharToNat@ to a conversion from 'Char' to 'Natural'.
--- Haskell's @fromEnum@ returns 'Int', not 'Natural', so insert @fromIntegral@.
-primCharToNat :: DefCompileRule
-primCharToNat ty args = compileArgs ty args >>= \case
-  [] -> return $ comp (hsVar "fromIntegral") (hsVar "fromEnum")
-  c : es -> return $ eApp (hsVar "fromIntegral") [eApp (hsVar "fromEnum") [c]] `eApp` es
-  where
-    comp f g = Hs.InfixApp () f (Hs.QVarOp () $ hsUnqualName "_._") g
-
 
 compileVar :: Int -> Type -> [Term] -> C (Hs.Exp ())
 compileVar i ty es = do

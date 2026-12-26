@@ -10,3 +10,4 @@ open import Agda.Primitive renaming (Set to Type)
 postulate
   toInteger    : ∀ {@0 ℓ} {a : Type ℓ} → a
   fromIntegral : ∀ {@0 ℓ} {a : Type ℓ} → a
+  fromEnum     : ∀ {@0 ℓ} {a : Type ℓ} → a

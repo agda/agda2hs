@@ -2,6 +2,7 @@
 module Haskell.Prelude.Enum where
 
 open import Haskell.Prim
+open import Haskell.Prelude.Char using (c2n)
 open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Ord hiding (module Instances)
 open import Haskell.Prelude.Num hiding (module Instances)
