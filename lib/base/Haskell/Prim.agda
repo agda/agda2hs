@@ -33,7 +33,7 @@ variable
 --------------------------------------------------
 -- Functions
 
-id : ∀ {@0 ℓ} {@0 a : Type ℓ} → a → a
+id : ∀ {@0 ℓ} {a : Type ℓ} → a → a
 id x = x
 
 infixr 9 _∘_
@@ -41,15 +41,15 @@ _∘_ : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} 
     → (b → c) → (a → b) → a → c
 (f ∘ g) x = f (g x)
 
-flip : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} {@0 c : Type ℓ₃}
+flip : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {a : Type ℓ₁} {b : Type ℓ₂} {c : Type ℓ₃}
      → (a → b → c) → b → a → c
 flip f x y = f y x
 
-const : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → a → b → a
+const : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂} → a → b → a
 const x _ = x
 
 infixr 0 _$_
-_$_ : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → (a → b) → a → b
+_$_ : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂} → (a → b) → a → b
 f $ x = f x
 
 
@@ -148,5 +148,5 @@ data NonEmpty {@0 ℓ} {a : Type ℓ} : List a → Type ℓ where
 
 data UnsatisfiedConstraint (err : AgdaString) : Type where
 
-it : ∀ {@0 ℓ} {@0 a : Type ℓ} → ⦃ a ⦄ → a
+it : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ a ⦄ → a
 it ⦃ x ⦄ = x
