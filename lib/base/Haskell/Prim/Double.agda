@@ -8,6 +8,10 @@ open import Haskell.Prim
 Double : Set
 Double = Float
 
+eqDouble : Double → Double → Bool
+eqDouble = primFloatEquality
+
+ltDouble : Double → Double → Bool
 ltDouble = primFloatLess
 
 instance

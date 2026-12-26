@@ -2,7 +2,6 @@ module Haskell.Prelude.Ord where
 
 open import Haskell.Prim
 open import Haskell.Prim.Eq
-open import Haskell.Prim.Eq.Instances
 open import Haskell.Prim.Semigroup hiding (module Instances)
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
@@ -15,6 +14,8 @@ open import Haskell.Prim.Either
 open import Haskell.Prim.Natural using (ltNat)
 open import Haskell.Prim.Char using (c2n)
 open import Haskell.Prim.Ord using (Ord; Ordering; LT; EQ; GT; module Ord) public
+
+open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Integer
 open import Haskell.Prelude.Monoid hiding (module Instances)
 
