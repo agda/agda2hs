@@ -12,6 +12,7 @@ open import Haskell.Prim.Int
 open import Haskell.Prim.Num hiding (module Instances)
 open import Haskell.Prim.Ord hiding (module Instances)
 open import Haskell.Prim.Real
+open import Haskell.Prim.String
 open import Haskell.Prim.Tuple
 open import Haskell.Prim.Word
 
@@ -44,6 +45,9 @@ instance
 
 --------------------------------------------------
 -- Numeric functions from the Haskell Prelude
+
+postulate
+  errorNegativeExponent : ⊥
 
 evenNat : Nat → Bool
 evenNat n = eqNat (mod n 2) 0
@@ -103,10 +107,8 @@ infixr 8 _^_
 infixr 8 _^^_
 
 _^_ : ⦃ Num a ⦄ → ⦃ Integral b ⦄ → a → b → a
-_^_ x n = case toInteger n of λ where
-  (pos m)    → powNat x m
-  (negsuc _) → fromInteger 0
-
+_^_ x n = if toInteger n < 0 then error {i = errorNegativeExponent} "Negative exponent"
+          else powNat x (absPos (toInteger n))
 
 _^^_ : ⦃ Fractional a ⦄ → ⦃ Integral b ⦄ → a → b → a
 _^^_ x n = if toInteger n < 0 then recip (powNat x (absPos (toInteger n)))
