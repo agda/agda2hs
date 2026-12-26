@@ -3,7 +3,7 @@ module Haskell.Prelude.Natural where
 open import Haskell.Prim
 open import Haskell.Prim.Bounded
 open import Haskell.Prim.Dec
-open import Haskell.Prim.Enum
+open import Haskell.Prim.Enum hiding (_<=_; _==_)
 open import Haskell.Prim.EqLaw
 open import Haskell.Prim.Integral
 open import Haskell.Prim.Maybe
