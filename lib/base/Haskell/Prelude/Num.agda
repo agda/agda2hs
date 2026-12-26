@@ -3,6 +3,9 @@
 module Haskell.Prelude.Num where
 
 open import Haskell.Prim
+open import Haskell.Prim.Double
+open import Haskell.Prim.String
+
 open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Ord hiding (module Instances)
 open import Haskell.Prelude.Semigroup hiding (module Instances)
@@ -10,8 +13,6 @@ open import Haskell.Prelude.Monoid hiding (module Instances)
 open import Haskell.Prelude.Word
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Integer
-open import Haskell.Prim.Double
-open import Haskell.Prim.String
 
 
 --------------------------------------------------------------------------------

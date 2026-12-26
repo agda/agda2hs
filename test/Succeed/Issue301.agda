@@ -1,7 +1,5 @@
 
 open import Haskell.Prelude
-open import Haskell.Prim.Monoid
-open import Haskell.Prim.Foldable
 
 data MyData (a : Type) : Type where
   Nuttin' : MyData a

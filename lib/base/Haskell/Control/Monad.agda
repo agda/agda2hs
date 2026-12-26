@@ -1,13 +1,14 @@
 module Haskell.Control.Monad where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Bool
-open import Haskell.Prelude.Int
-open import Haskell.Prelude.Tuple
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Alternative
 open import Haskell.Prim.Traversable
+
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Foldable
+
 open import Haskell.Data.Foldable using (sequenceA₋; foldlM)
 open import Haskell.Data.List using (unzip; zipWith)
 open import Haskell.Extra.Erase
@@ -34,6 +35,7 @@ open import Haskell.Prim.MonadPlus public
          iMonadPlusList; iMonadPlusMaybe; mplus; mzero;
          module DefaultMonadPlus; module MonadPlus)
 open import Haskell.Prim.Traversable public using (mapM; sequence)
+
 open import Haskell.Data.Traversable public using (forM)
 open import Haskell.Data.Foldable public using (mapM₋; forM₋; sequence₋; msum)
 open import Haskell.Data.Functor public using (void)

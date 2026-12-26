@@ -1,7 +1,6 @@
 module Haskell.Law.Applicative.FromMonad where
 
 open import Haskell.Prim
-
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Functor
 open import Haskell.Prim.Monad

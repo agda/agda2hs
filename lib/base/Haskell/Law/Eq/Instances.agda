@@ -4,9 +4,9 @@ open import Agda.Builtin.Char.Properties renaming (primCharToNatInjective to c2n
 open import Agda.Builtin.Word.Properties renaming (primWord64ToNatInjective to w2n-injective)
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Char using (c2n; c2n-correct)
 open import Haskell.Prelude.Eq
-
 open import Haskell.Prelude.Either using ( Either; Left; Right )
 open import Haskell.Prelude.Int    using ( Int; int64 )
 open import Haskell.Prelude.Maybe
@@ -15,10 +15,8 @@ open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Word   using ( Word )
 
 open import Haskell.Extra.Dec   using ( mapReflects )
-
 open import Haskell.Law.Eq.Def
 open import Haskell.Law.Equality
-
 open import Haskell.Law.Either
 open import Haskell.Law.Int
 open import Haskell.Law.Integer

@@ -2,15 +2,17 @@
 module Haskell.Prelude.Eq where
 
 open import Haskell.Prim
+open import Haskell.Prim.Double
+
 open import Haskell.Prelude.Bool
-open import Haskell.Data.Char
 open import Haskell.Prelude.Integer
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Word
-open import Haskell.Prim.Double
 open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Either
+
+open import Haskell.Data.Char
 
 
 --------------------------------------------------------------------------------

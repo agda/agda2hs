@@ -2,8 +2,9 @@
 module Haskell.Prim.Functor where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Either
 open import Haskell.Prim.IO
+
+open import Haskell.Prelude.Either
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Tuple

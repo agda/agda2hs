@@ -2,6 +2,7 @@
 module Haskell.Prelude.Word where
 
 open import Haskell.Prim
+
 import Haskell.Prelude.Primitive
 open import Haskell.Prelude.Integer
 

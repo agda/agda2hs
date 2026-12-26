@@ -3,19 +3,19 @@
 module Haskell.Prelude.Integral where
 
 open import Haskell.Prim
+open import Haskell.Prim.Fractional
+open import Haskell.Prim.Real
+open import Haskell.Prim.String
+
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Enum
 open import Haskell.Prelude.Eq hiding (module Instances)
-open import Haskell.Prim.Fractional
 open import Haskell.Prelude.Integer
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Num hiding (module Instances)
 open import Haskell.Prelude.Ord hiding (module Instances)
-open import Haskell.Prim.Real
-open import Haskell.Prim.String
 open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Word
-
 open Haskell.Prelude.Eq.Instances
 open Haskell.Prelude.Num.Instances
 open Haskell.Prelude.Ord.Instances

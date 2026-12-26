@@ -1,6 +1,7 @@
 module Haskell.Law.Ord.Ordering where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Ord
 
 open import Haskell.Law.Eq

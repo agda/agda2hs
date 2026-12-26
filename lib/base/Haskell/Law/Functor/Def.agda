@@ -1,9 +1,9 @@
 module Haskell.Law.Functor.Def where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Tuple
-
 open import Haskell.Prim.Functor
+
+open import Haskell.Prelude.Tuple
 
 record IsLawfulFunctor (F : Type → Type) ⦃ iFuncF : Functor F ⦄ : Type₁ where
   field

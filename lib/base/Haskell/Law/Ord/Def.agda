@@ -1,6 +1,7 @@
 module Haskell.Law.Ord.Def where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Ord
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Int
@@ -11,10 +12,9 @@ open import Haskell.Prelude.Monoid
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Either
-
 open import Haskell.Prelude.Eq
-open import Haskell.Law.Eq
 
+open import Haskell.Law.Eq
 open import Haskell.Law.Bool
 open import Haskell.Law.Equality
 

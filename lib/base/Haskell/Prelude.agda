@@ -19,8 +19,6 @@ open import Haskell.Prim                public
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Absurd public
   using (absurd)
-open import Haskell.Prelude.Bool public
-  using (_&&_; _||_; not; otherwise)
 open import Haskell.Prim.Bounded public
   using (Bounded; BoundedAbove; BoundedBelow; iBounded; iBoundedAboveBool;
          iBoundedAboveChar; iBoundedAboveInt; iBoundedAboveOrdering;
@@ -30,8 +28,6 @@ open import Haskell.Prim.Bounded public
          iBoundedBelowTuple₂; iBoundedBelowTuple₃; iBoundedBelowUnit;
          iBoundedBelowWord; maxBound; minBound; module Bounded;
          module BoundedAbove; module BoundedBelow)
-open import Haskell.Data.Char public
-  using (eqChar)
 open import Haskell.Prim.Double public
   using (Double; iNegativeDouble; iNumberDouble; primACos; primASin; primATan;
          primATan2; primCeiling; primCos; primExp; primFloatACos;
@@ -47,6 +43,12 @@ open import Haskell.Prim.Double public
          primFloatTimes; primFloatToRatio; primFloatToWord64; primFloor;
          primIntToFloat; primLog; primNatToFloat; primRatioToFloat; primRound;
          primShowFloat; primSin; primTan)
+open import Haskell.Prim.IO public
+  using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
+         print; putChar; putStr; putStrLn; readFile; writeFile)
+
+open import Haskell.Prelude.Bool public
+  using (_&&_; _||_; not; otherwise)
 open import Haskell.Prelude.Either public
   using (Either; Left; Right; either; testBool; module Either)
 open import Haskell.Prelude.Enum public
@@ -63,9 +65,6 @@ open import Haskell.Prelude.Integer public
   using (IsNonNegativeInteger; absInteger; addInteger; eqInteger;
          iNegativeInteger; iNumberInteger; isNegativeInteger; ltInteger;
          mulInteger; negateInteger; showInteger; signInteger; subInteger)
-open import Haskell.Prim.IO public
-  using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
-         print; putChar; putStr; putStrLn; readFile; writeFile)
 open import Haskell.Prelude.Maybe public
   using (Just; Maybe; Nothing; maybe; module Maybe)
 open import Haskell.Prelude.Tuple public
@@ -115,6 +114,9 @@ open import Haskell.Prelude.Monoid public
          iMonoidMaybe; iMonoidTuple₂; iMonoidTuple₃; iMonoidUnit; mappend;
          mconcat; mempty; module DefaultMonoid; module Monoid)
 
+open import Haskell.Data.Char public
+  using (eqChar)
+
 open import Haskell.Prim.Floating public
   using (_**_; Floating; acos; acosh; asin; asinh; atan; atanh; cos; cosh; exp;
          iFloatingDouble; log; logBase; pi; sin; sinh; sqrt; tan; tanh;
@@ -122,10 +124,6 @@ open import Haskell.Prim.Floating public
 open import Haskell.Prim.Fractional public
   using (_/_; Fractional; fromRational; iFractionalDouble; iFractionalRational;
          recip; module Fractional)
-open import Haskell.Prelude.Integral public
-  using (Integral; _^_; _^^_; div; divMod; even; fromIntegral; gcd; iIntegralInt;
-         iIntegralInteger; iIntegralNat; iIntegralWord; lcm; mod; odd; quot;
-         quotRem; realToFrac; rem; toInteger; module Integral)
 open import Haskell.Prim.Rational public
   using (_:%_; Ratio; Rational; denominator; numerator; module Ratio)
 open import Haskell.Prim.Real public
@@ -139,6 +137,11 @@ open import Haskell.Prim.RealFloat public
 open import Haskell.Prim.RealFrac public
   using (RealFrac; ceiling; floor; iRealFracDouble; iRealFracRational;
          properFraction; round; truncate; module RealFrac)
+
+open import Haskell.Prelude.Integral public
+  using (Integral; _^_; _^^_; div; divMod; even; fromIntegral; gcd; iIntegralInt;
+         iIntegralInteger; iIntegralNat; iIntegralWord; lcm; mod; odd; quot;
+         quotRem; realToFrac; rem; toInteger; module Integral)
 
 
 import Haskell.Data.Functor
@@ -404,6 +407,12 @@ IsJust (Just _) = ⊤
 -- Instance re-exports
 
 open Haskell.Prim.Bounded.Instances     public
+open Haskell.Prim.Functor.Instances     public
+open Haskell.Prim.Applicative.Instances public
+open Haskell.Prim.Monad.Instances       public
+open Haskell.Prim.MonadFail.Instances   public
+open Haskell.Prim.Traversable.Instances public
+
 open Haskell.Prelude.Enum.Instances        public
 open Haskell.Prelude.Eq.Instances          public
 open Haskell.Prelude.Ord.Instances         public
@@ -411,12 +420,7 @@ open Haskell.Prelude.Num.Instances         public
 open Haskell.Prelude.Show.Instances        public
 open Haskell.Prelude.Semigroup.Instances   public
 open Haskell.Prelude.Monoid.Instances      public
-open Haskell.Prim.Functor.Instances     public
-open Haskell.Prim.Applicative.Instances public
-open Haskell.Prim.Monad.Instances       public
-open Haskell.Prim.MonadFail.Instances   public
 open Haskell.Prelude.Foldable.Instances    public
-open Haskell.Prim.Traversable.Instances public
 
 -------------------------------------------------
 

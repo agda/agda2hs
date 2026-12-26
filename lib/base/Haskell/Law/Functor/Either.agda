@@ -1,9 +1,9 @@
 module Haskell.Law.Functor.Either where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Either
-
 open import Haskell.Prim.Functor
+
+open import Haskell.Prelude.Either
 
 open import Haskell.Law.Functor.Def
 

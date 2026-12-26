@@ -1,9 +1,9 @@
 module Haskell.Law.Functor.List where
 
 open import Haskell.Prim
-open import Haskell.Prelude.List
-
 open import Haskell.Prim.Functor
+
+open import Haskell.Prelude.List
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Functor.Def

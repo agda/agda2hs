@@ -1,11 +1,12 @@
 module Haskell.Prelude.RecNat where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Eq hiding (module Instances)
-open Haskell.Prelude.Eq.Instances
 open import Haskell.Prim.Dec
 open import Haskell.Prim.Refinement
 open import Haskell.Prim.EqLaw
+
+open import Haskell.Prelude.Eq hiding (module Instances)
+open Haskell.Prelude.Eq.Instances
 
 private
   absurd0 : {@0 A : Type} → @0 ⊥ → A

@@ -1,13 +1,13 @@
 module Haskell.Law.Num.Word where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Num
 open import Haskell.Prelude.Word
 
 open import Haskell.Law.Equality
 open import Haskell.Law.Function
 open import Haskell.Law.Nat
-
 open import Haskell.Law.Num.Def
 open import Haskell.Law.Num.Nat
 

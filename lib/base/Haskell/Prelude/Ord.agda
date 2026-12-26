@@ -2,6 +2,8 @@
 module Haskell.Prelude.Ord where
 
 open import Haskell.Prim
+open import Haskell.Prim.Double
+
 open import Haskell.Prelude.Char using (c2n)
 open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Semigroup hiding (module Instances)
@@ -10,7 +12,6 @@ open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Word
 open import Haskell.Prelude.Integer
-open import Haskell.Prim.Double
 open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe

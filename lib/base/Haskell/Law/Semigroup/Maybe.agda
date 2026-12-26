@@ -1,8 +1,8 @@
 module Haskell.Law.Semigroup.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Maybe
 
+open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Semigroup
 
 open import Haskell.Law.Equality

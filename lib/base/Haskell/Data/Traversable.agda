@@ -1,10 +1,11 @@
 module Haskell.Data.Traversable where
 
 open import Haskell.Prim hiding (s)
-open import Haskell.Prelude.Tuple
 open import Haskell.Prim.Functor
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Monad
+
+open import Haskell.Prelude.Tuple
 
 open import Haskell.Prim.Traversable public
   using (DefaultTraversable; Traversable;

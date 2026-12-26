@@ -1,7 +1,7 @@
 module Haskell.Prelude.Integer where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Bool
+
 
 -- Trusted primitive corresponding to Haskell's 'toInteger' from 'Nat'.
 integerFromNat : Nat → Integer
