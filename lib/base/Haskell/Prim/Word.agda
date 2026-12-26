@@ -11,10 +11,9 @@ open Agda.Builtin.Word public using (Word)
 --------------------------------------------------
 -- Literals
 
-module WordInternal where
-  2⁶⁴ : Nat
-  2⁶⁴ = 18446744073709551616
-open WordInternal
+2⁶⁴ : Nat
+2⁶⁴ = 18446744073709551616
+{-# COMPILE AGDA2HS 2⁶⁴ inline #-}
 
 instance
   iNumberWord : Number Word
@@ -47,8 +46,10 @@ showWord : Word → List Char
 showWord a = primStringToList (primShowNat (w2n a))
 
 integerToWord : Integer → Word
-integerToWord (pos n)    = n2w n
-integerToWord (negsuc n) = negateWord (n2w (suc n))
+integerToWord x =
+  if integerLt x 0
+  then negateWord (n2w (integerAbsToNat x))
+  else n2w (integerAbsToNat x)
 
 wordToInteger : Word → Integer
-wordToInteger n = pos (w2n n)
+wordToInteger n = integerFromNat (w2n n)
