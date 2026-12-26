@@ -1,8 +1,8 @@
 module Haskell.Law.Monoid.List where
 
 open import Haskell.Prim
-open import Haskell.Prelude.List
 
+open import Haskell.Prelude.List
 open import Haskell.Prelude.Monoid
 
 open import Haskell.Law.List

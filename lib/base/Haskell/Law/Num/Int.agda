@@ -1,6 +1,7 @@
 module Haskell.Law.Num.Int where
 
 open import Haskell.Prim using (refl; tt)
+
 open import Haskell.Prelude.Num
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Word

@@ -1,6 +1,7 @@
 module Haskell.Law.Num.Def where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Num
 open import Haskell.Prelude.Integer
 

@@ -1,6 +1,7 @@
 module Haskell.Control.Arrow where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Tuple
 
 first : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {a : Type ℓ₁} {b : Type ℓ₂} {c : Type ℓ₃}

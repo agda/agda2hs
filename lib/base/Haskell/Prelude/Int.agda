@@ -6,10 +6,10 @@
 module Haskell.Prelude.Int where
 
 open import Haskell.Prim
+
 import Haskell.Prelude.Primitive
 open import Haskell.Prelude.Word
 open import Haskell.Prelude.Integer
-open import Haskell.Prelude.Bool
 
 
 --------------------------------------------------

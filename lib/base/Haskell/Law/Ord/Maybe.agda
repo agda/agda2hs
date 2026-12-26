@@ -1,6 +1,7 @@
 module Haskell.Law.Ord.Maybe where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Eq
 open import Haskell.Prelude.Maybe

@@ -1,7 +1,7 @@
 module TypeOperators where
 
 open import Haskell.Prim using (Type)
-open import Haskell.Prim.Either
+open import Haskell.Prelude.Either
 
 open import Agda.Builtin.Nat
 open import Agda.Builtin.Bool

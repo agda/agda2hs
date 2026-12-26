@@ -1,8 +1,8 @@
 module Haskell.Law.Monoid.Def where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Tuple
 
+open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Foldable
 open import Haskell.Prelude.Semigroup
 open import Haskell.Prelude.Monoid

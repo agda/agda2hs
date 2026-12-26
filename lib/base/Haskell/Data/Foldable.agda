@@ -1,15 +1,16 @@
 module Haskell.Data.Foldable where
 
 open import Haskell.Prim
+open import Haskell.Prim.Applicative
+open import Haskell.Prim.Alternative
+open import Haskell.Prim.Monad
+open import Haskell.Prim.MonadPlus
+
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Eq
 open import Haskell.Prelude.Ord
 open import Haskell.Prelude.Monoid
-open import Haskell.Prim.Applicative
-open import Haskell.Prim.Alternative
-open import Haskell.Prim.Monad
-open import Haskell.Prim.MonadPlus
 
 open import Haskell.Prelude.Foldable public
   using (DefaultFoldable; Foldable; elem; fold; foldMap; foldMap'; foldl;

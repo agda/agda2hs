@@ -1,15 +1,17 @@
 module Haskell.Data.List where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Tuple
-open import Haskell.Control.Arrow
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Eq
 open import Haskell.Prelude.Ord
 open import Haskell.Prelude.Num
 open import Haskell.Prelude.RecNat using (recNat)
+
+open import Haskell.Control.Arrow
 
 open import Haskell.Prelude.List public
   using (_++_; head; init; last; lengthNat; map; tail)

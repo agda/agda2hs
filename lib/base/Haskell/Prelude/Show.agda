@@ -2,13 +2,13 @@
 module Haskell.Prelude.Show where
 
 open import Haskell.Prim
+open import Haskell.Prim.String
+open import Haskell.Prim.Double
+
 open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Ord hiding (module Instances)
-open import Haskell.Prelude.Foldable hiding (module Instances)
-open import Haskell.Prim.String
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Word
-open import Haskell.Prim.Double
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Either

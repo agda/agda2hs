@@ -1,12 +1,11 @@
 module Haskell.Law.Monad.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Maybe
-
 open import Haskell.Prim.Monad
 
-open import Haskell.Law.Monad.Def
+open import Haskell.Prelude.Maybe
 
+open import Haskell.Law.Monad.Def
 open import Haskell.Law.Applicative.Maybe
 
 instance

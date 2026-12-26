@@ -3,6 +3,7 @@ module Haskell.Prelude.Char where
 open import Agda.Builtin.Char using (Char; primCharToNat)
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Int using (Int; int64; primIntToNat)
 import Haskell.Prelude.Primitive
 

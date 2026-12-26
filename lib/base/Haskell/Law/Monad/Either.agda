@@ -1,12 +1,11 @@
 module Haskell.Law.Monad.Either where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Either
-
 open import Haskell.Prim.Monad
 
-open import Haskell.Law.Monad.Def
+open import Haskell.Prelude.Either
 
+open import Haskell.Law.Monad.Def
 open import Haskell.Law.Applicative.Either
 
 instance

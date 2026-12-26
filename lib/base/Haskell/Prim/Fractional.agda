@@ -4,8 +4,9 @@ module Haskell.Prim.Fractional where
 
 open import Haskell.Prim
 open import Haskell.Prim.Double
-open import Haskell.Prelude.Num
 open import Haskell.Prim.Rational
+
+open import Haskell.Prelude.Num
 
 --------------------------------------------------
 -- Fractional

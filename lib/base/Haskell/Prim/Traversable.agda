@@ -4,6 +4,7 @@ open import Haskell.Prim
 open import Haskell.Prim.Functor hiding (module Instances)
 open import Haskell.Prim.Applicative hiding (module Instances)
 open import Haskell.Prim.Monad hiding (module Instances)
+
 open import Haskell.Prelude.Foldable hiding (module Instances)
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe

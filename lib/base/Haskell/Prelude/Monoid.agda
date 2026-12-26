@@ -1,6 +1,7 @@
 module Haskell.Prelude.Monoid where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.Semigroup hiding (module Instances)
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.List

@@ -4,6 +4,7 @@ open import Haskell.Prim
 open import Haskell.Prim.Alternative hiding (module Instances)
 open import Haskell.Prim.Monad hiding (module Instances)
 open import Haskell.Prim.IO
+
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
 

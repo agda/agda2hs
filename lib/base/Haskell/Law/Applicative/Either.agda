@@ -1,12 +1,11 @@
 module Haskell.Law.Applicative.Either where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Either
-
 open import Haskell.Prim.Applicative
 
-open import Haskell.Law.Applicative.Def
+open import Haskell.Prelude.Either
 
+open import Haskell.Law.Applicative.Def
 open import Haskell.Law.Functor.Either
 
 instance

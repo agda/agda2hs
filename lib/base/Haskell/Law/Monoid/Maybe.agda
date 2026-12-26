@@ -1,8 +1,8 @@
 module Haskell.Law.Monoid.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prelude.Maybe
 
+open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Monoid
 
 open import Haskell.Law.Monoid.Def
