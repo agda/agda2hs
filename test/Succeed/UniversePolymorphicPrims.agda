@@ -4,7 +4,6 @@ module UniversePolymorphicPrims where
 
 open import Haskell.Prelude hiding (head; last; tail; init; NonEmpty)
 open import Haskell.Prim using (the; magic; All; Any; NonEmpty; it; ⊥)
-open import Haskell.Prim.Natural
 open import Haskell.Prelude.List using (head; last; tail; init)
 open import Haskell.Control.Arrow using (first; second; _***_)
 open import Haskell.Prim.Strict

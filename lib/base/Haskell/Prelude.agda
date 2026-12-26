@@ -30,6 +30,8 @@ open import Haskell.Prim.Bounded public
          iBoundedBelowTuple₂; iBoundedBelowTuple₃; iBoundedBelowUnit;
          iBoundedBelowWord; maxBound; minBound; module Bounded;
          module BoundedAbove; module BoundedBelow)
+open import Haskell.Data.Char public
+  using (eqChar)
 open import Haskell.Prim.Double public
   using (Double; iNegativeDouble; iNumberDouble; primACos; primASin; primATan;
          primATan2; primCeiling; primCos; primExp; primFloatACos;
@@ -119,9 +121,6 @@ open import Haskell.Prelude.Monoid public
 open import Haskell.Prelude.Natural public
   using (iBoundedBelowNat; iEnumNat; iEqNat; iIntegralNat; iNumNat;
          iOrdFromLessThanNat; iOrdNat; iRealNat; iShowNat; iShow₂Nat)
-
-open import Haskell.Data.Char public
-  using (eqChar)
 
 open import Haskell.Prim.Floating public
   using (_**_; Floating; acos; acosh; asin; asinh; atan; atanh; cos; cosh; exp;

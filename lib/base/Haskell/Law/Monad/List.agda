@@ -7,6 +7,7 @@ open import Haskell.Prelude.List
 
 open import Haskell.Law.Monad.Def
 open import Haskell.Law.List
+
 open import Haskell.Law.Applicative.List
 
 instance

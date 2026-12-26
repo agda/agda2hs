@@ -2,13 +2,12 @@
 module Haskell.Prim.Show where
 
 open import Haskell.Prim
-open import Haskell.Prim.String
-open import Haskell.Prim.Double
-
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.String
 open import Haskell.Prim.List
 open import Haskell.Prim.Word
+open import Haskell.Prim.Double
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Tuple
 open import Haskell.Prim.Either

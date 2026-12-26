@@ -10,6 +10,7 @@ module Haskell.Prim where
 open import Agda.Primitive          public renaming (Set to Type)
 open import Agda.Builtin.Bool       public renaming (true to True; false to False)
 open import Agda.Builtin.Int        public renaming (Int to Integer)
+open import Agda.Builtin.Nat        using (Nat; zero; suc)
 open import Agda.Builtin.Char       public hiding (primCharToNat)
 open import Agda.Builtin.Unit       public
 open import Agda.Builtin.Equality   public
@@ -20,7 +21,6 @@ open import Agda.Builtin.String     public renaming (String to AgdaString)
 open import Agda.Builtin.Word       public renaming (primWord64ToNat to w2n; primWord64FromNat to n2w)
 open import Agda.Builtin.Strict     public
 open import Agda.Builtin.List       public
-open import Agda.Builtin.Nat        using (Nat; zero; suc)
 open import Agda.Builtin.Reflection renaming (bindTC to _>>=_; absurd to absurdP; Type to ReflType; abs to reflAbs)
 
 

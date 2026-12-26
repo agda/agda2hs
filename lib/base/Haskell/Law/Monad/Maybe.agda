@@ -6,6 +6,7 @@ open import Haskell.Prim.Monad
 open import Haskell.Prelude.Maybe
 
 open import Haskell.Law.Monad.Def
+
 open import Haskell.Law.Applicative.Maybe
 
 instance

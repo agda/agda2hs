@@ -5,7 +5,6 @@ module Haskell.Prelude.Sized where
 open import Haskell.Prim.Thunk public
 
 open import Haskell.Prelude public
-
 open import Haskell.Extra.Delay public
 
 delayUntil : ∀ {@0 i} → (p : a → Bool) → (f : a → a) → (x : a) → Delay a i

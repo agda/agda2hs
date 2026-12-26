@@ -1,9 +1,8 @@
 module Haskell.Prim.IO where
 
 open import Haskell.Prim
-open import Haskell.Prim.String
-
 open import Haskell.Prim.Show
+open import Haskell.Prim.String
 
 
 postulate IO : ∀ {@0 ℓ} → Type ℓ → Type ℓ

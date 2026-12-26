@@ -3,9 +3,8 @@ module Haskell.Prim.MonadFail where
 open import Haskell.Prim
 open import Haskell.Prim.Monad hiding (module Instances)
 open import Haskell.Prim.String
-open import Haskell.Prim.IO
-
 open import Haskell.Prim.Maybe
+open import Haskell.Prim.IO
 
 
 --------------------------------------------------------------------------------

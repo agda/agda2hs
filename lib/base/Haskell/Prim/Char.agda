@@ -1,11 +1,12 @@
 module Haskell.Prim.Char where
 
-open import Agda.Builtin.Char using (Char; primCharToNat)
-
 open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Int using (2⁶³; Int; int64; IsNonNegativeInt; isNegativeInt; maxIntNat; unsafeIntToNat)
 open import Haskell.Prim.Word using (2⁶⁴; w2n-n2w)
+
+import Agda.Builtin.Char
+open Agda.Builtin.Char using (Char; primCharToNat)
 
 -- | Trusted primitive corresponding to Haskell's 'fromEnum' on 'Char'.
 -- The Agda implementation uses the builtin 'primCharToNat' together with

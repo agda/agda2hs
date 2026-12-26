@@ -4,8 +4,6 @@ module Haskell.Prim.Ord where
 open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Char using (c2n)
-open import Haskell.Prim.Double
-
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Eq.Instances
 open import Haskell.Prim.Semigroup hiding (module Instances)
@@ -14,6 +12,7 @@ open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
 open import Haskell.Prim.Word
 open import Haskell.Prim.Integer
+open import Haskell.Prim.Double
 open import Haskell.Prim.Tuple
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe

@@ -17,6 +17,7 @@ open import Haskell.Prelude.Either
 open import Haskell.Prelude.Eq
 
 open import Haskell.Law.Eq
+
 open import Haskell.Law.Bool
 open import Haskell.Law.Equality
 

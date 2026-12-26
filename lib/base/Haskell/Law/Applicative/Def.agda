@@ -2,6 +2,7 @@ module Haskell.Law.Applicative.Def where
 
 open import Haskell.Prim
 open import Haskell.Prim.Functor
+
 open import Haskell.Prim.Applicative
 
 open import Haskell.Prelude.Monoid

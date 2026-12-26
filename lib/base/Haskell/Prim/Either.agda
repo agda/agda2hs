@@ -2,7 +2,6 @@ module Haskell.Prim.Either where
 
 open import Haskell.Prim
 
-
 --------------------------------------------------
 -- Either
 

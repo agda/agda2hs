@@ -5,7 +5,6 @@ open import Haskell.Prim.Natural
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.String
 
-
 -- Trusted primitive corresponding to Haskell's 'toInteger' from 'Nat'.
 integerFromNat : Nat → Integer
 integerFromNat n = pos n

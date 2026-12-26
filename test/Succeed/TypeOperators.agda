@@ -1,7 +1,6 @@
 module TypeOperators where
 
 open import Haskell.Prim using (Type)
-open import Haskell.Prim.Natural
 open import Haskell.Prelude.Either
 
 open import Agda.Builtin.Nat

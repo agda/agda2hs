@@ -6,6 +6,7 @@ open import Haskell.Prim.Applicative
 open import Haskell.Prelude.Either
 
 open import Haskell.Law.Applicative.Def
+
 open import Haskell.Law.Functor.Either
 
 instance

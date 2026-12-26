@@ -2,7 +2,6 @@ module Haskell.Law.Function where
 
 open import Haskell.Prim
 open import Haskell.Prim.Natural
-
 open import Haskell.Law.Equality
 
 

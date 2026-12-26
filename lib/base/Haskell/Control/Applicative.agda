@@ -1,7 +1,6 @@
 module Haskell.Control.Applicative where
 
 open import Haskell.Prim
-
 open import Haskell.Prelude.Maybe
 
 open import Haskell.Prim.Applicative public

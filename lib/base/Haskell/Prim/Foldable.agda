@@ -1,7 +1,6 @@
 module Haskell.Prim.Foldable where
 
 open import Haskell.Prim
-
 open import Haskell.Prim.Num hiding (abs; module Instances)
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Ord hiding (module Instances)

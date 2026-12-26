@@ -1,13 +1,12 @@
 module Haskell.Law.List where
 
+open import Haskell.Law.Equality
 open import Haskell.Prim
 open import Haskell.Prim.Natural renaming (addNat to _+ₙ_)
 open import Haskell.Prim.Applicative
 
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Foldable
-
-open import Haskell.Law.Equality
 open import Haskell.Data.Foldable
 
 

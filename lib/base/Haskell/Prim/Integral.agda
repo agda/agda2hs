@@ -3,7 +3,6 @@ module Haskell.Prim.Integral where
 open import Haskell.Prim
 open import Haskell.Prim.Enum
 open import Haskell.Prim.Real
-
 open import Haskell.Prim.Tuple
 
 --------------------------------------------------

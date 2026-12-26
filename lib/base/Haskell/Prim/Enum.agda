@@ -2,14 +2,13 @@ module Haskell.Prim.Enum where
 
 open import Haskell.Prim
 open import Haskell.Prim using (errorEnumBounds) public
-open import Haskell.Prim.Bounded
-
-open import Haskell.Prim.Bool
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Eq.Instances
+open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.Bounded
+open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
 open import Haskell.Prim.Maybe
-open import Haskell.Prim.Ord hiding (module Instances)
 
 
 --------------------------------------------------------------------------------

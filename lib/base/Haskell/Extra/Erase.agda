@@ -7,7 +7,6 @@ module Haskell.Extra.Erase where
   open import Haskell.Prim
 
   open import Haskell.Prelude.List
-
   open import Haskell.Extra.Refinement
   open import Haskell.Law.Equality
 

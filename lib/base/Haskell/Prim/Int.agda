@@ -8,7 +8,6 @@ module Haskell.Prim.Int where
 open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Word
-
 open import Haskell.Prim.Integer using (integerFromNat; integerNegate; integerLt; integerAbsToNat; showInteger)
 
 

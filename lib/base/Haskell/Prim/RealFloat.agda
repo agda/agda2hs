@@ -5,9 +5,8 @@ module Haskell.Prim.RealFloat where
 open import Haskell.Prim
 open import Haskell.Prim.Double
 open import Haskell.Prim.Floating
-open import Haskell.Prim.RealFrac
-
 open import Haskell.Prim.Int
+open import Haskell.Prim.RealFrac
 open import Haskell.Prim.Tuple
 
 --------------------------------------------------

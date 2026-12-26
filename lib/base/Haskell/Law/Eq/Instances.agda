@@ -16,8 +16,10 @@ open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Word   using ( Word )
 
 open import Haskell.Extra.Dec   using ( mapReflects )
+
 open import Haskell.Law.Eq.Def
 open import Haskell.Law.Equality
+
 open import Haskell.Law.Either
 open import Haskell.Law.Int
 open import Haskell.Law.Integer
