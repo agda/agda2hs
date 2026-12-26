@@ -102,6 +102,16 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Float.primFloatNegate"           `to` "negate"         `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNaN"            `to` "isNaN"          `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNegativeZero"   `to` "isNegativeZero" `importing` Nothing
+  , "Agda.Builtin.Float.primShowFloat"             `to` "show"           `importing` Nothing
+  , "Agda.Builtin.Int.primShowInteger"             `to` "show"           `importing` Nothing
+  , "Agda.Builtin.String.primStringToList"         `to` "id"             `importing` Nothing
+  , "Agda.Builtin.String.primStringFromList"       `to` "id"             `importing` Nothing
+  , "Agda.Builtin.String.primStringAppend"         `to` "_++_"           `importing` Nothing
+  , "Agda.Builtin.String.primStringEquality"       `to` "_==_"           `importing` Nothing
+  , "Agda.Builtin.String.primShowString"           `to` "show"           `importing` Nothing
+  , "Agda.Builtin.String.primShowChar"             `to` "show"           `importing` Nothing
+  , "Agda.Builtin.String.primShowNat"              `to` "show"           `importing` Nothing
+  , "Agda.Builtin.Word.primWord64ToNat"            `to` "fromIntegral"   `importing` Nothing
   , "Haskell.Prelude.Sized.until"   `to` "until"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing
