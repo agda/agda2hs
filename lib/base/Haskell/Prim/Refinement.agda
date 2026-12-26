@@ -1,7 +1,7 @@
 module Haskell.Prim.Refinement where
 
 open import Haskell.Prim
-open import Haskell.Prim.Maybe
+open import Haskell.Prelude.Maybe
 
 record ∃ (a : Type ℓ) (@0 P : a → Type ℓ′) : Type (ℓ ⊔ ℓ′) where
   constructor _⟨⟩

@@ -1,7 +1,7 @@
 module Haskell.Law.Applicative.List where
 
 open import Haskell.Prim
-open import Haskell.Prim.List
+open import Haskell.Prelude.List
 
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Functor

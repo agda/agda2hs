@@ -2,12 +2,12 @@
 module Haskell.Prim.Bounded where
 
 open import Haskell.Prim
-open import Haskell.Prim.Eq hiding (module Instances)
-open import Haskell.Prim.Ord hiding (module Instances)
-open import Haskell.Prim.Int
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Tuple
-open import Haskell.Prim.Word
+open import Haskell.Prelude.Eq hiding (module Instances)
+open import Haskell.Prelude.Ord hiding (module Instances)
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Word
 
 
 -- Numeric constants rather than projection of 'BoundedBelow'/'BoundedAbove',

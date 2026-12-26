@@ -1,18 +1,18 @@
 module Haskell.Law.Ord.Def where
 
 open import Haskell.Prim
-open import Haskell.Prim.Ord
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Int
-open import Haskell.Prim.Word
-open import Haskell.Prim.Integer
-open import Haskell.Prim.Tuple
-open import Haskell.Prim.Monoid
-open import Haskell.Prim.List
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Either
+open import Haskell.Prelude.Ord
+open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Word
+open import Haskell.Prelude.Integer
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Monoid
+open import Haskell.Prelude.List
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Either
 
-open import Haskell.Prim.Eq
+open import Haskell.Prelude.Eq
 open import Haskell.Law.Eq
 
 open import Haskell.Law.Bool

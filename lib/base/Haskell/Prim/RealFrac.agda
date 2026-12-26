@@ -5,10 +5,10 @@ module Haskell.Prim.RealFrac where
 open import Haskell.Prim
 open import Haskell.Prim.Double
 open import Haskell.Prim.Fractional
-open import Haskell.Prim.Integral
+open import Haskell.Prelude.Integral
 open import Haskell.Prim.Rational
 open import Haskell.Prim.Real
-open import Haskell.Prim.Tuple
+open import Haskell.Prelude.Tuple
 
 --------------------------------------------------
 -- RealFrac

@@ -1,7 +1,7 @@
 module Haskell.Law.Nat where
 
 open import Haskell.Prim
-open import Haskell.Prim.Num
+open import Haskell.Prelude.Num
 
 open import Haskell.Law.Equality
 open import Haskell.Prim.Nat public using (suc-injective)

@@ -1,7 +1,7 @@
 module Haskell.Control.Applicative where
 
 open import Haskell.Prim
-open import Haskell.Prim.Maybe
+open import Haskell.Prelude.Maybe
 
 open import Haskell.Prim.Applicative public
   using (_*>_; _<*_; _<*>_; Applicative; ApplicativeFrom<*>;

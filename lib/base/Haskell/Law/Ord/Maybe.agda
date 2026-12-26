@@ -1,10 +1,10 @@
 module Haskell.Law.Ord.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Eq
-open import Haskell.Prim.Maybe
-open import Haskell.Prim.Ord
+open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Eq
+open import Haskell.Prelude.Maybe
+open import Haskell.Prelude.Ord
 
 open import Haskell.Law.Bool
 open import Haskell.Law.Eq
