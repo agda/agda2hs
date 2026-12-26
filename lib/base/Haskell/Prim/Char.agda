@@ -3,6 +3,7 @@ module Haskell.Prim.Char where
 open import Agda.Builtin.Char using (Char; primCharToNat)
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 open import Haskell.Prim.Int using (Int; int64; IsNonNegativeInt; intToNat)
 
 -- | Trusted primitive corresponding to Haskell's 'fromEnum' on 'Char'.

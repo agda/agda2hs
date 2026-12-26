@@ -3,7 +3,7 @@ module Haskell.Prim.IO where
 open import Haskell.Prim
 open import Haskell.Prim.String
 
-open import Haskell.Prelude.Show
+open import Haskell.Prim.Show
 
 
 postulate IO : ∀ {@0 ℓ} → Type ℓ → Type ℓ

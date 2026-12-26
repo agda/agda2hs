@@ -1,17 +1,15 @@
 module Haskell.Prim.Enum where
 
 open import Haskell.Prim
+open import Haskell.Prim using (errorEnumBounds) public
 open import Haskell.Prim.Bounded
 
-open import Haskell.Prelude.Bool
-open import Haskell.Prelude.Eq hiding (module Instances)
-open import Haskell.Prelude.Int
-open import Haskell.Prelude.Maybe
-open import Haskell.Prelude.Ord hiding (module Instances)
-
-
-postulate
-  errorEnumBounds : ⊥
+open import Haskell.Prim.Bool
+open import Haskell.Prim.Eq
+open import Haskell.Prim.Eq.Instances
+open import Haskell.Prim.Int
+open import Haskell.Prim.Maybe
+open import Haskell.Prim.Ord hiding (module Instances)
 
 
 --------------------------------------------------------------------------------

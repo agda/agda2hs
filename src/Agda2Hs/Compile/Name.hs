@@ -84,8 +84,8 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Float.Float"      `to` "Double"       `importing` Nothing
   , "Agda.Builtin.Bool.Bool.false"  `to` "False"        `importing` Nothing
   , "Agda.Builtin.Bool.Bool.true"   `to` "True"         `importing` Nothing
-  , "Haskell.Prelude.Function._∘_"              `to` "_._"          `importing` Nothing
-  , "Haskell.Prelude.Integer.integerToNat"
+  , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
+  , "Haskell.Prim.Integer.integerToNat"
                                     `to` "fromInteger"  `importing` Nothing
   , "Haskell.Prim.Int.intToNat"        `to` "fromIntegral" `importing` Nothing
   , "Haskell.Prim.Int.intToWord"       `to` "fromIntegral" `importing` Nothing
@@ -93,10 +93,10 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim.Int.integerToInt"    `to` "fromIntegral" `importing` Nothing
   , "Haskell.Prim.Word.wordToInteger"  `to` "toInteger"    `importing` Nothing
   , "Haskell.Prim.Word.integerToWord"  `to` "fromIntegral" `importing` Nothing
-  , "Haskell.Prelude.Integer.integerFromNat" `to` "toInteger" `importing` Nothing
-  , "Haskell.Prelude.Integer.integerNegate" `to` "negate"    `importing` Nothing
-  , "Haskell.Prelude.Integer.integerLt" `to` "_<_"          `importing` Nothing
-  , "Haskell.Prelude.Integer.integerEq" `to` "_==_"         `importing` Nothing
+  , "Haskell.Prim.Integer.integerFromNat" `to` "toInteger" `importing` Nothing
+  , "Haskell.Prim.Integer.integerNegate" `to` "negate"    `importing` Nothing
+  , "Haskell.Prim.Integer.integerLt" `to` "_<_"          `importing` Nothing
+  , "Haskell.Prim.Integer.integerEq" `to` "_==_"         `importing` Nothing
   , "Agda.Builtin.Float.primFloatNegate"           `to` "negate"         `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNaN"            `to` "isNaN"          `importing` Nothing
   , "Agda.Builtin.Float.primFloatIsNegativeZero"   `to` "isNegativeZero" `importing` Nothing

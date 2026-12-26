@@ -1,6 +1,7 @@
 module Records where
 
 open import Haskell.Prim using (Type)
+open import Haskell.Prim.Natural
 open import Haskell.Prelude using (String; Nat)
 
 variable a b : Type

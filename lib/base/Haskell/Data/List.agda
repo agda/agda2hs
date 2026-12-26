@@ -1,6 +1,7 @@
 module Haskell.Data.List where
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Tuple

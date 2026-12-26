@@ -3,6 +3,7 @@
 module Haskell.Prelude.Integral where
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 open import Haskell.Prim.Fractional
 open import Haskell.Prim.Integral public
 open import Haskell.Prim.Real

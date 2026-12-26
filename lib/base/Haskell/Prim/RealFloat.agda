@@ -7,8 +7,8 @@ open import Haskell.Prim.Double
 open import Haskell.Prim.Floating
 open import Haskell.Prim.RealFrac
 
-open import Haskell.Prelude.Int
-open import Haskell.Prelude.Tuple
+open import Haskell.Prim.Int
+open import Haskell.Prim.Tuple
 
 --------------------------------------------------
 -- RealFloat

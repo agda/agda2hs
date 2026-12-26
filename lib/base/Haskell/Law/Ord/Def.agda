@@ -1,6 +1,7 @@
 module Haskell.Law.Ord.Def where
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 
 open import Haskell.Prelude.Ord
 open import Haskell.Prelude.Natural

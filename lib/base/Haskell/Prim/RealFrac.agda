@@ -8,8 +8,8 @@ open import Haskell.Prim.Fractional
 open import Haskell.Prim.Rational
 open import Haskell.Prim.Real
 
-open import Haskell.Prelude.Integral
-open import Haskell.Prelude.Tuple
+open import Haskell.Prim.Integral
+open import Haskell.Prim.Tuple
 
 --------------------------------------------------
 -- RealFrac

@@ -2,9 +2,8 @@ module Haskell.Prim.EqLaw where
 
 open import Haskell.Prim
 open import Haskell.Prim.Dec
+open import Haskell.Prim.Eq
 open import Haskell.Prim.Refinement
-
-open import Haskell.Prelude.Eq
 
 record IsLawfulEq (e : Type) ⦃ iEq : Eq e ⦄ : Type₁ where
   field

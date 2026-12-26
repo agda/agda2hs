@@ -6,7 +6,7 @@ open import Haskell.Prim
 open import Haskell.Prim.Double
 open import Haskell.Prim.Rational
 
-open import Haskell.Prelude.Num
+open import Haskell.Prim.Num
 
 --------------------------------------------------
 -- Fractional

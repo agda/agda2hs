@@ -55,7 +55,7 @@ isSpecialDef q = case prettyShow q of
   "Haskell.Extra.Delay.runDelay" -> Just compileErasedApp
   "Agda.Builtin.Word.primWord64FromNat" -> Just primWord64FromNat
   "Haskell.Prim.Char.primCharToInt" -> Just primCharToInt
-  "Haskell.Prelude.Natural.predNat"           -> Just predNat
+  "Haskell.Prim.Natural.predNat"           -> Just predNat
   "Haskell.Control.Exception.runMayThrow" -> Just runMayThrow
   _                              -> Nothing
 
@@ -476,8 +476,8 @@ type ConCompileRule = Type -> [Term] -> C (Hs.Exp ())
 -- | Custom compilation rules for special constructors.
 isSpecialCon :: QName -> Maybe ConCompileRule
 isSpecialCon = prettyShow >>> \case
-  "Haskell.Prelude.Tuple._,_"          -> Just tupleTerm
-  "Haskell.Prelude.Tuple._×_×_._,_,_"  -> Just tupleTerm
+  "Haskell.Prim.Tuple._,_"          -> Just tupleTerm
+  "Haskell.Prim.Tuple._×_×_._,_,_"  -> Just tupleTerm
   "Haskell.Prim.Int.Int.int64"         -> Just int64Term
   "Haskell.Extra.Sigma._,_"         -> Just tupleTerm
   "Haskell.Extra.Erase.Erased"      -> Just erasedTerm

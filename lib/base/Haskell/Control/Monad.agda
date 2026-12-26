@@ -1,6 +1,7 @@
 module Haskell.Control.Monad where
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Alternative
 open import Haskell.Prim.Traversable

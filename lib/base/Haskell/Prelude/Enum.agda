@@ -13,7 +13,7 @@ open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
-open import Haskell.Prelude.Natural using (iBoundedBelowNat; predNatEnum; succNat)
+open import Haskell.Prelude.Natural using (Nat; iBoundedBelowNat; predNatEnum; succNat)
 open import Haskell.Prelude.Num hiding (module Instances)
 open import Haskell.Prelude.Ord hiding (module Instances)
 open import Haskell.Prelude.Tuple

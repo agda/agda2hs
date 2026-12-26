@@ -1,6 +1,7 @@
 module Haskell.Law.Num.Word where
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 
 open import Haskell.Prelude.Num
 open import Haskell.Prelude.Natural

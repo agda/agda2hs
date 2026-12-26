@@ -4,6 +4,7 @@ open import Agda.Builtin.Char.Properties renaming (primCharToNatInjective to c2n
 open import Agda.Builtin.Word.Properties renaming (primWord64ToNatInjective to w2n-injective)
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 open import Haskell.Prim.Char using (c2n; c2n-correct)
 
 open import Haskell.Prelude.Eq

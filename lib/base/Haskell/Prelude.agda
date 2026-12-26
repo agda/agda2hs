@@ -5,8 +5,8 @@ module Haskell.Prelude where
 open import Haskell.Prim                public
   using (Type;
          Bool; True; False; Char; Integer;
-         List; []; _∷_; Nat; zero; suc; ⊤; tt;
-         UnsatisfiedConstraint; ⊥; iNumberNat;
+         List; []; _∷_; ⊤; tt;
+         UnsatisfiedConstraint; ⊥;
          IsTrue; IsFalse; NonEmpty;
          All; allNil; allCons;
          Any; anyHere; anyThere;
@@ -17,6 +17,8 @@ open import Haskell.Prim                public
          _≡_; refl;
          error;
          a; b; c; d; e; f; m; s; t)
+open import Haskell.Prim.Natural public
+  using (Nat; zero; suc; iNumberNat)
 open import Haskell.Prim.Absurd public
   using (absurd)
 open import Haskell.Prim.Bounded public

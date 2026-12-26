@@ -5,8 +5,8 @@ open import Haskell.Prim.Applicative hiding (module Instances)
 open import Haskell.Prim.IO
 open import Haskell.Prim.String
 
-open import Haskell.Prelude.List
-open import Haskell.Prelude.Maybe
+open import Haskell.Prim.List
+open import Haskell.Prim.Maybe
 
 
 --------------------------------------------------------------------------------
