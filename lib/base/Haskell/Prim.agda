@@ -91,7 +91,7 @@ data ⊥ : Type where
 postulate
   errorEnumBounds : ⊥
 
-magic : {@0 A : Type ℓ} → ⊥ → A
+magic : {@0 A : Type ℓ} → @0 ⊥ → A
 magic ()
 
 pattern vArg x = arg (arg-info visible (modality relevant quantity-ω)) x

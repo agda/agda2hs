@@ -15,12 +15,10 @@ open import Haskell.Prim                public
          Number; fromNat; Negative; fromNeg;
          IsString; fromString;
          _≡_; refl;
-         error;
+         error; absurd;
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Natural public
   using (Nat; zero; suc; iNumberNat)
-open import Haskell.Prim.Absurd public
-  using (absurd)
 open import Haskell.Prim.Bounded public
   using (Bounded; BoundedAbove; BoundedBelow; iBounded; iBoundedAboveBool;
          iBoundedAboveChar; iBoundedAboveInt; iBoundedAboveOrdering;

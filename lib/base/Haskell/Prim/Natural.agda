@@ -26,7 +26,6 @@ instance
 suc-injective : ∀ {x y : Nat} → suc x ≡ suc y → x ≡ y
 suc-injective refl = refl
 
-
 instance
   iEqNat : Eq Nat
   iEqNat ._==_ = eqNat
@@ -34,23 +33,19 @@ instance
 --------------------------------------------------------------------------------
 -- Recursion
 
-private
-  absurd0 : {@0 A : Type} → @0 ⊥ → A
-  absurd0 ()
+isZeroNat : (n : Nat) → Reflects (n ≡ 0) (eqNat n 0)
+isZeroNat zero    = refl
+isZeroNat (suc _) = λ ()
 
-  isZeroNat : (n : Nat) → Reflects (n ≡ 0) (eqNat n 0)
-  isZeroNat zero    = refl
-  isZeroNat (suc _) = λ ()
-
-  decZeroNat : (n : Nat) → Dec (n ≡ 0)
-  decZeroNat n = eqNat n 0 ⟨ isZeroNat n ⟩
-  {-# COMPILE AGDA2HS decZeroNat inline #-}
+decZeroNat : (n : Nat) → Dec (n ≡ 0)
+decZeroNat n = eqNat n 0 ⟨ isZeroNat n ⟩
+{-# COMPILE AGDA2HS decZeroNat inline #-}
 
 -- | The predecessor of a nonzero natural number, together with a proof
 -- that the original number is its successor.
 predNat : (n : Nat) → @0 (n ≡ 0 → ⊥) → ∃ Nat λ m → n ≡ suc m
 predNat (suc m) _ = m ⟨ refl ⟩
-predNat zero neq  = absurd0 (neq refl)
+predNat zero neq  = magic (neq refl)
 
 -- | A recursor for natural numbers, as suggested in issue #385.
 recNat : (a : @0 Nat → Type)
