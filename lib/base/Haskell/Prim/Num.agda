@@ -49,6 +49,23 @@ open Num ⦃...⦄ public hiding (FromIntegerOK)
 subtract : ⦃ iNum : Num a ⦄ → (x y : a) → @0 ⦃ Num.MinusOK iNum y x ⦄ → a
 subtract x y = y - x
 
+-- | Double-specific implementations of the 'Num' methods, exposed so they can
+-- be tested independently of the primitive class instance.
+negateDouble : Double → Double
+negateDouble x = primFloatNegate x
+
+absDouble : Double → Double
+absDouble x = if x < 0.0 then primFloatNegate x
+              else if primFloatIsNegativeZero x then primFloatNegate x
+              else x
+
+signumDouble : Double → Double
+signumDouble x = if primFloatIsNaN x then x
+                 else case compare x 0.0 of λ where
+                   LT → -1.0
+                   EQ → x
+                   GT → 1.0
+
 module Instances where
   instance
     iNumNat : Num Nat
@@ -110,15 +127,9 @@ module Instances where
     iNumDouble ._+_ x y             = primFloatPlus x y
     iNumDouble ._-_ x y             = primFloatMinus x y
     iNumDouble ._*_ x y             = primFloatTimes x y
-    iNumDouble .negate x            = primFloatNegate x
-    iNumDouble .abs x               = if x < 0.0 then primFloatNegate x
-                                      else if primFloatIsNegativeZero x then primFloatNegate x
-                                      else x
-    iNumDouble .signum x            = if primFloatIsNaN x then x
-                                      else case compare x 0.0 of λ where
-                                        LT → -1.0
-                                        EQ → x
-                                        GT → 1.0
+    iNumDouble .negate x            = negateDouble x
+    iNumDouble .abs x               = absDouble x
+    iNumDouble .signum x            = signumDouble x
     iNumDouble .fromInteger (pos    n) = fromNat n
     iNumDouble .fromInteger (negsuc n) = fromNeg (suc n)
 

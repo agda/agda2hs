@@ -77,6 +77,13 @@ record OrdFromCompare {@0 ℓ} (a : Type ℓ) : Type ℓ where
   min  : a → a → a
   min x y = if compare x y == GT then y else x
 
+-- | Default 'max' and 'min' implementations derived from '<' and '=='.
+maxFromLessThan : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Eq a ⦄ → (a → a → Bool) → a → a → a
+maxFromLessThan lt x y = if lt x y || x == y then y else x
+
+minFromLessThan : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Eq a ⦄ → (a → a → Bool) → a → a → a
+minFromLessThan lt x y = if lt x y || x == y then x else y
+
 record OrdFromLessThan {@0 ℓ} (a : Type ℓ) : Type ℓ where
   field
     _<_ : a → a → Bool
@@ -95,10 +102,10 @@ record OrdFromLessThan {@0 ℓ} (a : Type ℓ) : Type ℓ where
   x <= y = x < y || x == y
 
   max  : a → a → a
-  max x y = if x <= y then y else x
+  max x y = maxFromLessThan _<_ x y
 
   min  : a → a → a
-  min x y = if x <= y then x else y
+  min x y = minFromLessThan _<_ x y
 
 open Ord ⦃...⦄ public
 {-# COMPILE AGDA2HS Ord existing-class #-}
