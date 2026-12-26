@@ -1,26 +1,26 @@
 module Agda2Hs.Compile.Name where
 
-import Control.Arrow ( (>>>) )
 import Control.Applicative ( (<|>) )
+import Control.Arrow ( (>>>) )
 import Control.Monad
 import Control.Monad.Except ( catchError )
 import Control.Monad.Reader
 
 import Data.Foldable1
 import Data.List ( intercalate )
-import qualified Data.Text as Text
 import qualified Data.Map.Strict as Map
+import qualified Data.Text as Text
 
 import Agda.Compiler.Backend hiding ( topLevelModuleName )
 
-import Agda.Syntax.Common hiding (Rewrite)
-import Agda.Syntax.Internal
-import Agda.Syntax.Position ( noRange )
-import qualified Agda.Syntax.Concrete as C
-import Agda.Syntax.Scope.Base ( inverseScopeLookupName )
-import Agda.Syntax.Scope.Monad ( isDatatypeModule )
+import Agda.Syntax.Common hiding ( Rewrite )
 import Agda.Syntax.Common.Pretty ( prettyShow )
 import qualified Agda.Syntax.Common.Pretty as P
+import qualified Agda.Syntax.Concrete as C
+import Agda.Syntax.Internal
+import Agda.Syntax.Position ( noRange )
+import Agda.Syntax.Scope.Base ( inverseScopeLookupName )
+import Agda.Syntax.Scope.Monad ( isDatatypeModule )
 
 import Agda.TypeChecking.Pretty
 import Agda.TypeChecking.Records ( isRecordConstructor )
@@ -34,7 +34,8 @@ import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
 
 import qualified Agda2Hs.Language.Haskell as Hs
-import Agda2Hs.Language.Haskell.Utils ( hsName, hsModuleName, pp, validModuleName )
+import Agda2Hs.Language.Haskell.Utils
+  ( hsModuleName, hsName, pp, validModuleName )
 
 
 -- | Check the module-prefix part of a concrete qualified name.

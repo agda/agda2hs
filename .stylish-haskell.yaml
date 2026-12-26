@@ -1,0 +1,38 @@
+# Formatting rules for the hand-written Haskell sources (src/ and test/Main.hs).
+#
+# Only imports and trailing whitespace are handled here. Generated Haskell
+# files (test goldens, tutorials, lib/containers/haskell) are owned by agda2hs
+# and must not be run through this configuration.
+steps:
+  - imports:
+      # Keep the existing grouping and avoid padding lines with extra spaces.
+      align: none
+      list_align: after_alias
+      pad_module_names: false
+      # If an import does not fit on one line, put the list on its own line,
+      # and only split it one item per line if it still does not fit.
+      long_list_align: new_line_multiline
+      empty_list_align: right_after
+      list_padding: 2
+      separate_lists: true
+      space_surround: true
+  - trailing_whitespace: {}
+
+# Match the project's existing line length and keep LF line endings.
+columns: 80
+newline: lf
+
+# Extensions enabled project-wide in agda2hs.cabal.
+language_extensions:
+  - FlexibleContexts
+  - LambdaCase
+  - MultiWayIf
+  - NamedFieldPuns
+  - NondecreasingIndentation
+  - OverloadedStrings
+  - PatternSynonyms
+  - RecordWildCards
+  - ScopedTypeVariables
+  - TupleSections
+  - TypeApplications
+  - ViewPatterns

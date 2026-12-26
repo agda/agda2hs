@@ -7,22 +7,31 @@ import Control.Monad ( guard )
 
 import Data.Char ( isSpace )
 import Data.Data ( Data, cast, toConstr )
-import Data.Generics ( listify, everywhere, everything, everythingWithContext, mkQ, mkT, extQ, extT )
+import Data.Generics
+  ( everything
+  , everythingWithContext
+  , everywhere
+  , extQ
+  , extT
+  , listify
+  , mkQ
+  , mkT
+  )
 import Data.Generics.Twins ( gzipWithQ )
 import Data.List ( find, foldl', intercalate, isInfixOf, isPrefixOf )
 import Data.Map ( Map )
 
 import qualified Data.Map as Map
 
-import Language.Haskell.Exts hiding ( Strict, Lazy )
+import Language.Haskell.Exts hiding ( Lazy, Strict )
 
 import Agda.Syntax.Position
 
 import Agda.Utils.FileName ( mkAbsolute )
 import Agda.Utils.List ( initLast )
+import Agda.Utils.Maybe ( boolToMaybe )
 import Agda.Utils.Maybe.Strict ( toStrict )
-import System.FilePath (isAbsolute)
-import Agda.Utils.Maybe (boolToMaybe)
+import System.FilePath ( isAbsolute )
 
 -- Names ------------------------------------------------------------------
 

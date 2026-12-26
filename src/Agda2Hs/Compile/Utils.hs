@@ -1,17 +1,17 @@
 module Agda2Hs.Compile.Utils where
 
-import Control.Arrow ( Arrow((***)) )
+import Control.Arrow ( Arrow ((***)) )
 import Control.Monad.Reader
-import Control.Monad.Writer ( tell )
 import Control.Monad.State ( modify )
+import Control.Monad.Writer ( tell )
 import Data.IORef
 import Data.List ( isPrefixOf, stripPrefix )
 import qualified Data.Map as M
-import Data.String ( IsString(..) )
 import Data.Set ( Set )
 import qualified Data.Set as S
+import Data.String ( IsString (..) )
 
-import GHC.Stack (HasCallStack)
+import GHC.Stack ( HasCallStack )
 
 import qualified Language.Haskell.Exts as Hs
 
@@ -21,6 +21,7 @@ import Agda.Compiler.Backend hiding ( Args, Strict, Strictness )
 import Agda.Compiler.Common ( compileDir )
 
 import Agda.Syntax.Common
+import Agda.Syntax.Common.Pretty ( prettyShow )
 import qualified Agda.Syntax.Concrete.Name as C
 import Agda.Syntax.Internal
 import Agda.Syntax.Internal.Generic ( foldTerm )
@@ -28,32 +29,36 @@ import Agda.Syntax.Position ( Range, noRange )
 import Agda.Syntax.Scope.Base
 import Agda.Syntax.Scope.Monad ( bindVariable )
 import Agda.Syntax.TopLevelModuleName
-import Agda.Syntax.Common.Pretty ( prettyShow )
 
 import Agda.TypeChecking.Level ( isLevelType )
-import Agda.TypeChecking.Pretty ( Doc, (<+>), text, PrettyTCM(..), pretty )
-import Agda.TypeChecking.Records ( isRecordConstructor, getRecordOfField )
+import Agda.TypeChecking.Pretty ( Doc, PrettyTCM (..), pretty, text, (<+>) )
+import Agda.TypeChecking.Records ( getRecordOfField, isRecordConstructor )
 import Agda.TypeChecking.Reduce ( reduce )
-import Agda.TypeChecking.Substitute ( Subst, TelV(TelV) )
+import Agda.TypeChecking.Substitute ( Subst, TelV (TelV) )
 import Agda.TypeChecking.Telescope ( telView )
 import Agda.TypeChecking.Warnings ( MonadWarning, warning )
 
-import Agda.Utils.Haskell.Syntax ( Strictness(..) )
 import Agda.Utils.Either
+import Agda.Utils.Haskell.Syntax ( Strictness (..) )
 import Agda.Utils.Maybe
 import qualified Agda.Utils.Maybe.Strict as Strict
 import Agda.Utils.Monad
 import Agda.Utils.Singleton
-import Agda.Utils.Tuple.Strict ( Pair(..) )
+import Agda.Utils.Tuple.Strict ( Pair (..) )
 
-import Agda2Hs.AgdaUtils ( (~~), isPublicName, isExportedFromDefiningModule, getTopLevelModuleForModuleName )
+import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
+import Agda2Hs.AgdaUtils
+  ( getTopLevelModuleForModuleName
+  , isExportedFromDefiningModule
+  , isPublicName
+  , (~~)
+  )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Pragma
 import qualified Data.List as L
-import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 
 import Agda2Hs.Language.Haskell.Utils
-  ( validVarName, validTypeName, validConName, hsName, lcasesMarker )
+  ( hsName, lcasesMarker, validConName, validTypeName, validVarName )
 
 agda2hsError :: (HasCallStack, MonadTCError m) => Doc -> m a
 agda2hsError msg = typeError $ CustomBackendError "agda2hs" msg

@@ -5,19 +5,19 @@ import Data.Version ( showVersion )
 
 import System.Environment ( getArgs )
 
-import Agda.Main
 import Agda.Compiler.Backend
+import Agda.Main
 import Agda.Utils.GetOpt
 
 import Agda2Hs.AgdaUtils
-import Agda2Hs.Compile.Name ( defaultSpecialRules )
 import Agda2Hs.Compile
+import Agda2Hs.Compile.Name ( defaultSpecialRules )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Render
 
 import qualified Agda2Hs.Language.Haskell as Hs
 
-import Paths_agda2hs ( version, getDataFileName )
+import Paths_agda2hs ( getDataFileName, version )
 
 
 -- | Agda2Hs default config

@@ -1,5 +1,23 @@
 # Developer Documentation
 
+## Formatting Haskell Imports
+
+The hand-written Haskell sources (`src/` and `test/Main.hs`) are formatted
+with [stylish-haskell](https://github.com/haskell/stylish-haskell), configured
+in `.stylish-haskell.yaml` to only sort and wrap import lists and remove
+trailing whitespace. Generated Haskell files (test goldens, tutorials, and
+`lib/containers/haskell/`) are not formatted.
+
+```bash
+# Format imports in place
+make format
+
+# Check formatting without modifying files
+make checkFormat
+```
+
+`make test` includes `make checkFormat`.
+
 ## Running the Test Suite
 
 The test suite uses `tasty-golden` for golden value testing. Tests are organized into four categories:

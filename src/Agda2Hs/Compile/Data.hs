@@ -10,16 +10,17 @@ import Agda.TypeChecking.Substitute
 import Agda.TypeChecking.Telescope
 import Agda.TypeChecking.Warnings ( warning )
 
+import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 import Agda.Utils.Maybe
 import Agda.Utils.Monad
 import Agda.Utils.Singleton
-import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 
 import Agda2Hs.AgdaUtils
 
-import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 import Agda2Hs.Compile.Name
-import Agda2Hs.Compile.Type ( compileType, compileDomType, compileTeleBinds, compileDom )
+import Agda2Hs.Compile.Ports ( tellDefinitionExport )
+import Agda2Hs.Compile.Type
+  ( compileDom, compileDomType, compileTeleBinds, compileType )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
 

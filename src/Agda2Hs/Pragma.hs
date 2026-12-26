@@ -8,7 +8,7 @@ import Agda.Compiler.Backend hiding ( Strictness )
 import Agda.Compiler.Common ( curIF )
 
 import Agda.Syntax.Position
-import Agda.TypeChecking.Pretty (text)
+import Agda.TypeChecking.Pretty ( text )
 
 import Agda.Utils.FileName ( filePath )
 import Agda.Utils.Maybe ( caseMaybeM )

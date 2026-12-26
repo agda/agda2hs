@@ -88,6 +88,12 @@ jobs:
     - name: Run fix-whitespace
       uses: andreasabel/fix-whitespace-action@v1
 
+    - name: Check import formatting
+      if: ${{ matrix.ghc == '9.8.4' }}
+      run: |
+        cabal install --ignore-project --installdir="$RUNNER_TEMP/bin" stylish-haskell
+        PATH="$RUNNER_TEMP/bin:$PATH" make checkFormat
+
     - name: Run test suite
       run: make test-on-CI && git diff --exit-code
 

@@ -1,14 +1,14 @@
 module Main where
 
-import Control.Concurrent.MVar (MVar, modifyMVar_, newMVar, withMVar)
-import Control.Monad (forM, filterM)
+import Control.Concurrent.MVar ( MVar, modifyMVar_, newMVar, withMVar )
+import Control.Monad ( filterM, forM )
 import qualified Data.ByteString.Lazy as LBS
-import Data.List (intercalate, isPrefixOf, isSuffixOf, isInfixOf, nub, sort)
-import Data.Ord (Down(..))
+import Data.List ( intercalate, isInfixOf, isPrefixOf, isSuffixOf, nub, sort )
+import Data.Ord ( Down (..) )
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import qualified Data.Text.IO as TIO
-import GHC.Conc (getNumProcessors)
+import GHC.Conc ( getNumProcessors )
 import System.Directory
   ( createDirectoryIfMissing
   , doesDirectoryExist
@@ -21,18 +21,19 @@ import System.Directory
   , removePathForcibly
   , setCurrentDirectory
   )
-import System.Environment (getArgs, withArgs)
-import System.Exit (ExitCode(..))
-import System.FilePath ((</>), dropExtension, makeRelative, splitDirectories, takeDirectory)
+import System.Environment ( getArgs, withArgs )
+import System.Exit ( ExitCode (..) )
+import System.FilePath
+  ( dropExtension, makeRelative, splitDirectories, takeDirectory, (</>) )
 import System.Process
-  ( CreateProcess(..)
+  ( CreateProcess (..)
   , proc
   , readCreateProcessWithExitCode
   , readProcessWithExitCode
   )
-import Test.Tasty (TestTree, defaultMain, testGroup, withResource)
-import Test.Tasty.Golden (goldenVsStringDiff)
-import Test.Tasty.HUnit (assertBool, testCase, (@?=))
+import Test.Tasty ( TestTree, defaultMain, testGroup, withResource )
+import Test.Tasty.Golden ( goldenVsStringDiff )
+import Test.Tasty.HUnit ( assertBool, testCase, (@?=) )
 
 -- | Convert a String to a lazy ByteString using UTF-8 encoding.
 stringToLBS :: String -> LBS.ByteString

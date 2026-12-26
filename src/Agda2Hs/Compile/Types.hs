@@ -1,25 +1,25 @@
 {-# LANGUAGE FlexibleInstances, MultiParamTypeClasses, TypeFamilies #-}
 module Agda2Hs.Compile.Types where
 
-import Control.Monad.Trans ( MonadTrans(lift) )
-import Control.Monad.Trans.RWS.CPS (RWST(..), runRWST, rwsT )
-import Control.Monad.Trans.Control (MonadTransControl(..))
-import Control.Monad.State ( StateT(..) )
-import Control.DeepSeq ( NFData(..) )
+import Control.DeepSeq ( NFData (..) )
+import Control.Monad.State ( StateT (..) )
+import Control.Monad.Trans ( MonadTrans (lift) )
+import Control.Monad.Trans.Control ( MonadTransControl (..) )
+import Control.Monad.Trans.RWS.CPS ( RWST (..), runRWST, rwsT )
 
 import Data.IORef
-import Data.Set ( Set )
 import Data.Map ( Map )
-import Data.String ( IsString(..) )
+import Data.Set ( Set )
+import Data.String ( IsString (..) )
 
 import Agda.Compiler.Backend hiding ( Strictness )
 import Agda.Syntax.Position ( Range )
 import Agda.Syntax.Translation.ConcreteToAbstract ( TopLevelInfo )
 import Agda.TypeChecking.Warnings ( MonadWarning )
 import Agda.Utils.Haskell.Syntax ( Strictness )
+import Agda.Utils.Impossible
 import Agda.Utils.Monad ( bracket_ )
 import Agda.Utils.Null
-import Agda.Utils.Impossible
 
 import qualified Agda2Hs.Language.Haskell as Hs
 

@@ -4,30 +4,32 @@ module Agda2Hs.Compile.Ports ( compilePorts, hasHaskellExports, tellDefinitionEx
 import Control.Monad.Reader ( asks )
 
 import Data.Char ( isUpper )
+import Data.Containers.ListUtils ( nubOrd )
 import qualified Data.List as L
 import Data.Map ( Map )
 import qualified Data.Map as Map
 import Data.Set ( Set )
 import qualified Data.Set as Set
-import Data.Containers.ListUtils ( nubOrd )
 
 import qualified Agda2Hs.Language.Haskell as Hs
-import Agda2Hs.Language.Haskell.Utils ( validVarId, validConId, validModuleName, pp )
+import Agda2Hs.Language.Haskell.Utils
+  ( pp, validConId, validModuleName, validVarId )
 
 import Agda.Compiler.Backend
-import Agda.TypeChecking.Pretty ( pretty, text, prettyList_, (<+>) )
-import Agda.Syntax.Position ( Range, getRange, HasRange )
-import qualified Agda.Syntax.Concrete as C
 import qualified Agda.Syntax.Abstract as A
-import Agda.Syntax.Info
-import Agda.Syntax.Translation.ConcreteToAbstract
-import Agda.Syntax.Scope.Base
 import Agda.Syntax.Common
-import Agda.Syntax.Internal ( unDom, conName )
-import Agda.Syntax.Common.Pretty ( prettyShow, Pretty, Doc )
-import Agda.Utils.Maybe ( fromMaybe, isJust )
-import Agda.Utils.Monad ( liftM2, andM, anyM, ifM, ifNotM, forM_, when, whenM, unless, filterM )
+import Agda.Syntax.Common.Pretty ( Doc, Pretty, prettyShow )
+import qualified Agda.Syntax.Concrete as C
+import Agda.Syntax.Info
+import Agda.Syntax.Internal ( conName, unDom )
+import Agda.Syntax.Position ( HasRange, Range, getRange )
+import Agda.Syntax.Scope.Base
+import Agda.Syntax.Translation.ConcreteToAbstract
+import Agda.TypeChecking.Pretty ( pretty, prettyList_, text, (<+>) )
 import Agda.Utils.Impossible
+import Agda.Utils.Maybe ( fromMaybe, isJust )
+import Agda.Utils.Monad
+  ( andM, anyM, filterM, forM_, ifM, ifNotM, liftM2, unless, when, whenM )
 import qualified Agda.Utils.Null as Null
 
 import Agda2Hs.AgdaUtils
