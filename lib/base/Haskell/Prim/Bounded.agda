@@ -3,7 +3,7 @@ module Haskell.Prim.Bounded where
 
 open import Haskell.Prim
 open import Haskell.Prim.Eq
-open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.Ord
 open import Haskell.Prim.Int
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Tuple

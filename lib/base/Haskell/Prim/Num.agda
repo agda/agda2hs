@@ -5,12 +5,12 @@ module Haskell.Prim.Num where
 open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Eq
-open import Haskell.Prim.Ord hiding (module Instances)
+open import Haskell.Prim.Ord
 open import Haskell.Prim.Semigroup hiding (module Instances)
 open import Haskell.Prim.Monoid hiding (module Instances)
 open import Haskell.Prim.Word
 open import Haskell.Prim.Int
-open import Haskell.Prim.Integer
+open import Haskell.Prim.Integer using (integerFromNat)
 open import Haskell.Prim.Double
 open import Haskell.Prim.String
 
@@ -57,16 +57,22 @@ negateDouble : Double → Double
 negateDouble x = primFloatNegate x
 
 absDouble : Double → Double
-absDouble x = if x < 0.0 then primFloatNegate x
+absDouble x = if primFloatLess x 0.0 then primFloatNegate x
               else if primFloatIsNegativeZero x then primFloatNegate x
               else x
 
 signumDouble : Double → Double
 signumDouble x = if primFloatIsNaN x then x
-                 else case compare x 0.0 of λ where
+                 else case compareDouble x 0.0 of λ where
                    LT → -1.0
                    EQ → x
                    GT → 1.0
+  where
+    compareDouble : Double → Double → Ordering
+    compareDouble x y =
+      if primFloatLess x y then LT
+      else if primFloatEquality x y then EQ
+      else GT
 
 -- ** Num instance method helpers
 -- These definitions are exposed so they can be tested independently of the
@@ -94,29 +100,6 @@ numSignumInt = signInt
 
 numFromIntegerInt : Integer → Int
 numFromIntegerInt = integerToInt
-
--- Integer
-
-numPlusInteger : Integer → Integer → Integer
-numPlusInteger = addInteger
-
-numMinusInteger : Integer → Integer → Integer
-numMinusInteger = subInteger
-
-numTimesInteger : Integer → Integer → Integer
-numTimesInteger = mulInteger
-
-numNegateInteger : Integer → Integer
-numNegateInteger = negateInteger
-
-numAbsInteger : Integer → Integer
-numAbsInteger = absInteger
-
-numSignumInteger : Integer → Integer
-numSignumInteger = signInteger
-
-numFromIntegerInteger : Integer → Integer
-numFromIntegerInteger n = n
 
 -- Word
 
@@ -155,18 +138,6 @@ module Instances where
     iNumInt .signum x            = numSignumInt x
     iNumInt .fromInteger n       = numFromIntegerInt n
 
-    iNumInteger : Num Integer
-    iNumInteger .MinusOK _ _ = ⊤
-    iNumInteger .NegateOK _          = ⊤
-    iNumInteger .Num.FromIntegerOK _ = ⊤
-    iNumInteger ._+_ x y             = numPlusInteger x y
-    iNumInteger ._-_ x y             = numMinusInteger x y
-    iNumInteger ._*_ x y             = numTimesInteger x y
-    iNumInteger .negate x            = numNegateInteger x
-    iNumInteger .abs x               = numAbsInteger x
-    iNumInteger .signum x            = numSignumInteger x
-    iNumInteger .fromInteger n       = numFromIntegerInteger n
-
     iNumWord : Num Word
     iNumWord .MinusOK _ _         = ⊤
     iNumWord .NegateOK _          = ⊤
@@ -201,23 +172,23 @@ open DefaultMonoid
 -- tested independently of the primitive class instances.
 
 monoidSumMempty : ⦃ Num a ⦄ → a
-monoidSumMempty = fromInteger 0
+monoidSumMempty = fromInteger (integerFromNat 0)
 
 monoidSumAppend : ⦃ Num a ⦄ → a → a → a
 monoidSumAppend x y = x + y
 
 monoidSumConcat : ⦃ Num a ⦄ → List a → a
-monoidSumConcat [] = fromInteger 0
+monoidSumConcat [] = fromInteger (integerFromNat 0)
 monoidSumConcat (x ∷ xs) = x + monoidSumConcat xs
 
 monoidProductMempty : ⦃ Num a ⦄ → a
-monoidProductMempty = fromInteger 1
+monoidProductMempty = fromInteger (integerFromNat 1)
 
 monoidProductAppend : ⦃ Num a ⦄ → a → a → a
 monoidProductAppend x y = x * y
 
 monoidProductConcat : ⦃ Num a ⦄ → List a → a
-monoidProductConcat [] = fromInteger 1
+monoidProductConcat [] = fromInteger (integerFromNat 1)
 monoidProductConcat (x ∷ xs) = x * monoidProductConcat xs
 
 MonoidSum : ⦃ iNum : Num a ⦄ → Monoid a

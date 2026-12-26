@@ -28,7 +28,7 @@ negateWord a = n2w (monusNat 2⁶⁴ (w2n a))
 
 integerToWord : Integer → Word
 integerToWord x =
-  if integerLt x 0
+  if integerLt x (integerFromNat 0)
   then negateWord (n2w (integerAbsToNat x))
   else n2w (integerAbsToNat x)
 

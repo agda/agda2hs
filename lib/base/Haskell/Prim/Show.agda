@@ -3,7 +3,6 @@ module Haskell.Prim.Show where
 
 open import Haskell.Prim
 open import Haskell.Prim.Eq
-open import Haskell.Prim.Ord hiding (module Instances)
 open import Haskell.Prim.String
 open import Haskell.Prim.List
 open import Haskell.Prim.Word
@@ -11,7 +10,6 @@ open import Haskell.Prim.Double
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Tuple
 open import Haskell.Prim.Either
-open import Haskell.Prim.Integer
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
 
@@ -91,7 +89,7 @@ showsPrecList : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Show a ⦄ → Int → List 
 showsPrecList _ = showList
 
 showsPrecApp : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Show a ⦄ → Int → String → a → ShowS
-showsPrecApp p tag x = showParen (p > 10) $
+showsPrecApp p tag x = showParen (ltInt 10 p) $
   showString tag ∘ showString " " ∘ showsPrec 11 x
 
 showsPrecMaybe : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Show a ⦄ → Int → Maybe a → ShowS
@@ -117,7 +115,7 @@ showsPrecTuple3 _ (x , y , z) =
 module Instances where
   instance
     iShow₂Integer : Show₂ Integer
-    iShow₂Integer .Show₂.show = showInteger
+    iShow₂Integer .Show₂.show = primStringToList ∘ primShowInteger
 
     iShowInteger : Show Integer
     iShowInteger = record {Show₂ iShow₂Integer}

@@ -8,7 +8,7 @@ module Haskell.Prim.Int where
 open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Word
-open import Haskell.Prim.Integer using (integerFromNat; integerNegate; integerLt; integerAbsToNat; showInteger)
+open import Haskell.Prim.Integer using (integerFromNat; integerNegate; integerLt; integerAbsToNat)
 
 
 --------------------------------------------------
@@ -52,7 +52,7 @@ intToInteger a = if isNegativeInt a
 
 integerToInt : Integer → Int
 integerToInt x =
-  if integerLt x 0
+  if integerLt x (integerFromNat 0)
   then negateInt (int64 (n2w (integerAbsToNat x)))
   else int64 (n2w (integerAbsToNat x))
 
@@ -62,7 +62,7 @@ integerToInt x =
 
 @0 IsNonNegativeInt : Int → Type
 IsNonNegativeInt a =
-  if isNegativeInt a then UnsatisfiedConstraint (primStringAppend (primStringFromList (showInteger (intToInteger a))) " is negative")
+  if isNegativeInt a then UnsatisfiedConstraint (primStringAppend (primShowInteger (intToInteger a)) " is negative")
                      else ⊤
 
 intToNat : (a : Int) → @0 ⦃ IsNonNegativeInt a ⦄ → Nat
@@ -113,4 +113,4 @@ signInt a = if      isNegativeInt a then -1
             else if eqInt a 0       then 0 else 1
 
 showInt : Int → List Char
-showInt a = showInteger (intToInteger a)
+showInt a = primStringToList (primShowInteger (intToInteger a))

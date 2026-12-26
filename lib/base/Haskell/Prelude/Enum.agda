@@ -5,12 +5,12 @@ open import Haskell.Prim
 open import Haskell.Prim.Bounded hiding (module Instances)
 open import Haskell.Prim.Char using (c2n)
 open import Haskell.Prim.Enum public
-open import Haskell.Prim.Integer
 open import Haskell.Prim.String
 
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Int
+open import Haskell.Prelude.Integer
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Num hiding (module Instances)

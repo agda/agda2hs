@@ -67,8 +67,9 @@ open import Haskell.Prelude.Int public
          module Int)
 open import Haskell.Prelude.Integer public
   using (IsNonNegativeInteger; absInteger; addInteger; eqInteger;
-         iNegativeInteger; iNumberInteger; isNegativeInteger; ltInteger;
-         mulInteger; negateInteger; showInteger; signInteger; subInteger)
+         iEqInteger; iNegativeInteger; iNumberInteger; iNumInteger;
+         isNegativeInteger; ltInteger; mulInteger; negateInteger;
+         showInteger; signInteger; subInteger)
 open import Haskell.Prelude.Maybe public
   using (Just; Maybe; Nothing; maybe; module Maybe)
 open import Haskell.Prelude.Tuple public
@@ -79,7 +80,7 @@ open import Haskell.Prelude.Word public
          negateWord; showWord; subWord; wordToInteger)
 open import Haskell.Prelude.Eq public
   using (_/=_; _==_; Eq; iEqBool; iEqChar; iEqDouble; iEqEither; iEqInt;
-         iEqInteger; iEqList; iEqMaybe; iEqTuple₂; iEqTuple₃; iEqUnit;
+         iEqList; iEqMaybe; iEqTuple₂; iEqTuple₃; iEqUnit;
          iEqWord; module Eq)
 open import Haskell.Prelude.Ord public
   using (_<_; _<=_; _>_; _>=_; EQ; GT; LT; Ord; OrdFromCompare; OrdFromLessThan;
@@ -95,7 +96,7 @@ open import Haskell.Prelude.Ord public
          module Ordering)
 open import Haskell.Prelude.Num public
   using (_*_; _+_; _-_; FromIntegerOK'; MinusOK; MonoidProduct; MonoidSum;
-         NegateOK; Num; abs; fromInteger; iNumDouble; iNumInt; iNumInteger;
+         NegateOK; Num; abs; fromInteger; iNumDouble; iNumInt;
          iNumWord; negate; numberFromNum; signum; subtract;
          module FromIntegerOK'; module Num)
 open import Haskell.Prelude.Show public

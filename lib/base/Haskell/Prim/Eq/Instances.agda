@@ -6,7 +6,6 @@ open import Haskell.Prim.Double
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Either
 open import Haskell.Prim.Int
-open import Haskell.Prim.Integer
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Tuple
@@ -16,9 +15,6 @@ open import Haskell.Data.Char
 
 
 instance
-  iEqInteger : Eq Integer
-  iEqInteger ._==_ = eqInteger
-
   iEqInt : Eq Int
   iEqInt ._==_ = eqInt
 

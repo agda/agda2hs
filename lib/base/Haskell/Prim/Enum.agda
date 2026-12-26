@@ -3,8 +3,6 @@ module Haskell.Prim.Enum where
 open import Haskell.Prim
 open import Haskell.Prim using (errorEnumBounds) public
 open import Haskell.Prim.Eq
-open import Haskell.Prim.Eq.Instances
-open import Haskell.Prim.Ord hiding (module Instances)
 open import Haskell.Prim.Bounded
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
@@ -58,9 +56,9 @@ record Enum {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
     maxInt ⦃ _ ⦄ = fromEnum maxBound
 
   field
-    toEnum : (n : Int) → @0 ⦃ TrueIfLB (minInt <= n) ⦄ → @0 ⦃ TrueIfUB (n <= maxInt) ⦄ → a
-    succ   : (x : a) → @0 ⦃ FalseIfUB (fromEnum x == maxInt) ⦄ → a
-    pred   : (x : a) → @0 ⦃ FalseIfLB (fromEnum x == minInt) ⦄ → a
+    toEnum : (n : Int) → @0 ⦃ TrueIfLB (ltInt minInt n || eqInt minInt n) ⦄ → @0 ⦃ TrueIfUB (ltInt n maxInt || eqInt n maxInt) ⦄ → a
+    succ   : (x : a) → @0 ⦃ FalseIfUB (eqInt (fromEnum x) maxInt) ⦄ → a
+    pred   : (x : a) → @0 ⦃ FalseIfLB (eqInt (fromEnum x) minInt) ⦄ → a
 
     enumFrom       : @0 ⦃ IsBoundedAbove ⦄ → a → List a
     enumFromTo     : a → a → List a
@@ -69,8 +67,8 @@ record Enum {@0 ℓ} (a : Type ℓ) : Type (lsuc ℓ) where
     -- since it rules out different x and x₁ that maps to the same Int, but this saves us
     -- requiring an Eq instance for `a`, and it's not a terrible limitation to not be able to
     -- write [0, 2^64 .. 2^66].
-    enumFromThenTo : (x x₁ : a) → @0 ⦃ IsFalse (fromEnum x == fromEnum x₁) ⦄ → a → List a
-    enumFromThen   : @0 ⦃ IsBoundedBelow ⦄ → @0 ⦃ IsBoundedAbove ⦄ → (x x₁ : a) → @0 ⦃ IsFalse (fromEnum x == fromEnum x₁) ⦄ → List a
+    enumFromThenTo : (x x₁ : a) → @0 ⦃ IsFalse (eqInt (fromEnum x) (fromEnum x₁)) ⦄ → a → List a
+    enumFromThen   : @0 ⦃ IsBoundedBelow ⦄ → @0 ⦃ IsBoundedAbove ⦄ → (x x₁ : a) → @0 ⦃ IsFalse (eqInt (fromEnum x) (fromEnum x₁)) ⦄ → List a
 
 open Enum ⦃...⦄ public
 
