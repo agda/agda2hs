@@ -3,11 +3,8 @@ module Haskell.Law.Nat where
 open import Haskell.Prim
 open import Haskell.Prim.Num
 
-open import Haskell.Law.Def
 open import Haskell.Law.Equality
-
-suc-injective : Injective suc
-suc-injective refl = refl
+open import Haskell.Prim.Nat public using (suc-injective)
 
 {-|
 The canonical formalization of the
