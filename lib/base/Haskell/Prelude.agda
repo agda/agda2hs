@@ -95,7 +95,7 @@ open import Haskell.Prelude.Ord public
          min; module Ord; module OrdFromCompare; module OrdFromLessThan;
          module Ordering)
 open import Haskell.Prelude.Num public
-  using (_*_; _+_; _-_; FromIntegerOK'; MinusOK; MonoidProduct; MonoidSum;
+  using (_*_; _+_; _-_; FromIntegerOK'; MinusOK;
          NegateOK; Num; abs; fromInteger; iNumDouble; iNumInt;
          iNumWord; negate; numberFromNum; signum; subtract;
          module FromIntegerOK'; module Num)
@@ -113,11 +113,12 @@ open import Haskell.Prelude.Semigroup public
          module Semigroup)
 open import Haskell.Prelude.Monoid public
   using (DefaultMonoid; Monoid; MonoidConj; MonoidDisj; MonoidEndo;
-         MonoidEndoᵒᵖ; MonoidFirst; MonoidLast; iDefaultMonoidFun;
-         iDefaultMonoidList; iDefaultMonoidMaybe; iDefaultMonoidTuple₂;
-         iDefaultMonoidTuple₃; iDefaultMonoidUnit; iMonoidFun; iMonoidList;
-         iMonoidMaybe; iMonoidTuple₂; iMonoidTuple₃; iMonoidUnit; mappend;
-         mconcat; mempty; module DefaultMonoid; module Monoid)
+         MonoidEndoᵒᵖ; MonoidFirst; MonoidLast; MonoidProduct; MonoidSum;
+         iDefaultMonoidFun; iDefaultMonoidList; iDefaultMonoidMaybe;
+         iDefaultMonoidTuple₂; iDefaultMonoidTuple₃; iDefaultMonoidUnit;
+         iMonoidFun; iMonoidList; iMonoidMaybe; iMonoidTuple₂;
+         iMonoidTuple₃; iMonoidUnit; mappend; mconcat; mempty;
+         module DefaultMonoid; module Monoid)
 
 open import Haskell.Prelude.Natural public
   using (iBoundedBelowNat; iEnumNat; iEqNat; iIntegralNat; iNumNat;
@@ -212,7 +213,7 @@ sequence₋ = Haskell.Data.Foldable.sequence₋
 
 -------------------------------------------------
 
-open import Haskell.Prim.Traversable public
+open import Haskell.Prelude.Traversable public
   using (DefaultTraversable; Traversable;
          iDefaultTraversableEither; iDefaultTraversableList;
          iDefaultTraversableMaybe; iDefaultTraversablePair; iTraversableEither;
@@ -417,7 +418,7 @@ open Haskell.Prim.Functor.Instances     public
 open Haskell.Prim.Applicative.Instances public
 open Haskell.Prim.Monad.Instances       public
 open Haskell.Prim.MonadFail.Instances   public
-open Haskell.Prim.Traversable.Instances public
+open Haskell.Prelude.Traversable.Instances public
 
 open Haskell.Prelude.Enum.Instances        public
 open Haskell.Prelude.Eq.Instances          public

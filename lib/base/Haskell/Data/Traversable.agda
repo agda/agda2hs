@@ -7,7 +7,7 @@ open import Haskell.Prim.Monad
 
 open import Haskell.Prelude.Tuple
 
-open import Haskell.Prim.Traversable public
+open import Haskell.Prelude.Traversable public
   using (DefaultTraversable; Traversable;
          iDefaultTraversableEither; iDefaultTraversableList;
          iDefaultTraversableMaybe; iDefaultTraversablePair; iTraversableEither;

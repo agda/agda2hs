@@ -29,6 +29,10 @@ map : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂} → (a → b) �
 map f []       = []
 map f (x ∷ xs) = f x ∷ map f xs
 
+concatMapList : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂} → (a → List b) → List a → List b
+concatMapList f []       = []
+concatMapList f (x ∷ xs) = f x ++ concatMapList f xs
+
 lengthNat : ∀ {@0 ℓ} {a : Type ℓ} → List a → Nat
 lengthNat []       = 0
 lengthNat (_ ∷ xs) = addNat 1 (lengthNat xs)

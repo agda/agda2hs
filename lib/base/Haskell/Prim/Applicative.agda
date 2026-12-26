@@ -2,9 +2,8 @@ module Haskell.Prim.Applicative where
 
 open import Haskell.Prim
 open import Haskell.Prim.Semigroup hiding (module Instances)
-open import Haskell.Prim.Monoid hiding (module Instances)
+open import Haskell.Prim.Monoid
 open import Haskell.Prim.Functor hiding (module Instances)
-open import Haskell.Prim.Foldable hiding (module Instances)
 open import Haskell.Prim.Either
 open import Haskell.Prim.IO
 open import Haskell.Prim.List
@@ -72,7 +71,7 @@ module Instances where
 
     iDefaultApplicativeList : ApplicativeFrom<*> List
     iDefaultApplicativeList .pure x = x ∷ []
-    iDefaultApplicativeList ._<*>_ fs xs = foldMap (λ f → map f xs) fs
+    iDefaultApplicativeList ._<*>_ fs xs = concatMapList (λ f → map f xs) fs
 
     iApplicativeList : Applicative List
     iApplicativeList = record {ApplicativeFrom<*> iDefaultApplicativeList}

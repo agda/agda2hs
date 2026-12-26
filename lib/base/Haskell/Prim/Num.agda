@@ -6,8 +6,6 @@ open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Ord
-open import Haskell.Prim.Semigroup hiding (module Instances)
-open import Haskell.Prim.Monoid hiding (module Instances)
 open import Haskell.Prim.Word
 open import Haskell.Prim.Int
 open import Haskell.Prim.Integer using (integerFromNat)
@@ -164,41 +162,3 @@ module Instances where
     iNumDouble .fromInteger (negsuc n) = fromNeg (suc n)
 
 open Instances public
-
-open DefaultMonoid
-
--- ** MonoidSum and MonoidProduct method helpers
--- These mirror the fields of 'MonoidSum' and 'MonoidProduct' so they can be
--- tested independently of the primitive class instances.
-
-monoidSumMempty : ⦃ Num a ⦄ → a
-monoidSumMempty = fromInteger (integerFromNat 0)
-
-monoidSumAppend : ⦃ Num a ⦄ → a → a → a
-monoidSumAppend x y = x + y
-
-monoidSumConcat : ⦃ Num a ⦄ → List a → a
-monoidSumConcat [] = fromInteger (integerFromNat 0)
-monoidSumConcat (x ∷ xs) = x + monoidSumConcat xs
-
-monoidProductMempty : ⦃ Num a ⦄ → a
-monoidProductMempty = fromInteger (integerFromNat 1)
-
-monoidProductAppend : ⦃ Num a ⦄ → a → a → a
-monoidProductAppend x y = x * y
-
-monoidProductConcat : ⦃ Num a ⦄ → List a → a
-monoidProductConcat [] = fromInteger (integerFromNat 1)
-monoidProductConcat (x ∷ xs) = x * monoidProductConcat xs
-
-MonoidSum : ⦃ iNum : Num a ⦄ → Monoid a
-MonoidSum = record {DefaultMonoid (λ where
-  .mempty      → monoidSumMempty
-  .super ._<>_ → monoidSumAppend
- )}
-
-MonoidProduct : ⦃ iNum : Num a ⦄ → Monoid a
-MonoidProduct = record {DefaultMonoid (λ where
-  .mempty      → monoidProductMempty
-  .super ._<>_ → monoidProductAppend
- )}

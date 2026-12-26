@@ -2,10 +2,9 @@ module Haskell.Prim.Monad where
 
 open import Haskell.Prim
 open import Haskell.Prim.Semigroup hiding (module Instances)
-open import Haskell.Prim.Monoid hiding (module Instances)
+open import Haskell.Prim.Monoid
 open import Haskell.Prim.Functor hiding (module Instances)
 open import Haskell.Prim.Applicative hiding (module Instances)
-open import Haskell.Prim.Foldable hiding (module Instances)
 open import Haskell.Prim.Either
 open import Haskell.Prim.IO
 open import Haskell.Prim.List
@@ -62,7 +61,7 @@ module Instances where
     open DefaultMonad
 
     iDefaultMonadList : DefaultMonad List
-    iDefaultMonadList ._>>=_ = flip foldMap
+    iDefaultMonadList ._>>=_ xs f = concatMapList f xs
 
     iMonadList : Monad List
     iMonadList = record {DefaultMonad iDefaultMonadList}

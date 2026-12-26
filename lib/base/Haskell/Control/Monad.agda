@@ -4,11 +4,10 @@ open import Haskell.Prim
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Applicative
 open import Haskell.Prim.Alternative
-open import Haskell.Prim.Traversable
-
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.Foldable
+open import Haskell.Prelude.Traversable
 
 open import Haskell.Data.Foldable using (sequenceA₋; foldlM)
 open import Haskell.Data.List using (unzip; zipWith)
@@ -35,7 +34,7 @@ open import Haskell.Prim.MonadPlus public
          iDefaultMonadPlusList; iDefaultMonadPlusMaybe; iMonadPlusIO;
          iMonadPlusList; iMonadPlusMaybe; mplus; mzero;
          module DefaultMonadPlus; module MonadPlus)
-open import Haskell.Prim.Traversable public using (mapM; sequence)
+open import Haskell.Prelude.Traversable public using (mapM; sequence)
 
 open import Haskell.Data.Traversable public using (forM)
 open import Haskell.Data.Foldable public using (mapM₋; forM₋; sequence₋; msum)
