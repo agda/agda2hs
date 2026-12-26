@@ -5,7 +5,7 @@ open import Agda.Builtin.Word.Properties renaming (primWord64ToNatInjective to w
 
 open import Haskell.Prim
 open import Haskell.Prim.Natural
-open import Haskell.Prim.Char using (c2n; c2n-correct)
+open import Haskell.Prim.Char using (c2n)
 
 open import Haskell.Prelude.Eq
 open import Haskell.Prelude.Either using ( Either; Left; Right )
@@ -17,6 +17,7 @@ open import Haskell.Prelude.Word   using ( Word )
 
 open import Haskell.Extra.Dec   using ( mapReflects )
 
+open import Haskell.Law.Char
 open import Haskell.Law.Eq.Def
 open import Haskell.Law.Equality
 
