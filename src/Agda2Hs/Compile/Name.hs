@@ -87,8 +87,12 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prelude.Function._∘_"              `to` "_._"          `importing` Nothing
   , "Haskell.Prelude.Integer.integerToNat"
                                     `to` "fromInteger"  `importing` Nothing
-  , "Haskell.Prelude.Int.intToNat"     `to` "fromIntegral" `importing` Nothing
-  , "Haskell.Prelude.Int.intToWord"    `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.intToNat"        `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.intToWord"       `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.intToInteger"    `to` "toInteger"    `importing` Nothing
+  , "Haskell.Prim.Int.integerToInt"    `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Word.wordToInteger"  `to` "toInteger"    `importing` Nothing
+  , "Haskell.Prim.Word.integerToWord"  `to` "fromIntegral" `importing` Nothing
   , "Haskell.Prelude.Integer.integerFromNat" `to` "toInteger" `importing` Nothing
   , "Haskell.Prelude.Integer.integerNegate" `to` "negate"    `importing` Nothing
   , "Haskell.Prelude.Integer.integerLt" `to` "_<_"          `importing` Nothing

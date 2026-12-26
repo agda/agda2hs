@@ -54,6 +54,7 @@ isSpecialDef q = case prettyShow q of
   "Haskell.Prim.the"             -> Just expTypeSig
   "Haskell.Extra.Delay.runDelay" -> Just compileErasedApp
   "Agda.Builtin.Word.primWord64FromNat" -> Just primWord64FromNat
+  "Haskell.Prim.Char.primCharToInt" -> Just primCharToInt
   "Haskell.Prelude.Natural.predNat"           -> Just predNat
   "Haskell.Control.Exception.runMayThrow" -> Just runMayThrow
   _                              -> Nothing
@@ -134,6 +135,12 @@ primWord64FromNat ty args = compileArgs ty args >>= \case
   -- anything else
   n : es -> return $ eApp (hsVar "fromIntegral") [n] `eApp` es
   [] -> agda2hsError "primWord64FromNat must be applied to an argument"
+
+-- | Compile 'primCharToInt' to Haskell's 'fromEnum'.
+primCharToInt :: DefCompileRule
+primCharToInt ty args = compileArgs ty args >>= \case
+  [] -> return $ hsVar "fromEnum"
+  c : es -> return $ eApp (hsVar "fromEnum") [c] `eApp` es
 
 -- | Compile 'predNat' to Haskell's 'pred'. The erased proof argument is
 -- dropped by 'compileArgs', so the single remaining argument is the
@@ -471,7 +478,7 @@ isSpecialCon :: QName -> Maybe ConCompileRule
 isSpecialCon = prettyShow >>> \case
   "Haskell.Prelude.Tuple._,_"          -> Just tupleTerm
   "Haskell.Prelude.Tuple._×_×_._,_,_"  -> Just tupleTerm
-  "Haskell.Prelude.Int.Int.int64"      -> Just int64Term
+  "Haskell.Prim.Int.Int.int64"         -> Just int64Term
   "Haskell.Extra.Sigma._,_"         -> Just tupleTerm
   "Haskell.Extra.Erase.Erased"      -> Just erasedTerm
   "Haskell.Extra.Delay.Delay.now"   -> Just compileErasedApp
