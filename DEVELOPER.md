@@ -1,5 +1,56 @@
 # Developer Documentation
 
+## Formatting Haskell Imports
+
+The hand-written Haskell sources (`src/` and `test/Main.hs`) are formatted
+with [stylish-haskell](https://github.com/haskell/stylish-haskell), configured
+in `.stylish-haskell.yaml` to only sort and wrap import lists and remove
+trailing whitespace. Generated Haskell files (test goldens, tutorials, and
+`lib/containers/haskell/`) are not formatted.
+
+```bash
+# Format imports in place
+make format
+
+# Check formatting without modifying files
+make checkFormat
+```
+
+`make test` includes `make checkFormat`.
+
+### Editor integration (HLS)
+
+To format imports automatically on save, select `stylish-haskell` as the
+formatter in
+[Haskell Language Server](https://haskell-language-server.readthedocs.io/)
+(HLS) and enable format-on-save in your editor. HLS discovers
+`.stylish-haskell.yaml` from the project root.
+
+For example, in VS Code with the Haskell extension:
+
+```json
+{
+  "haskell.formattingProvider": "stylish-haskell",
+  "editor.formatOnSave": true
+}
+```
+
+In Neovim with `nvim-lspconfig`:
+
+```lua
+require('lspconfig').hls.setup {
+  settings = {
+    haskell = {
+      formattingProvider = 'stylish-haskell',
+    },
+  },
+}
+```
+
+Be careful not to run format-on-save on generated Haskell files (test goldens,
+tutorials, and `lib/containers/haskell/`); only the hand-written sources should
+be formatted this way.
+
 ## Running the Test Suite
 
 The test suite uses `tasty-golden` for golden value testing. Tests are organized into four categories:

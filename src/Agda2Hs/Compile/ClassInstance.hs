@@ -5,26 +5,26 @@ import Control.Monad.Except ( catchError )
 import Control.Monad.Reader ( asks, local )
 
 import Data.Foldable ( toList )
+import qualified Data.HashMap.Strict as HMap
 import Data.List ( nub )
 import Data.Maybe ( isJust, isNothing, mapMaybe )
-import qualified Data.HashMap.Strict as HMap
 
 import Agda.Compiler.Backend
 
 import Agda.Syntax.Common hiding ( Ranged )
+import Agda.Syntax.Common.Pretty ( prettyShow )
 import Agda.Syntax.Internal
 import Agda.Syntax.Internal.Pattern ( patternToTerm )
-import Agda.Syntax.Common.Pretty ( prettyShow )
 
-import Agda.TypeChecking.Pretty
 import Agda.TypeChecking.Errors ( prettyError )
-import Agda.TypeChecking.Substitute ( Apply(applyE), absApp )
+import Agda.TypeChecking.Pretty
 import Agda.TypeChecking.Records
+import Agda.TypeChecking.Substitute ( Apply (applyE), absApp )
 import Agda.TypeChecking.Telescope ( mustBePi )
 import Agda.TypeChecking.Warnings ( warning )
 
-import Agda.Utils.Monad ( ifNotM, whenM )
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
+import Agda.Utils.Monad ( ifNotM, whenM )
 
 import Agda2Hs.AgdaUtils
 import Agda2Hs.Compile.Function
@@ -36,7 +36,7 @@ import Agda2Hs.Compile.Utils
 
 import qualified Agda2Hs.Language.Haskell as Hs
 import Agda2Hs.Language.Haskell.Utils
-  ( alphaEq, pp, replaceName, unQual, eApp, patToExp )
+  ( alphaEq, eApp, patToExp, pp, replaceName, unQual )
 
 enableCopatterns :: C a -> C a
 enableCopatterns = local $ \e -> e { copatternsEnabled = True }

@@ -1,11 +1,11 @@
 module Agda2Hs.Compile.Var where
 
-import Agda2Hs.Compile.Types
+import Agda.Syntax.Abstract.Name ( nameConcrete )
 import Agda.Syntax.Common
 import Agda.Syntax.Common.Pretty ( prettyShow )
-import Agda.Syntax.Abstract.Name ( nameConcrete )
-import Agda.TypeChecking.Monad.Base ( ContextEntry(..) )
+import Agda.TypeChecking.Monad.Base ( ContextEntry (..) )
 import Agda.TypeChecking.Monad.Context ( lookupBV )
+import Agda2Hs.Compile.Types
 
 
 -- | Compile a variable.

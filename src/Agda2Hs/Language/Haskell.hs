@@ -20,11 +20,11 @@ module Agda2Hs.Language.Haskell
 import Agda2Hs.Language.Haskell.Pretty
 import Agda2Hs.Language.Haskell.Utils
 
-import Language.Haskell.Exts.Comments (Comment)
-import Language.Haskell.Exts.Build hiding (pApp)
-import Language.Haskell.Exts.ExactPrint (exactPrint)
-import Language.Haskell.Exts.Extension hiding (Strict, Lazy)
+import Language.Haskell.Exts.Build hiding ( pApp )
+import Language.Haskell.Exts.Comments ( Comment )
+import Language.Haskell.Exts.ExactPrint ( exactPrint )
+import Language.Haskell.Exts.Extension hiding ( Lazy, Strict )
 import Language.Haskell.Exts.Parser
 import Language.Haskell.Exts.Pretty
-import Language.Haskell.Exts.SrcLoc (SrcSpanInfo)
+import Language.Haskell.Exts.SrcLoc ( SrcSpanInfo )
 import Language.Haskell.Exts.Syntax

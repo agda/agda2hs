@@ -1,26 +1,26 @@
 module Agda2Hs.Compile.Term where
 
-import Control.Arrow ( (>>>), second )
+import Control.Arrow ( second, (>>>) )
 import Control.Monad.Reader
 
 import Data.Functor ( ($>) )
 import Data.List ( isPrefixOf )
-import qualified Data.Text as Text ( unpack )
 import qualified Data.Set as Set ( singleton )
+import qualified Data.Text as Text ( unpack )
 
-import Agda.Syntax.Common.Pretty ( prettyShow )
 import Agda.Syntax.Common
-import Agda.Syntax.Literal
+import Agda.Syntax.Common.Pretty ( prettyShow )
 import Agda.Syntax.Internal
+import Agda.Syntax.Literal
 
+import Agda.TypeChecking.Datatypes ( getConType )
 import Agda.TypeChecking.Monad
 import Agda.TypeChecking.Pretty
-import Agda.TypeChecking.Records ( shouldBeProjectible, isRecordType )
-import Agda.TypeChecking.Datatypes ( getConType )
-import Agda.TypeChecking.Reduce ( unfoldDefinitionStep, instantiate, reduce )
-import Agda.TypeChecking.Substitute
-import Agda.TypeChecking.Telescope ( telView, mustBePi, piApplyM, flattenTel )
 import Agda.TypeChecking.ProjectionLike ( reduceProjectionLike )
+import Agda.TypeChecking.Records ( isRecordType, shouldBeProjectible )
+import Agda.TypeChecking.Reduce ( instantiate, reduce, unfoldDefinitionStep )
+import Agda.TypeChecking.Substitute
+import Agda.TypeChecking.Telescope ( flattenTel, mustBePi, piApplyM, telView )
 
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 import Agda.Utils.Maybe
@@ -29,14 +29,14 @@ import Agda.Utils.Size
 
 import Agda2Hs.Compile.Name ( compileQName, importInstance )
 
-import Agda2Hs.Compile.Type ( compileType, compileDom, compileTelSize )
+import Agda2Hs.Compile.Type ( compileDom, compileTelSize, compileType )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
 import Agda2Hs.Compile.Var ( compileDBVar )
 
 import qualified Agda2Hs.Language.Haskell as Hs
 import Agda2Hs.Language.Haskell.Utils
-  ( hsName, pp, eApp, hsLambda, hsUnqualName, hsVar )
+  ( eApp, hsLambda, hsName, hsUnqualName, hsVar, pp )
 
 import {-# SOURCE #-} Agda2Hs.Compile.Function ( compileClause' )
 import qualified Data.List as L

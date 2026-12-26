@@ -1,34 +1,35 @@
 module Agda2Hs.Compile.Record where
 
 import Control.Monad ( unless, when )
-import Control.Monad.Reader ( MonadReader(local) )
+import Control.Monad.Reader ( MonadReader (local) )
 
-import Data.List ( (\\), nub )
-import Data.List.NonEmpty ( NonEmpty(..) )
+import Data.List ( nub, (\\) )
+import Data.List.NonEmpty ( NonEmpty (..) )
 import Data.Map ( Map )
 import qualified Data.Map as Map
 
 import Agda.Compiler.Backend
 
-import Agda.Syntax.Common ( HasEta'(..) )
+import Agda.Syntax.Common ( HasEta' (..) )
 import Agda.Syntax.Internal
 
-import Agda.TypeChecking.Pretty ( ($$), (<+>), text, vcat, prettyTCM, pretty, prettyList_ )
-import Agda.TypeChecking.Substitute ( TelV(TelV), Apply(apply) )
+import Agda.TypeChecking.Pretty
+  ( pretty, prettyList_, prettyTCM, text, vcat, ($$), (<+>) )
+import Agda.TypeChecking.Substitute ( Apply (apply), TelV (TelV) )
 import Agda.TypeChecking.Telescope
 
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 
 import Agda2Hs.AgdaUtils
 import Agda2Hs.Compile.ClassInstance
-import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 import Agda2Hs.Compile.Function ( compileFun )
-import Agda2Hs.Compile.Type ( compileDomType, compileTeleBinds, compileDom )
+import Agda2Hs.Compile.Ports ( tellDefinitionExport )
+import Agda2Hs.Compile.Type ( compileDom, compileDomType, compileTeleBinds )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
 
 import qualified Agda2Hs.Language.Haskell as Hs
-import Agda2Hs.Language.Haskell.Utils ( definedName, pp, isQuantifiedAsst )
+import Agda2Hs.Language.Haskell.Utils ( definedName, isQuantifiedAsst, pp )
 
 -- | Primitive fields and default implementations
 type MinRecord = ([Hs.Name ()], Map (Hs.Name ()) (Hs.Decl ()))

@@ -2,37 +2,38 @@ module Agda2Hs.AgdaUtils where
 
 import qualified Data.Map as Map
 import Data.Maybe ( fromMaybe, isJust )
-import Data.String ( fromString )
 import qualified Data.Set as Set
+import Data.String ( fromString )
 
 import Agda.Compiler.Backend hiding ( Args )
 
 import Agda.Interaction.BasicOps ( parseName )
 import Agda.Interaction.FindFile ( findFile' )
 
+import qualified Agda.Syntax.Abstract as A
+import qualified Agda.Syntax.Abstract.Views as A
 import Agda.Syntax.Common ( defaultArg )
 import Agda.Syntax.Common.Pretty ( prettyShow )
 import qualified Agda.Syntax.Concrete as C
-import qualified Agda.Syntax.Abstract as A
-import qualified Agda.Syntax.Abstract.Views as A
 import Agda.Syntax.Internal
 import Agda.Syntax.Position ( noRange )
 import Agda.Syntax.Scope.Base
 import Agda.Syntax.Scope.Monad
 import Agda.Syntax.TopLevelModuleName
-import Agda.Syntax.Translation.ConcreteToAbstract ( TopLevelInfo, topLevelDecls )
+import Agda.Syntax.Translation.ConcreteToAbstract
+  ( TopLevelInfo, topLevelDecls )
 
 import Agda.TypeChecking.Pretty
+import Agda.TypeChecking.Reduce ( reduceDefCopy )
 import Agda.TypeChecking.Sort
 import Agda.TypeChecking.Substitute
 import Agda.TypeChecking.Telescope
-import Agda.TypeChecking.Reduce ( reduceDefCopy )
 
 import Agda.Utils.Either ( isRight )
-import Agda.Utils.GetOpt ( OptDescr(..) , ArgDescr(..) )
-import qualified Agda.Utils.List1 as List1
-import Agda.Utils.Monad ( ifM, foldM )
+import Agda.Utils.GetOpt ( ArgDescr (..), OptDescr (..) )
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
+import qualified Agda.Utils.List1 as List1
+import Agda.Utils.Monad ( foldM, ifM )
 
 import AgdaInternals ()
 

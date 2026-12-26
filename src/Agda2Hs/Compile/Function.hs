@@ -3,43 +3,51 @@ module Agda2Hs.Compile.Function where
 import Control.Arrow ( (***) )
 import Control.Monad.Reader ( asks )
 
-import Agda.Compiler.Backend hiding (Args, Strictness)
+import Agda.Compiler.Backend hiding ( Args, Strictness )
 import Agda.Compiler.Common
 
 import Agda.Syntax.Common
+import Agda.Syntax.Common.Pretty ( prettyShow )
 import Agda.Syntax.Internal
 import Agda.Syntax.Internal.Pattern ( patternToTerm )
 import Agda.Syntax.Literal
-import Agda.Syntax.Common.Pretty ( prettyShow )
 
-import Agda.TypeChecking.Pretty
-import Agda.TypeChecking.Substitute
-import Agda.TypeChecking.Telescope ( mustBePi, piApplyM )
 import Agda.TypeChecking.Datatypes ( getConType )
+import Agda.TypeChecking.Pretty
 import Agda.TypeChecking.Records ( getDefType )
 import Agda.TypeChecking.Reduce ( reduce )
+import Agda.TypeChecking.Substitute
+import Agda.TypeChecking.Telescope ( mustBePi, piApplyM )
 import Agda.TypeChecking.Warnings ( warning )
 
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 import Agda.Utils.Maybe
 import Agda.Utils.Monad
-import Agda.Utils.Size ( Sized(size) )
+import Agda.Utils.Size ( Sized (size) )
 
-import AgdaInternals ( inWhereBlockOf )
 import Agda2Hs.AgdaUtils
-import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 import Agda2Hs.Compile.Name ( compileQName )
+import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 import Agda2Hs.Compile.Postulate ( compilePostulate )
 import Agda2Hs.Compile.Term ( compileTerm, dependentDom )
-import Agda2Hs.Compile.Type ( compileType, compileDom, compileDomType )
+import Agda2Hs.Compile.Type ( compileDom, compileDomType, compileType )
 import Agda2Hs.Compile.TypeDefinition ( compileTypeDef )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
 import Agda2Hs.Compile.Var ( compileDBVar )
+import AgdaInternals ( inWhereBlockOf )
 
 import qualified Agda2Hs.Language.Haskell as Hs
 import Agda2Hs.Language.Haskell.Utils
-  ( alphaEqWith, hsName, matchType, pApp, patToExp, pp, constrainType, qualifyType )
+  ( alphaEqWith
+  , constrainType
+  , hsName
+  , matchType
+  , pApp
+  , patToExp
+  , pp
+  , qualifyType
+  )
 import Agda2Hs.Pragma
 
 -- | Compilation rules for specific constructors in patterns.

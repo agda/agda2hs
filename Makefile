@@ -1,6 +1,9 @@
-.PHONY : build install agda repl libHtml testContainers test succeed fail warn custom golden golden-succeed golden-fail golden-warn golden-custom clean docs fixWhitespace checkWhitespace have-bin-%
+.PHONY : build install agda repl libHtml testContainers test succeed fail warn custom golden golden-succeed golden-fail golden-warn golden-custom clean docs fixWhitespace checkWhitespace format checkFormat have-bin-%
 
 FILES = $(shell find src -type f)
+CABAL ?= cabal
+STYLISH_BIN = stylish-haskell
+STYLISH_FILES = $(shell find src -name '*.hs') test/Main.hs
 
 build :
 	cabal build
@@ -22,7 +25,7 @@ testContainers:
 	cd ./lib/containers && ./generate-haskell.sh && cabal build containers-prop
 
 # Run all tests
-test : checkWhitespace test-on-CI
+test : checkWhitespace checkFormat test-on-CI
 
 # Run all tests except for fix-whitespace
 test-on-CI : succeed fail warn custom testContainers
@@ -87,6 +90,16 @@ fixWhitespace : have-bin-$(FIXW_BIN) fix-whitespace.yaml
 ## Check the whitespace issue without fixing it.
 checkWhitespace : have-bin-$(FIXW_BIN) fix-whitespace.yaml
 	$(FIXW_BIN) --check
+
+## Format imports in the hand-written Haskell sources.
+format : have-bin-$(STYLISH_BIN) .stylish-haskell.yaml
+	$(STYLISH_BIN) --config .stylish-haskell.yaml --inplace $(STYLISH_FILES)
+
+## Check import formatting without modifying files.
+checkFormat : have-bin-$(STYLISH_BIN) .stylish-haskell.yaml
+	@set -e; for f in $(STYLISH_FILES); do \
+		$(STYLISH_BIN) --config .stylish-haskell.yaml "$$f" | diff -u "$$f" -; \
+	done
 
 ## Installing binaries for developer services
 have-bin-% :

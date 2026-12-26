@@ -1,28 +1,27 @@
 module Agda2Hs.Render where
 
 import Control.Monad ( when )
-import Control.Monad.IO.Class ( MonadIO(liftIO) )
+import Control.Monad.IO.Class ( MonadIO (liftIO) )
 
 import Data.Bifunctor ( bimap )
 import Data.Function ( on )
-import Data.List ( sortBy, nub, unzip4 )
+import Data.List ( nub, sortBy, unzip4 )
 import Data.Maybe ( fromMaybe )
 
-import System.FilePath ( takeDirectory )
 import System.Directory ( createDirectoryIfMissing )
+import System.FilePath ( takeDirectory )
 
 import Agda.Compiler.Backend
 
-import Agda.Syntax.Position
 import Agda.Syntax.Common.Pretty ( prettyShow )
+import Agda.Syntax.Position
 import Agda.Utils.Monad ( and2M, orM )
 
-import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Ports
-import Agda2Hs.Compile.Utils ( moduleFileName, hsModuleKind, HsModuleKind(..) )
+import Agda2Hs.Compile.Types
+import Agda2Hs.Compile.Utils ( HsModuleKind (..), hsModuleKind, moduleFileName )
 import qualified Agda2Hs.Language.Haskell as Hs
-import Agda2Hs.Language.Haskell.Utils
-  ( extToName, pp, moveToTop, insertParens )
+import Agda2Hs.Language.Haskell.Utils ( extToName, insertParens, moveToTop, pp )
 import Agda2Hs.Pragma ( getForeignPragmas )
 
 -- Rendering --------------------------------------------------------------

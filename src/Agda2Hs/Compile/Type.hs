@@ -10,28 +10,28 @@ import Control.Monad.Reader ( asks )
 import Agda.Compiler.Backend hiding ( Args, Strictness )
 
 import Agda.Syntax.Common
-import Agda.Syntax.Internal
 import Agda.Syntax.Common.Pretty ( prettyShow )
+import Agda.Syntax.Internal
 
 import Agda.TypeChecking.Pretty
 import Agda.TypeChecking.Reduce ( reduce )
 import Agda.TypeChecking.Substitute
 import Agda.TypeChecking.Telescope
-import Agda.Utils.Haskell.Syntax ( Strictness(..) )
+import Agda.Utils.Haskell.Syntax ( Strictness (..) )
 
 import Agda.Utils.Impossible ( __IMPOSSIBLE__ )
 import Agda.Utils.Maybe ( ifJustM )
-import Agda.Utils.Monad ( ifM, whenM, and2M, or2M )
-import Agda.Utils.Size ( Sized(size) )
+import Agda.Utils.Monad ( and2M, ifM, or2M, whenM )
+import Agda.Utils.Size ( Sized (size) )
 
+import Agda2Hs.AgdaUtils
 import Agda2Hs.Compile.Name ( compileQName )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
 import Agda2Hs.Compile.Var
-import Agda2Hs.AgdaUtils
 import qualified Agda2Hs.Language.Haskell as Hs
 import Agda2Hs.Language.Haskell.Utils
-  ( hsName, tApp, constrainType, qualifyType )
+  ( constrainType, hsName, qualifyType, tApp )
 
 
 -- | Type definitions from the prelude that get special translation rules.

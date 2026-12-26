@@ -5,18 +5,18 @@
 {-# LANGUAGE MultiParamTypeClasses #-}
 module AgdaInternals where
 
-import Control.Monad.Writer
 import Control.Monad.State
+import Control.Monad.Writer
 
 import Data.Maybe ( mapMaybe )
 
-import Agda.Syntax.Internal
 import Agda.Syntax.Common.Pretty
+import Agda.Syntax.Internal
 import Agda.TypeChecking.Monad
 import Agda.TypeChecking.Pretty hiding ( pretty )
 import Agda.TypeChecking.Substitute
-import Agda.Utils.Size
 import qualified Agda.Utils.Set1 as Set1
+import Agda.Utils.Size
 
 instance Subst Clause where
   type SubstArg Clause = DeBruijnPattern

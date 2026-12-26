@@ -1,45 +1,51 @@
 module Agda2Hs.Compile where
 
-import Prelude hiding (null)
+import Prelude hiding ( null )
 
+import Control.Arrow ( (>>>) )
 import Control.Monad.IO.Class
-import Control.Monad.Trans.RWS.CPS ( evalRWST )
 import Control.Monad.State ( gets )
-import Control.Arrow ((>>>))
+import Control.Monad.Trans.RWS.CPS ( evalRWST )
 import Data.IORef
-import Data.List ( isPrefixOf, group, sort )
+import Data.List ( group, isPrefixOf, sort )
 
 import qualified Data.Map as M
 import qualified Data.Set as S
 
-import qualified Agda.Interaction.Imports as Imp
-import Agda.Interaction.FindFile ( findFile )
 import Agda.Compiler.Backend
-import Agda.Compiler.Common ( curIF, curDefs, sortDefs )
-import Agda.Utils.FileName ( isNewerThan )
-import Agda.Syntax.Scope.Base ( emptyScopeInfo )
+import Agda.Compiler.Common ( curDefs, curIF, sortDefs )
+import Agda.Interaction.FindFile ( findFile )
+import qualified Agda.Interaction.Imports as Imp
 import Agda.Syntax.Common.Pretty ( prettyShow )
+import qualified Agda.Syntax.Concrete as C
+import Agda.Syntax.Scope.Base ( emptyScopeInfo )
 import Agda.Syntax.Translation.ConcreteToAbstract
 import Agda.TypeChecking.Pretty
-import qualified Agda.Syntax.Concrete as C
+import Agda.Utils.FileName ( isNewerThan )
 import Agda.Utils.Impossible
-import Agda.Utils.Maybe
 import Agda.Utils.List
+import Agda.Utils.Maybe
+import Agda.Utils.Monad ( anyM, when, whenM )
 import Agda.Utils.Null
-import Agda.Utils.Monad ( whenM, anyM, when )
 
 import Agda2Hs.AgdaUtils ( resolveStringName )
-import Agda2Hs.Compile.ClassInstance ( compileInstance, checkCompileToInstancePragma )
-import Agda2Hs.Compile.Data ( compileData, checkCompileToDataPragma )
+import Agda2Hs.Compile.ClassInstance
+  ( checkCompileToInstancePragma, compileInstance )
+import Agda2Hs.Compile.Data ( checkCompileToDataPragma, compileData )
+import Agda2Hs.Compile.Function
+  ( checkCompileToFunctionPragma
+  , checkTransparentPragma
+  , compileFun
+  , recordInlineSymbols
+  )
 import Agda2Hs.Compile.Ports ( tellDefinitionExport )
-import Agda2Hs.Compile.Function ( compileFun, checkTransparentPragma, checkCompileToFunctionPragma, recordInlineSymbols )
 import Agda2Hs.Compile.Postulate ( compilePostulate )
-import Agda2Hs.Compile.Record ( compileRecord, checkUnboxPragma )
+import Agda2Hs.Compile.Record ( checkUnboxPragma, compileRecord )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
 import Agda2Hs.Config
-import Agda2Hs.Pragma
 import Agda2Hs.Language.Haskell.Utils ( declaredNames )
+import Agda2Hs.Pragma
 
 import qualified Agda2Hs.Language.Haskell as Hs
 

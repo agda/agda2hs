@@ -4,13 +4,13 @@ import Agda.Compiler.Backend
 
 import Agda.Syntax.Internal
 
+import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 import Agda2Hs.Compile.Type ( compileType )
 import Agda2Hs.Compile.Types
 import Agda2Hs.Compile.Utils
-import Agda2Hs.Compile.Ports ( tellDefinitionExport )
 
 import qualified Agda2Hs.Language.Haskell as Hs
-import Agda2Hs.Language.Haskell.Utils ( pp, hsError )
+import Agda2Hs.Language.Haskell.Utils ( hsError, pp )
 
 compilePostulate :: Definition -> C [Hs.Decl ()]
 compilePostulate def = do
