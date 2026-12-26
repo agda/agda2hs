@@ -104,3 +104,9 @@ isNegativeInteger (negsuc _) = True
 IsNonNegativeInteger (pos _)      = ⊤
 IsNonNegativeInteger n@(negsuc _) =
   UnsatisfiedConstraint (primStringAppend (primShowInteger n) (" is negative"))
+
+-- | Convert a non-negative integer to a natural number.
+-- In compiled Haskell code this is rewritten to @fromInteger@.
+integerToNat : (x : Integer) → @0 ⦃ IsNonNegativeInteger x ⦄ → Nat
+integerToNat (pos n) = n
+integerToNat (negsuc _) ⦃ () ⦄
