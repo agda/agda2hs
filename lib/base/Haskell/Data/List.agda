@@ -9,7 +9,7 @@ open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Eq
 open import Haskell.Prelude.Ord
 open import Haskell.Prelude.Num
-open import Haskell.Prelude.RecNat using (recNat)
+open import Haskell.Prelude.Natural using (recNat)
 
 open import Haskell.Control.Arrow
 

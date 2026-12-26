@@ -16,7 +16,6 @@ open import Haskell.Prelude.Tuple
 open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Either
-open import Haskell.Prelude.RecNat using (recNat)
 
 
 --------------------------------------------------------------------------------
@@ -135,18 +134,6 @@ record OrdFromLessThan {@0 ℓ} (a : Type ℓ) : Type ℓ where
 open Ord ⦃...⦄ public
 {-# COMPILE AGDA2HS Ord existing-class #-}
 
--- ** Nat ordering helpers
-
-maxNat : Nat → Nat → Nat
-maxNat = recNat (λ _ → Nat → Nat)
-  (λ y → y)
-  (λ m rec y → if eqNat y 0 then suc m else suc (rec (monusNat y 1)))
-
-minNat : Nat → Nat → Nat
-minNat = recNat (λ _ → Nat → Nat)
-  (λ _ → zero)
-  (λ _ rec y → if eqNat y 0 then zero else suc (rec (monusNat y 1)))
-
 -- ** Ord instance method helpers
 -- These definitions are exposed so they can be tested independently of the
 -- primitive class instances.
@@ -195,16 +182,6 @@ compareOrdering GT GT = EQ
 
 module Instances where
   instance
-    iOrdFromLessThanNat : OrdFromLessThan Nat
-    iOrdFromLessThanNat .OrdFromLessThan._<_ = ltNat
-
-    iOrdNat : Ord Nat
-    iOrdNat = record
-      { OrdFromLessThan iOrdFromLessThanNat
-      ; max = maxNat
-      ; min = minNat
-      }
-
     iOrdFromLessThanInteger : OrdFromLessThan Integer
     iOrdFromLessThanInteger .OrdFromLessThan._<_ = ltInteger
 

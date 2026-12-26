@@ -3,6 +3,7 @@ module Haskell.Law.Num.Integer where
 open import Haskell.Prim
 
 open import Haskell.Prelude.Num
+open import Haskell.Prelude.Natural
 open import Haskell.Prelude.Integer
 
 open import Haskell.Law.Equality
