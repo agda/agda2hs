@@ -16,14 +16,14 @@ head (x ∷ _) = x
 
 last : ∀ {@0 ℓ} {@0 a : Type ℓ} → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → a
 last (x ∷ [])         = x
-last (_ ∷ xs@(_ ∷ _)) = last xs
+last (_ ∷ (y ∷ ys))   = last (y ∷ ys)
 
 tail : ∀ {@0 ℓ} {@0 a : Type ℓ} → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
 tail (_ ∷ xs) = xs
 
 init : ∀ {@0 ℓ} {@0 a : Type ℓ} → (xs : List a) → @0 ⦃ NonEmpty xs ⦄ → List a
 init (x ∷ [])         = []
-init (x ∷ xs@(_ ∷ _)) = x ∷ init xs
+init (x ∷ (y ∷ ys))   = x ∷ init (y ∷ ys)
 
 map : ∀ {@0 ℓ₁ ℓ₂} {@0 a : Type ℓ₁} {@0 b : Type ℓ₂} → (a → b) → List a → List b
 map f []       = []
