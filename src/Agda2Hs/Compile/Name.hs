@@ -87,7 +87,12 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim.Integer.integerToNat"
                                     `to` "fromInteger"  `importing` Nothing
   , "Haskell.Prim.Int.intToNat"     `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Int.intToWord"    `to` "fromIntegral" `importing` Nothing
   , "Haskell.Prim.Int.integerToInt" `to` "fromIntegral" `importing` Nothing
+  , "Haskell.Prim.Integer.integerFromNat" `to` "toInteger" `importing` Nothing
+  , "Haskell.Prim.Integer.integerNegate" `to` "negate"    `importing` Nothing
+  , "Haskell.Prim.Integer.integerLt" `to` "_<_"          `importing` Nothing
+  , "Haskell.Prim.Integer.integerEq" `to` "_==_"         `importing` Nothing
   , "Haskell.Prim.Int.intToInteger" `to` "toInteger"    `importing` Nothing
   , "Haskell.Prim.Word.wordToInteger"
                                     `to` "toInteger"    `importing` Nothing

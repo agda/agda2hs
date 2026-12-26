@@ -21,21 +21,19 @@ intToWord : Int → Word64
 intToWord (int64 a) = a
 
 unsafeIntToNat : Int → Nat
-unsafeIntToNat a = w2n (intToWord a)
+unsafeIntToNat a = w2n (the Word64 (intToWord a))
 
 
 --------------------------------------------------
 -- Literals
 
-private
-  2⁶⁴ : Nat
-  2⁶⁴ = 18446744073709551616
+2⁶³ : Nat
+2⁶³ = 9223372036854775808
+{-# COMPILE AGDA2HS 2⁶³ inline #-}
 
-  2⁶³ : Nat
-  2⁶³ = 9223372036854775808
-
-  maxInt : Nat
-  maxInt = monusNat 2⁶³ 1
+maxIntNat : Nat
+maxIntNat = monusNat 2⁶³ 1
+{-# COMPILE AGDA2HS maxIntNat inline #-}
 
 instance
   iNumberInt : Number Int
@@ -51,41 +49,42 @@ instance
 -- Arithmetic
 
 isNegativeInt : Int → Bool
-isNegativeInt (int64 w) = ltNat maxInt (w2n w)
+isNegativeInt a = ltNat maxIntNat (unsafeIntToNat a)
 
 eqInt : Int → Int → Bool
-eqInt (int64 a) (int64 b) = eqNat (w2n a) (w2n b)
+eqInt a b = eqNat (unsafeIntToNat a) (unsafeIntToNat b)
 
 negateInt : Int → Int
-negateInt (int64 a) = int64 (n2w (monusNat 2⁶⁴ (w2n a)))
+negateInt a = int64 (n2w (monusNat 2⁶⁴ (unsafeIntToNat a)))
 
 intToInteger : Int → Integer
-intToInteger a = if isNegativeInt a then negsuc (monusNat (unsafeIntToNat (negateInt a)) 1)
-                                    else pos (unsafeIntToNat a)
+intToInteger a = if isNegativeInt a
+                 then integerNegate (integerFromNat (unsafeIntToNat (negateInt a)))
+                 else integerFromNat (unsafeIntToNat a)
 
 integerToInt : Integer → Int
-integerToInt (pos    n) = int64 (n2w n)
-integerToInt (negsuc n) = negateInt (int64 (n2w (suc n)))
+integerToInt x =
+  if integerLt x 0
+  then negateInt (int64 (n2w (integerAbsToNat x)))
+  else int64 (n2w (integerAbsToNat x))
 
-private
-  ltPosInt : Int → Int → Bool
-  ltPosInt (int64 a) (int64 b) = ltWord a b
+ltPosInt : Int → Int → Bool
+ltPosInt a b = ltWord (intToWord a) (intToWord b)
 
 ltInt : Int → Int → Bool
-ltInt a b with isNegativeInt a | isNegativeInt b
-... | True  | False = True
-... | False | True  = False
-... | True  | True  = ltPosInt (negateInt b) (negateInt a)
-... | False | False = ltPosInt a b
+ltInt a b =
+  if isNegativeInt a
+  then if isNegativeInt b then ltPosInt (negateInt b) (negateInt a) else True
+  else if isNegativeInt b then False else ltPosInt a b
 
 addInt : Int → Int → Int
-addInt (int64 a) (int64 b) = int64 (addWord a b)
+addInt a b = int64 (addWord (intToWord a) (intToWord b))
 
 subInt : Int → Int → Int
 subInt a b = addInt a (negateInt b)
 
 mulInt : Int → Int → Int
-mulInt (int64 a) (int64 b) = int64 (mulWord a b)
+mulInt a b = int64 (mulWord (intToWord a) (intToWord b))
 
 absInt : Int → Int
 absInt a = if isNegativeInt a then negateInt a else a
@@ -102,7 +101,7 @@ showInt a = showInteger (intToInteger a)
 -- Constraints
 
 @0 IsNonNegativeInt : Int → Type
-IsNonNegativeInt a@(int64 _) =
+IsNonNegativeInt a =
   if isNegativeInt a then UnsatisfiedConstraint (primStringAppend (primStringFromList (showInt a)) " is negative")
                      else ⊤
 
