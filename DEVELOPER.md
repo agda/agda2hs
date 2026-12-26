@@ -19,6 +19,18 @@ make test
 cabal test agda2hs-test
 ```
 
+Tests run in parallel by default, using one worker per processor. Before the
+parallel tests start, the base library interfaces and the local modules shared
+by Fail/Warn tests are built once. Succeed tests do not write interface files,
+and incremental tests are serialised, so concurrent tests never race on the
+same interface files. To control the number of parallel tests, use
+`PARALLEL_TESTS` with `make` or pass `-j` to the test suite:
+
+```bash
+make PARALLEL_TESTS=4 succeed
+cabal test agda2hs-test --test-options='-j4'
+```
+
 ### Running Specific Test Categories
 
 ```bash

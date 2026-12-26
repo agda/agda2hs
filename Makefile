@@ -27,44 +27,49 @@ test : checkWhitespace test-on-CI
 # Run all tests except for fix-whitespace
 test-on-CI : succeed fail warn custom testContainers
 
+# Run tests in parallel, one per processor by default. Override with e.g.
+#   make PARALLEL_TESTS=4 test
+PARALLEL_TESTS ?= $(shell getconf _NPROCESSORS_ONLN)
+TEST_JOBS = -j$(PARALLEL_TESTS)
+
 # The trailing dot in the test patterns selects a test group exactly, so that
 # e.g. a "SucceedFoo" test in another group is not matched. --no-create makes
 # missing goldens fail validation.
 
 # Run only successful tests
 succeed :
-	cabal test agda2hs-test --test-options='-p Succeed. --no-create'
+	cabal test agda2hs-test --test-options='-p Succeed. --no-create $(TEST_JOBS)'
 
 # Run only failing tests
 fail :
-	cabal test agda2hs-test --test-options='-p Fail. --no-create'
+	cabal test agda2hs-test --test-options='-p Fail. --no-create $(TEST_JOBS)'
 
 # Run only warning tests
 warn :
-	cabal test agda2hs-test --test-options='-p Warn. --no-create'
+	cabal test agda2hs-test --test-options='-p Warn. --no-create $(TEST_JOBS)'
 
 # Run only custom tests
 custom :
-	cabal test agda2hs-test --test-options='-p Custom. --no-create'
+	cabal test agda2hs-test --test-options='-p Custom. --no-create $(TEST_JOBS)'
 
 # Update all golden values
 golden : golden-succeed golden-fail golden-warn golden-custom
 
 # Update golden values for successful tests
 golden-succeed :
-	cabal test agda2hs-test --test-options='-p Succeed. --accept'
+	cabal test agda2hs-test --test-options='-p Succeed. --accept $(TEST_JOBS)'
 
 # Update golden values for failing tests
 golden-fail :
-	cabal test agda2hs-test --test-options='-p Fail. --accept'
+	cabal test agda2hs-test --test-options='-p Fail. --accept $(TEST_JOBS)'
 
 # Update golden values for warning tests
 golden-warn :
-	cabal test agda2hs-test --test-options='-p Warn. --accept'
+	cabal test agda2hs-test --test-options='-p Warn. --accept $(TEST_JOBS)'
 
 # Update golden values for custom tests
 golden-custom :
-	cabal test agda2hs-test --test-options='-p Custom. --accept'
+	cabal test agda2hs-test --test-options='-p Custom. --accept $(TEST_JOBS)'
 
 clean :
 	cabal clean

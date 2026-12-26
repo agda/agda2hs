@@ -1,11 +1,14 @@
 module Main where
 
+import Control.Concurrent.MVar (MVar, modifyMVar_, newMVar, withMVar)
 import Control.Monad (forM, filterM)
 import qualified Data.ByteString.Lazy as LBS
-import Data.List (isPrefixOf, isSuffixOf, isInfixOf, sort)
+import Data.List (intercalate, isPrefixOf, isSuffixOf, isInfixOf, nub, sort)
 import Data.Ord (Down(..))
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
+import qualified Data.Text.IO as TIO
+import GHC.Conc (getNumProcessors)
 import System.Directory
   ( createDirectoryIfMissing
   , doesDirectoryExist
@@ -18,6 +21,7 @@ import System.Directory
   , removePathForcibly
   , setCurrentDirectory
   )
+import System.Environment (getArgs, withArgs)
 import System.Exit (ExitCode(..))
 import System.FilePath ((</>), dropExtension, makeRelative, splitDirectories, takeDirectory)
 import System.Process
@@ -26,7 +30,7 @@ import System.Process
   , readCreateProcessWithExitCode
   , readProcessWithExitCode
   )
-import Test.Tasty (TestTree, defaultMain, testGroup)
+import Test.Tasty (TestTree, defaultMain, testGroup, withResource)
 import Test.Tasty.Golden (goldenVsStringDiff)
 import Test.Tasty.HUnit (assertBool, testCase, (@?=))
 
@@ -44,9 +48,25 @@ ghcPackages = ["base", "bytestring"]
 
 main :: IO ()
 main = do
+  args <- getArgs
+  if any isNumThreadsArg args
+    then runTests
+    else do
+      -- Default to running one test per processor, like the Agda test suite.
+      -- An explicit @--num-threads@/@-j@ option on the command line takes
+      -- precedence.
+      numProcessors <- getNumProcessors
+      withArgs (args ++ ["-j" ++ show (max 1 numProcessors)]) runTests
+  where
+    isNumThreadsArg arg =
+      "-j" `isPrefixOf` arg || "--num-threads" `isPrefixOf` arg
+
+runTests :: IO ()
+runTests = do
   -- Discover the test directory path (relative to the current working directory)
   cwd <- getCurrentDirectory
   let testDir = cwd </> "test"
+      baseDir = cwd </> "lib" </> "base"
 
   -- Change to the test directory so that agda2hs can find the agda-lib
   setCurrentDirectory testDir
@@ -61,14 +81,39 @@ main = do
   succeedTests <- discoverSucceedTests testDir buildDir
   failTests <- discoverFailTests testDir buildDir
   warnTests <- discoverWarnTests testDir buildDir
-  customTests <- discoverIncrementalTests testDir buildDir
+  incrLock <- newMVar ()
+  customTests <- discoverIncrementalTests testDir buildDir incrLock
+
+  -- Pre-compile lib/base and the local modules imported by the Fail and Warn
+  -- tests once before running tests in parallel. Otherwise every test process
+  -- would race to write the same .agdai files, and on a cold checkout they
+  -- would all duplicate the work of type checking the base library.
+  -- (Succeed tests use --no-write-interfaces and incremental tests are
+  -- serialised, so they do not need their local modules pre-compiled.)
+  failImports <- findLocalImports testDir ["Fail"]
+  warnImports <- findLocalImports testDir ["Warn"]
+  baseLock <- newMVar False
+  failLock <- newMVar False
+  warnLock <- newMVar False
+  let runOnce lock action = modifyMVar_ lock $ \alreadyDone ->
+        if alreadyDone
+          then return True
+          else action >> return True
+      withOnce lock action test =
+        withResource (runOnce lock action) (const (return ())) (const test)
+      warmBase = checkWarmup "lib/base" $ runAgda2Hs baseDir
+        ["--disable-backend", "--build-library", "-v0"]
+      warmBaseOnce = runOnce baseLock warmBase
+      warmImports imports = mapM_ (uncurry warmModule) imports
 
   -- Run tests
   defaultMain $ testGroup "agda2hs"
-    [ testGroup "Succeed" succeedTests
-    , testGroup "Fail" failTests
-    , testGroup "Warn" warnTests
-    , testGroup "Custom"
+    [ withOnce baseLock warmBase $ testGroup "Succeed" succeedTests
+    , withOnce failLock (warmBaseOnce >> warmImports failImports) $
+        testGroup "Fail" failTests
+    , withOnce warnLock (warmBaseOnce >> warmImports warnImports) $
+        testGroup "Warn" warnTests
+    , withOnce baseLock warmBase $ testGroup "Custom"
         [ testGroup "Incremental" customTests ]
     , testGroup "CLI" (cliTests testDir)
     ]
@@ -103,9 +148,9 @@ discoverWarnTests testDir buildDir =
 -- after deleting only its output, forcing its dependencies to be skipped, and
 -- checks that the regenerated output still matches the golden file
 -- (see Issue #486).
-discoverIncrementalTests :: FilePath -> FilePath -> IO [TestTree]
-discoverIncrementalTests testDir buildDir =
-  discoverTests testDir buildDir "Custom/Incremental" ".hs" SkipHelpers incrementalTest
+discoverIncrementalTests :: FilePath -> FilePath -> MVar () -> IO [TestTree]
+discoverIncrementalTests testDir buildDir lock =
+  discoverTests testDir buildDir "Custom/Incremental" ".hs" SkipHelpers (incrementalTest lock)
 
 -- | Whether .agda files without a matching golden file are helper modules that
 -- are skipped, or tests for which a missing golden is an error.
@@ -161,6 +206,51 @@ findAgdaFiles dir = do
   subFiles <- concat <$> mapM findAgdaFiles dirs
   return $ agdaFiles ++ subFiles
 
+-- | Find local modules (relative to test/Succeed, test/Fail or test/Warn)
+-- imported by any .agda file in the given test directories.
+-- Returns pairs of project root and module path relative to that root.
+findLocalImports :: FilePath -> [FilePath] -> IO [(FilePath, FilePath)]
+findLocalImports testDir dirs = do
+  let roots = [testDir </> dir | dir <- ["Fail", "Warn", "Succeed"]]
+  modules <- concat <$> forM roots (\root -> do
+    files <- findAgdaFiles root
+    return
+      [ ( intercalate "." (splitDirectories (dropExtension (makeRelative root file)))
+        , (root, makeRelative root file)
+        )
+      | file <- files
+      ])
+  sourceFiles <- concat <$> mapM (findAgdaFiles . (testDir </>)) dirs
+  importedNames <- concat <$> mapM importedModuleNames sourceFiles
+  return $ nub [ entry | name <- importedNames, Just entry <- [lookup name modules] ]
+
+-- | Extract module names from import statements in an Agda source file.
+importedModuleNames :: FilePath -> IO [String]
+importedModuleNames file = do
+  contents <- TIO.readFile file
+  return $ concatMap (parseImport . map T.unpack . T.words) (T.lines contents)
+  where
+    parseImport tokens = case tokens of
+      ("open" : "import" : name : _) -> [name]
+      ("import" : name : _) -> [name]
+      ("private" : "open" : "import" : name : _) -> [name]
+      ("private" : "import" : name : _) -> [name]
+      _ -> []
+
+-- | Type check a module from the given project root.
+warmModule :: FilePath -> FilePath -> IO ()
+warmModule root file =
+  checkWarmup (root </> file) $ runAgda2Hs root ["--disable-backend", file, "-v0"]
+
+-- | Fail the test run with a helpful message if pre-compiling a module fails.
+checkWarmup :: String -> IO (ExitCode, String, String) -> IO ()
+checkWarmup label action = do
+  (exitCode, stdout, stderr) <- action
+  case exitCode of
+    ExitSuccess -> return ()
+    ExitFailure _ -> ioError $ userError $
+      "Failed to pre-compile " ++ label ++ ":\n" ++ stdout ++ stderr
+
 -- | Create a test for a succeed case.
 -- Runs agda2hs on the .agda file, checks that it produces no warnings, compares
 -- the output .hs to the golden file, then compiles the .hs file with ghc.
@@ -190,8 +280,10 @@ succeedTest testDir buildDir testName agdaFile goldenFile =
 
     -- Run agda2hs with include path for Succeed directory. Warnings are enabled
     -- so that a test that produces any must be moved to the Warn directory.
+    -- --no-write-interfaces keeps concurrent tests from writing the same
+    -- shared interface files for imported modules.
     (exitCode, stdout, stderr) <- runAgda2Hs succeedDir
-      ([agdaFile, "-o", outDir, "-v0", "-v", "warning:1", "-i" ++ succeedDir] ++ configArgs)
+      ([agdaFile, "-o", outDir, "-v0", "--no-write-interfaces", "-v", "warning:1", "-i" ++ succeedDir] ++ configArgs)
 
     case exitCode of
       ExitSuccess
@@ -283,14 +375,19 @@ warnTest testDir buildDir testName agdaFile goldenFile =
 -- First compiles the module from scratch, then deletes only its output so that
 -- it is recompiled while its dependencies are considered up-to-date (and thus
 -- skipped). The regenerated output must still match the clean output.
-incrementalTest :: FilePath -> FilePath -> String -> FilePath -> FilePath -> TestTree
-incrementalTest testDir buildDir testName agdaFile goldenFile =
-  goldenVsStringDiff testName diffCmd goldenFile $ do
+incrementalTest :: MVar () -> FilePath -> FilePath -> String -> FilePath -> FilePath -> TestTree
+incrementalTest lock testDir buildDir testName agdaFile goldenFile =
+  goldenVsStringDiff testName diffCmd goldenFile $ withMVar lock $ \_ -> do
     let incrDir = testDir </> "Custom" </> "Incremental"
-        -- Output to build directory to avoid polluting source tree
-        outDir = buildDir </> "Custom" </> "Incremental"
+        -- Output to build directory to avoid polluting source tree. Each test
+        -- gets its own directory so that incremental tests do not race on
+        -- generated files or interface files. They are also serialised with a
+        -- lock because all incremental tests share the same Agda project and
+        -- interface build directory.
+        outDir = buildDir </> "Custom" </> "Incremental" </> testName
+        generatedFile = outDir </> dropExtension (makeRelative incrDir agdaFile) ++ ".hs"
 
-    createDirectoryIfMissing True outDir
+    createDirectoryIfMissing True (takeDirectory generatedFile)
 
     -- First, compile from scratch so that both this module and its
     -- dependencies are generated and their interface files are written.
@@ -300,7 +397,6 @@ incrementalTest testDir buildDir testName agdaFile goldenFile =
       ExitFailure _ -> return $ stringToLBS $
         "agda2hs (clean) failed:\n" ++ stdout1 ++ stderr1
       ExitSuccess -> do
-        let generatedFile = outDir </> dropExtension (makeRelative incrDir agdaFile) ++ ".hs"
         -- Delete only this module's output. Its dependencies keep their output
         -- and interface files, so they will be skipped on the next run.
         removeFile generatedFile
