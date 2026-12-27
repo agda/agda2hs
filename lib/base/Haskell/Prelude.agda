@@ -19,15 +19,6 @@ open import Haskell.Prim                public
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Natural public
   using (Nat; zero; suc; iNumberNat)
-open import Haskell.Prim.Bounded public
-  using (Bounded; BoundedAbove; BoundedBelow; iBounded; iBoundedAboveBool;
-         iBoundedAboveChar; iBoundedAboveInt; iBoundedAboveOrdering;
-         iBoundedAboveTuple₂; iBoundedAboveTuple₃; iBoundedAboveUnit;
-         iBoundedAboveWord; iBoundedBelowBool; iBoundedBelowChar;
-         iBoundedBelowInt; iBoundedBelowOrdering;
-         iBoundedBelowTuple₂; iBoundedBelowTuple₃; iBoundedBelowUnit;
-         iBoundedBelowWord; maxBound; minBound; module Bounded;
-         module BoundedAbove; module BoundedBelow)
 open import Haskell.Data.Char public
   using (eqChar)
 open import Haskell.Prim.IO public
@@ -36,6 +27,15 @@ open import Haskell.Prim.IO public
 
 open import Haskell.Prelude.Bool public
   using (_&&_; _||_; not; otherwise)
+open import Haskell.Prelude.Bounded public
+  using (Bounded; BoundedAbove; BoundedBelow; iBounded; iBoundedAboveBool;
+         iBoundedAboveChar; iBoundedAboveInt; iBoundedAboveOrdering;
+         iBoundedAboveTuple₂; iBoundedAboveTuple₃; iBoundedAboveUnit;
+         iBoundedAboveWord; iBoundedBelowBool; iBoundedBelowChar;
+         iBoundedBelowInt; iBoundedBelowOrdering;
+         iBoundedBelowTuple₂; iBoundedBelowTuple₃; iBoundedBelowUnit;
+         iBoundedBelowWord; maxBound; minBound; module Bounded;
+         module BoundedAbove; module BoundedBelow)
 open import Haskell.Prelude.Double public
   using (Double; iNegativeDouble; iNumberDouble)
 open import Haskell.Prelude.Either public
@@ -390,13 +390,11 @@ IsJust (Just _) = ⊤
 -------------------------------------------------
 -- Instance re-exports
 
-open Haskell.Prim.Bounded.Instances     public
 open Haskell.Prim.Functor.Instances     public
 open Haskell.Prim.Applicative.Instances public
 open Haskell.Prim.Monad.Instances       public
-open Haskell.Prelude.MonadFail.Instances   public
-open Haskell.Prelude.Traversable.Instances public
 
+open Haskell.Prelude.Bounded.Instances     public
 open Haskell.Prelude.Enum.Instances        public
 open Haskell.Prelude.Eq.Instances          public
 open Haskell.Prelude.Ord.Instances         public
@@ -405,6 +403,8 @@ open Haskell.Prelude.Show.Instances        public
 open Haskell.Prelude.Semigroup.Instances   public
 open Haskell.Prelude.Monoid.Instances      public
 open Haskell.Prelude.Foldable.Instances    public
+open Haskell.Prelude.MonadFail.Instances   public
+open Haskell.Prelude.Traversable.Instances public
 
 -------------------------------------------------
 
