@@ -30,14 +30,14 @@ open import Haskell.Prim.Bounded public
          module BoundedAbove; module BoundedBelow)
 open import Haskell.Data.Char public
   using (eqChar)
-open import Haskell.Prim.Double public
-  using (Double; iNegativeDouble; iNumberDouble)
 open import Haskell.Prim.IO public
   using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
          print; putChar; putStr; putStrLn; readFile; writeFile)
 
 open import Haskell.Prelude.Bool public
   using (_&&_; _||_; not; otherwise)
+open import Haskell.Prelude.Double public
+  using (Double; iNegativeDouble; iNumberDouble)
 open import Haskell.Prelude.Either public
   using (Either; Left; Right; either; testBool; module Either)
 open import Haskell.Prelude.Enum public

@@ -6,7 +6,7 @@ open import Haskell.Prim.Natural
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.String
 open import Haskell.Prim.Eq
-open import Haskell.Prim.Num hiding (module Instances)
+open import Haskell.Prim.Num
 
 {-|
 The internal helpers 'negNat' and 'subNat' are defined using primitive Nat
