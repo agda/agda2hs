@@ -22,11 +22,6 @@ open Haskell.Prelude.Eq.Instances
 open Haskell.Prelude.Num.Instances
 open Haskell.Prelude.Ord.Instances
 
-instance
-  postulate iIntegralInt     : Integral Int
-  postulate iIntegralInteger : Integral Integer
-  postulate iIntegralWord    : Integral Word
-
 --------------------------------------------------
 -- Numeric functions from the Haskell Prelude
 
@@ -62,3 +57,10 @@ fromIntegral x = fromInteger (toInteger x)
 
 realToFrac : ⦃ Real a ⦄ → ⦃ Fractional b ⦄ → a → b
 realToFrac x = fromRational (toRational x)
+
+module Instances where
+  instance
+    postulate iIntegralInt     : Integral Int
+    postulate iIntegralInteger : Integral Integer
+    postulate iIntegralWord    : Integral Word
+open Instances public

@@ -85,24 +85,19 @@ defaultSpecialRules = Map.fromList
   , "Agda.Builtin.Bool.Bool.false"  `to` "False"        `importing` Nothing
   , "Agda.Builtin.Bool.Bool.true"   `to` "True"         `importing` Nothing
   , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
-  , "Haskell.Prim.Sized.until"      `to` "until"        `importing` Nothing
-  , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
-  , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing
-  , "Haskell.Prim.Alternative.Alternative"       `to` "Alternative"  `importing` Just "Control.Applicative"
-  , "Haskell.Prim.Alternative.Alternative._<|>_" `to` "_<|>_" `importing` Just "Control.Applicative"
-  , "Haskell.Prim.Alternative.Alternative.empty" `to` "empty" `importing` Just "Control.Applicative"
-  , "Haskell.Prim.MonadPlus.MonadPlus" `to` "MonadPlus" `importing` Just "Control.Monad"
-  , "Haskell.Prim.MonadPlus.MonadPlus.mzero" `to` "mzero" `importing` Just "Control.Monad"
-  , "Haskell.Prim.MonadPlus.MonadPlus.mplus" `to` "mplus" `importing` Just "Control.Monad"
-  , "Haskell.Prim.Rational.Ratio"             `to` "Ratio"       `importing` Just "Data.Ratio"
-  , "Haskell.Prim.Rational.Rational"          `to` "Rational"    `importing` Just "Data.Ratio"
-  , "Haskell.Prim.Rational.Ratio.numerator"   `to` "numerator"   `importing` Just "Data.Ratio"
-  , "Haskell.Prim.Rational.Ratio.denominator" `to` "denominator" `importing` Just "Data.Ratio"
-  , "Haskell.Prim.Rational._:%_"              `to` "_%_"         `importing` Just "Data.Ratio"
-  , "Haskell.Prim.Exception.Exception" `to` "Exception" `importing` Just "Control.Exception"
+  , "Haskell.Prim.Exception.Exception"
+                                    `to` "Exception"    `importing` Just "Control.Exception"
   , "Haskell.Prim.Exception.Exception.displayException"
-                                    `to` "displayException" `importing` Just "Control.Exception"
-  , "Haskell.Prim.Exception.MayThrow.throw" `to` "throw"  `importing` Just "Control.Exception"
+                                    `to` "displayException"
+                                                        `importing` Just "Control.Exception"
+  , "Haskell.Prim.Exception.MayThrow.throw"
+                                    `to` "throw"        `importing` Just "Control.Exception"
+  , "Haskell.Prim.Rational.Ratio"   `to` "Ratio"        `importing` Just "Data.Ratio"
+  , "Haskell.Prim.Rational.Ratio.numerator"
+                                    `to` "numerator"    `importing` Just "Data.Ratio"
+  , "Haskell.Prim.Rational.Ratio.denominator"
+                                    `to` "denominator"  `importing` Just "Data.Ratio"
+  , "Haskell.Prim.Rational._:%_"    `to` "_%_"          `importing` Just "Data.Ratio"
   ]
   where infixr 6 `to`, `importing`
         to = (,)
