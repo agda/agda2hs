@@ -1,4 +1,4 @@
-module Haskell.Prim.MonadFail where
+module Haskell.Prelude.MonadFail where
 
 open import Haskell.Prim
 open import Haskell.Prim.Monad hiding (module Instances)

@@ -16,9 +16,9 @@ open import Haskell.Control.Arrow
 open import Haskell.Prelude.List public
   using (_++_; head; init; last; lengthNat; map; tail)
 open import Haskell.Prelude.Foldable public
-  using (null; length; foldl; foldl'; foldl1; foldr; foldr1; sum; product; maximum; minimum; elem)
-open import Haskell.Data.Foldable public
-  using (concat; concatMap; and; or; any; all; maximumBy; minimumBy; notElem; find)
+  using (null; length; foldl; foldl'; foldl1; foldr; foldr1;
+         sum; product; maximum; minimum; elem; concat; concatMap;
+         and; or; any; all; maximumBy; minimumBy; notElem; find)
 open import Haskell.Data.Traversable public using (mapAccumL; mapAccumR)
 open import Haskell.Data.String public using (lines; words; unlines; unwords)
 

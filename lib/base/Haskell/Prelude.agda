@@ -173,7 +173,7 @@ open import Haskell.Prim.Monad public
          iMonadEither; iMonadFun; iMonadIO; iMonadList; iMonadMaybe;
          iMonadTuple₂; iMonadTuple₃; return; module DefaultMonad;
          module Do; module Dont; module Monad)
-open import Haskell.Prim.MonadFail public
+open import Haskell.Prelude.MonadFail public
   using (MonadFail; MonadFailList; MonadFailMaybe; fail; iMonadFailIO;
          module MonadFail)
 
@@ -185,16 +185,11 @@ _=<<_ = Haskell.Control.Monad._=<<_
 
 open import Haskell.Prelude.Foldable public
   using (DefaultFoldable; Foldable; elem; foldMap; foldl; foldl'; foldl1; foldr;
-         foldr1; iDefaultFoldableEither; iDefaultFoldableList;
+         foldr1; mapM₋; sequence₋;
+         iDefaultFoldableEither; iDefaultFoldableList;
          iDefaultFoldableMaybe; iDefaultFoldablePair; iFoldableEither;
          iFoldableList; iFoldableMaybe; iFoldablePair; maximum; minimum;
          product; sum; module DefaultFoldable; module Foldable)
-
-mapM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (a → m b) → t a → m ⊤
-mapM₋ = Haskell.Data.Foldable.mapM₋
-
-sequence₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → t (m a) → m ⊤
-sequence₋ = Haskell.Data.Foldable.sequence₋
 
 -------------------------------------------------
 
@@ -402,7 +397,7 @@ open Haskell.Prim.Bounded.Instances     public
 open Haskell.Prim.Functor.Instances     public
 open Haskell.Prim.Applicative.Instances public
 open Haskell.Prim.Monad.Instances       public
-open Haskell.Prim.MonadFail.Instances   public
+open Haskell.Prelude.MonadFail.Instances   public
 open Haskell.Prelude.Traversable.Instances public
 
 open Haskell.Prelude.Enum.Instances        public

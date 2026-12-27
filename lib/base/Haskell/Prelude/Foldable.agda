@@ -11,6 +11,8 @@ open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Either
 open import Haskell.Prim.Tuple
+open import Haskell.Prim.Applicative hiding (module Instances)
+open import Haskell.Prim.Monad hiding (module Instances)
 
 open import Haskell.Prelude.Monoid hiding (module Instances)
 
@@ -211,6 +213,48 @@ record DefaultFoldable (t : Type → Type) : Type₁ where
     productDefault {t = t} {a = a} (foldMap ⦃ MonoidProduct ⦄) xs
 
 open Foldable ⦃...⦄ public
+
+concat : ⦃ Foldable t ⦄ → t (List a) → List a
+concat = foldMap id
+
+concatMap : ⦃ Foldable t ⦄ → (a → List b) → t a → List b
+concatMap = foldMap
+
+any : ⦃ Foldable t ⦄ → (a → Bool) → t a → Bool
+any p = foldr (λ x acc → p x || acc) False
+
+all : ⦃ Foldable t ⦄ → (a → Bool) → t a → Bool
+all p = foldr (λ x acc → p x && acc) True
+
+and : ⦃ Foldable t ⦄ → t Bool → Bool
+and = all id
+
+or : ⦃ Foldable t ⦄ → t Bool → Bool
+or = any id
+
+maximumBy : ⦃ _ : Foldable t ⦄ → (a → a → Ordering) → (s : t a) → @0 ⦃ NonEmpty (toList s) ⦄ → a
+maximumBy cmp = foldr1 λ x y → case cmp x y of λ where
+  GT → x
+  _  → y
+
+minimumBy : ⦃ _ : Foldable t ⦄ → (a → a → Ordering) → (s : t a) → @0 ⦃ NonEmpty (toList s) ⦄ → a
+minimumBy cmp = foldr1 λ x y → case cmp x y of λ where
+  GT → y
+  _  → x
+
+notElem : ⦃ Foldable t ⦄ → ⦃ Eq a ⦄ → a → t a → Bool
+notElem x t = not (elem x t)
+
+find : ⦃ Foldable t ⦄ → (a → Bool) → t a → Maybe a
+find p = foldr (λ x acc → if p x then Just x else acc) Nothing
+
+mapM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (a → m b) → t a → m ⊤
+mapM₋ f = foldr (λ x m → f x >> m) (pure tt)
+{-# COMPILE AGDA2HS mapM₋ existing #-}
+
+sequence₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → t (m a) → m ⊤
+sequence₋ = foldr (λ mx my → mx >> my) (pure tt)
+{-# COMPILE AGDA2HS sequence₋ existing #-}
 
 -- ** instance helpers
 foldMapListWith : ∀ {a b : Type} → (b → b → b) → b → (a → b) → List a → b

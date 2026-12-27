@@ -1,9 +1,11 @@
 module Haskell.Data.String where
 
 open import Haskell.Prim
+
 open import Haskell.Prelude.List
+open import Haskell.Prelude.Foldable
+
 open import Haskell.Data.Char
-open import Haskell.Data.Foldable
 
 open import Haskell.Prim.String public
   using (String; iIsStringString)
@@ -32,7 +34,7 @@ words : String → List String
 words = wordsGo False
 
 unlines : List String → String
-unlines = concatMap (_++ "\n")
+unlines = concatMapList (_++ "\n")
 
 unwords : List String → String
 unwords [] = ""

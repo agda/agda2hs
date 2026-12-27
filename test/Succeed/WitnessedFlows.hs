@@ -2,6 +2,7 @@ module WitnessedFlows
   (Range(..), createRange, createRange', createRangeCase, createRangeGuardSeq, createRangeGuardFmap)
 where
 
+import Control.Applicative ()
 import Control.Monad (guard)
 
 data Range = MkRange Int Int

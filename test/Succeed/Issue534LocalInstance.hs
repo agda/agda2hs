@@ -2,7 +2,7 @@ module Issue534LocalInstance
   (MyType(..), test)
 where
 
-import Control.Applicative (Alternative, empty, (<|>))
+import Control.Applicative (Alternative(empty, (<|>)))
 
 data MyType a = MkMyType (Maybe a)
 
