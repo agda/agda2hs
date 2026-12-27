@@ -1,13 +1,15 @@
 module Haskell.Prelude.Monoid where
 
 open import Haskell.Prim
-open import Haskell.Prim.Semigroup hiding (module Instances)
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Natural
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Tuple
 open import Haskell.Prim.Num
 open import Haskell.Prim.Integer using (integerFromNat)
+
+open import Haskell.Prelude.Semigroup hiding (module Instances)
+
 open import Haskell.Prim.Monoid public
 
 -- ** instances

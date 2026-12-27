@@ -2,7 +2,7 @@ module Haskell.Prelude.Ord where
 
 open import Haskell.Prim
 open import Haskell.Prim.Eq
-open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Semigroup
 open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
 open import Haskell.Prim.Word

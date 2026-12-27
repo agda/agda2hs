@@ -1,7 +1,7 @@
 module Haskell.Prim.Applicative where
 
 open import Haskell.Prim
-open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Semigroup
 open import Haskell.Prim.Monoid
 open import Haskell.Prim.Functor hiding (module Instances)
 open import Haskell.Prim.Either

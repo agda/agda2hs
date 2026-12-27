@@ -1,7 +1,7 @@
 module Haskell.Prim.Monad where
 
 open import Haskell.Prim
-open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Semigroup
 open import Haskell.Prim.Monoid
 open import Haskell.Prim.Functor hiding (module Instances)
 open import Haskell.Prim.Applicative hiding (module Instances)

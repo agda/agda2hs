@@ -5,7 +5,7 @@ open import Haskell.Prim.Bool
 open import Haskell.Prim.Int
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Ord
-open import Haskell.Prim.Semigroup hiding (module Instances)
+open import Haskell.Prim.Semigroup
 open import Haskell.Prim.Num
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
