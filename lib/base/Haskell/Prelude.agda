@@ -17,10 +17,6 @@ open import Haskell.Prim                public
          _≡_; refl;
          error; absurd; coerce;
          a; b; c; d; e; f; m; s; t)
-open import Haskell.Prim.Natural public
-  using (Nat; zero; suc; iNumberNat)
-open import Haskell.Data.Char public
-  using (eqChar)
 open import Haskell.Prim.IO public
   using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
          print; putChar; putStr; putStrLn; readFile; writeFile)
@@ -106,7 +102,8 @@ open import Haskell.Prelude.Monoid public
          module DefaultMonoid; module Monoid)
 
 open import Haskell.Prelude.Natural public
-  using (iBoundedBelowNat; iEnumNat; iEqNat; iIntegralNat; iNumNat;
+  using (Nat; zero; suc; iNumberNat;
+         iBoundedBelowNat; iEnumNat; iEqNat; iIntegralNat; iNumNat;
          iOrdFromLessThanNat; iOrdNat; iRealNat; iShowNat; iShow₂Nat)
 
 open import Haskell.Prim.Floating public
