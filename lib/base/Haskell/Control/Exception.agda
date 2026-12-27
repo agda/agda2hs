@@ -1,12 +1,12 @@
 module Haskell.Control.Exception where
 
 open import Haskell.Prim
-open import Haskell.Prim.Applicative
-open import Haskell.Prim.Functor
 open import Haskell.Prim.IO
 open import Haskell.Prim.Monad
 open import Haskell.Prim.String
 
+open import Haskell.Prelude.Functor
+open import Haskell.Prelude.Applicative
 open import Haskell.Prelude.Either
 open import Haskell.Prelude.Eq
 open import Haskell.Prelude.Maybe

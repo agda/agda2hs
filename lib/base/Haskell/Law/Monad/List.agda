@@ -1,8 +1,8 @@
 module Haskell.Law.Monad.List where
 
 open import Haskell.Prim
-open import Haskell.Prim.Monad
 
+open import Haskell.Prelude.Monad
 open import Haskell.Prelude.List
 
 open import Haskell.Law.Monad.Def

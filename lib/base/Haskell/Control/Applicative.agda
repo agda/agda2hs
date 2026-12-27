@@ -8,7 +8,7 @@ open import Haskell.Prelude.List
 open import Haskell.Prelude.Maybe
 open import Haskell.Prelude.Foldable hiding (module Instances)
 
-open import Haskell.Prim.Applicative public
+open import Haskell.Prelude.Applicative public
   using (_*>_; _<*_; _<*>_; Applicative; ApplicativeFrom<*>;
          ApplicativeFromLiftA2; iApplicativeEither; iApplicativeFun;
          iApplicativeIO; iApplicativeList; iApplicativeMaybe;
@@ -79,4 +79,4 @@ open Instances public
 -------------------------------------------------
 -- Instance re-exports
 
-open Haskell.Prim.Applicative.Instances public
+open Haskell.Prelude.Applicative.Instances public

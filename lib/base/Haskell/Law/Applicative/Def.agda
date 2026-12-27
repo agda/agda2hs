@@ -1,10 +1,9 @@
 module Haskell.Law.Applicative.Def where
 
 open import Haskell.Prim
-open import Haskell.Prim.Functor
 
-open import Haskell.Prim.Applicative
-
+open import Haskell.Prelude.Functor
+open import Haskell.Prelude.Applicative
 open import Haskell.Prelude.Monoid
 open import Haskell.Prelude.Tuple
 

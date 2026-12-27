@@ -1,8 +1,8 @@
 module Haskell.Law.Functor.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prim.Functor
 
+open import Haskell.Prelude.Functor
 open import Haskell.Prelude.Maybe
 
 open import Haskell.Law.Functor.Def

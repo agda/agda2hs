@@ -11,8 +11,8 @@ open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Either
 open import Haskell.Prim.Tuple
-open import Haskell.Prim.Applicative hiding (module Instances)
-open import Haskell.Prim.Monad hiding (module Instances)
+open import Haskell.Prim.Applicative
+open import Haskell.Prim.Monad
 
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Monoid hiding (module Instances)

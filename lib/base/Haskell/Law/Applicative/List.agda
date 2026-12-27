@@ -1,9 +1,9 @@
 module Haskell.Law.Applicative.List where
 
 open import Haskell.Prim
-open import Haskell.Prim.Applicative
-open import Haskell.Prim.Functor
 
+open import Haskell.Prelude.Applicative
+open import Haskell.Prelude.Functor
 open import Haskell.Prelude.List
 
 open import Haskell.Law.Applicative.Def

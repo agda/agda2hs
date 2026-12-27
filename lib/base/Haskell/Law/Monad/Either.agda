@@ -1,8 +1,8 @@
 module Haskell.Law.Monad.Either where
 
 open import Haskell.Prim
-open import Haskell.Prim.Monad
 
+open import Haskell.Prelude.Monad
 open import Haskell.Prelude.Either
 
 open import Haskell.Law.Monad.Def

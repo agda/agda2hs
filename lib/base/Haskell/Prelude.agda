@@ -141,7 +141,7 @@ import Haskell.Control.Monad
 import Haskell.Data.Foldable
 
 -- Functor, DefaultFunctor and their instances live in Haskell.Prim.Functor.
-open import Haskell.Prim.Functor public
+open import Haskell.Prelude.Functor public
   using (_<$_; DefaultFunctor; Functor; fmap; iDefaultFunctorEither;
          iDefaultFunctorFun; iDefaultFunctorIO; iDefaultFunctorList;
          iDefaultFunctorMaybe; iDefaultFunctorTuple₂; iDefaultFunctorTuple₃;
@@ -154,7 +154,7 @@ _<$>_ = Haskell.Data.Functor._<$>_
 
 -------------------------------------------------
 
-open import Haskell.Prim.Applicative public
+open import Haskell.Prelude.Applicative public
   using (_*>_; _<*_; _<*>_; Applicative; ApplicativeFrom<*>;
          ApplicativeFromLiftA2; iApplicativeEither; iApplicativeFun;
          iApplicativeIO; iApplicativeList; iApplicativeMaybe;
@@ -166,7 +166,7 @@ open import Haskell.Prim.Applicative public
 
 -------------------------------------------------
 
-open import Haskell.Prim.Monad public
+open import Haskell.Prelude.Monad public
   using (_>>_; _>>=_; DefaultMonad; Monad; iDefaultMonadEither;
          iDefaultMonadFun; iDefaultMonadIO; iDefaultMonadList;
          iDefaultMonadMaybe; iDefaultMonadTuple₂; iDefaultMonadTuple₃;
@@ -390,9 +390,9 @@ IsJust (Just _) = ⊤
 -------------------------------------------------
 -- Instance re-exports
 
-open Haskell.Prim.Functor.Instances     public
-open Haskell.Prim.Applicative.Instances public
-open Haskell.Prim.Monad.Instances       public
+open Haskell.Prelude.Functor.Instances     public
+open Haskell.Prelude.Applicative.Instances public
+open Haskell.Prelude.Monad.Instances       public
 
 open Haskell.Prelude.Bounded.Instances     public
 open Haskell.Prelude.Enum.Instances        public

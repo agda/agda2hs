@@ -1,13 +1,13 @@
 module Haskell.Control.Monad where
 
 open import Haskell.Prim
-open import Haskell.Prim.Applicative hiding (module Instances)
 open import Haskell.Prim.IO
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Natural
 
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Applicative hiding (module Instances)
 open import Haskell.Prelude.Foldable hiding (module Instances)
 open import Haskell.Prelude.Traversable hiding (module Instances)
 
@@ -15,13 +15,13 @@ open import Haskell.Control.Applicative hiding (module Instances)
 open import Haskell.Data.List using (unzip; zipWith)
 open import Haskell.Extra.Erase
 
-open import Haskell.Prim.Functor public
+open import Haskell.Prelude.Functor public
   using (_<$_; DefaultFunctor; Functor; fmap; iDefaultFunctorEither;
          iDefaultFunctorFun; iDefaultFunctorIO; iDefaultFunctorList;
          iDefaultFunctorMaybe; iDefaultFunctorTuple₂; iDefaultFunctorTuple₃;
          iFunctorEither; iFunctorFun; iFunctorIO; iFunctorList; iFunctorMaybe;
          iFunctorTuple₂; iFunctorTuple₃; module DefaultFunctor; module Functor)
-open import Haskell.Prim.Monad public
+open import Haskell.Prelude.Monad public
   using (_>>_; _>>=_; DefaultMonad; Monad; iDefaultMonadEither;
          iDefaultMonadFun; iDefaultMonadIO; iDefaultMonadList;
          iDefaultMonadMaybe; iDefaultMonadTuple₂; iDefaultMonadTuple₃;
@@ -248,8 +248,7 @@ open Instances public
 -------------------------------------------------
 -- Instance re-exports
 
-open Haskell.Prim.Functor.Instances     public
-open Haskell.Prim.Applicative.Instances public
-open Haskell.Prim.Monad.Instances       public
-
+open Haskell.Prelude.Functor.Instances     public
+open Haskell.Prelude.Applicative.Instances public
+open Haskell.Prelude.Monad.Instances       public
 open Haskell.Prelude.MonadFail.Instances   public
