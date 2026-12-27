@@ -11,13 +11,13 @@ open import Haskell.Prelude
 open import Haskell.Data.Maybe
 open import Haskell.Extra.Refinement
 
+open import Haskell.Prim.Delay public
+  using (Delay; now; later; module Delay;
+         HasResult; module HasResult; runDelay)
+
 private variable
   x y z : a
   @0 i : Size
-
-data Delay (a : Type) (@0 i : Size) : Type where
-  now : a → Delay a i
-  later : Thunk (Delay a) i → Delay a i
 
 bindDelay : Delay a i → (a → Delay b i) → Delay b i
 bindDelay (now x)   f = f x
@@ -44,19 +44,6 @@ instance
       iDefaultMonadDelay : DefaultMonad (λ a → Delay a i)
       iDefaultMonadDelay .DefaultMonad._>>=_ = bindDelay
 
-data HasResult (x : a) : Delay a i → Type where
-  instance
-    now   : HasResult x (now x)
-    later : ⦃ HasResult x (y .force) ⦄ → HasResult x (later y)
-
-runDelay : {@0 x : a} (y : Delay a ∞) → @0 HasResult x y → a
-runDelay (now x) now = x
-runDelay (later y) (later ⦃ p ⦄) = runDelay (y .force) p
-
-runDelaySound : {@0 x : a} (y : Delay a ∞) → (@0 hr : HasResult x y) → runDelay y hr ≡ x
-runDelaySound (now x) now = refl
-runDelaySound (later y) (later ⦃ hr ⦄) = runDelaySound (y .force) hr
-
 -- tryDelay and unDelay cannot and should not be compiled to Haskell,
 -- so they are marked as erased.
 @0 tryDelay : (y : Delay a ∞) → Nat → Maybe (∃ a (λ x → HasResult x y))
@@ -66,3 +53,7 @@ tryDelay (later y) (suc n) = fmap (mapRefine (λ p → later ⦃ p ⦄)) (tryDel
 
 @0 unDelay : (y : Delay a ∞) (n : Nat) → @0 {IsJust (tryDelay y n)} → a
 unDelay y n {p} = fromJust (tryDelay y n) {p} .value
+
+runDelaySound : {@0 x : a} (y : Delay a ∞) → (@0 hr : HasResult x y) → runDelay y hr ≡ x
+runDelaySound (now x) now = refl
+runDelaySound (later y) (later ⦃ hr ⦄) = runDelaySound (y .force) hr

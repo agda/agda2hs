@@ -15,7 +15,7 @@ open import Haskell.Prim                public
          Number; fromNat; Negative; fromNeg;
          IsString; fromString;
          _≡_; refl;
-         error; absurd;
+         error; absurd; coerce;
          a; b; c; d; e; f; m; s; t)
 open import Haskell.Prim.Natural public
   using (Nat; zero; suc; iNumberNat)
@@ -381,10 +381,7 @@ errorWithoutStackTrace : {@0 @(tactic absurd) i : ⊥} → String → a
 errorWithoutStackTrace {i = ()} err
 
 -------------------------------------------------
--- Unsafe functions
-
-coerce : @0 a ≡ b → a → b
-coerce refl x = x
+-- Maybe predicates
 
 IsJust : Maybe a → Type
 IsJust Nothing  = ⊥

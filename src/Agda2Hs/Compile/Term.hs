@@ -52,11 +52,11 @@ isSpecialDef q = case prettyShow q of
   "Haskell.Prim.if_then_else_"   -> Just ifThenElse
   "Haskell.Prim.case_of_"        -> Just caseOf
   "Haskell.Prim.the"             -> Just expTypeSig
-  "Haskell.Extra.Delay.runDelay" -> Just compileErasedApp
+  "Haskell.Prim.Delay.runDelay" -> Just compileErasedApp
   "Agda.Builtin.Word.primWord64FromNat" -> Just primWord64FromNat
   "Haskell.Prim.Char.primCharToInt" -> Just primCharToInt
   "Haskell.Prim.Natural.predNat"           -> Just predNat
-  "Haskell.Control.Exception.runMayThrow" -> Just runMayThrow
+  "Haskell.Prim.Exception.runMayThrow" -> Just runMayThrow
   _                              -> Nothing
 
 
@@ -481,9 +481,9 @@ isSpecialCon = prettyShow >>> \case
   "Haskell.Prim.Int.Int.int64"         -> Just int64Term
   "Haskell.Extra.Sigma._,_"         -> Just tupleTerm
   "Haskell.Extra.Erase.Erased"      -> Just erasedTerm
-  "Haskell.Extra.Delay.Delay.now"   -> Just compileErasedApp
-  "Haskell.Extra.Delay.Delay.later" -> Just compileErasedApp
-  "Haskell.Control.Exception.MayThrow.ok" -> Just compileErasedApp
+  "Haskell.Prim.Delay.Delay.now"   -> Just compileErasedApp
+  "Haskell.Prim.Delay.Delay.later" -> Just compileErasedApp
+  "Haskell.Prim.Exception.MayThrow.ok" -> Just compileErasedApp
   _                                 -> Nothing
 
 tupleTerm :: ConCompileRule

@@ -78,14 +78,14 @@ defaultSpecialRules = Map.fromList
   [ "Agda.Builtin.Nat.Nat"          `to` "Natural"      `importing` Just "Numeric.Natural"
   , "Agda.Builtin.Nat.Nat.zero"     `to` "0"            `importing` Nothing
   , "Agda.Builtin.Nat.Nat.suc"      `to` "succ"         `importing` Nothing
-  , "Haskell.Prelude.coerce"        `to` "unsafeCoerce" `importing` Just "Unsafe.Coerce"
+  , "Haskell.Prim.coerce"           `to` "unsafeCoerce" `importing` Just "Unsafe.Coerce"
   , "Agda.Builtin.Int.Int"          `to` "Integer"      `importing` Nothing
   , "Agda.Builtin.Word.Word64"      `to` "Word"         `importing` Nothing
   , "Agda.Builtin.Float.Float"      `to` "Double"       `importing` Nothing
   , "Agda.Builtin.Bool.Bool.false"  `to` "False"        `importing` Nothing
   , "Agda.Builtin.Bool.Bool.true"   `to` "True"         `importing` Nothing
   , "Haskell.Prim._∘_"              `to` "_._"          `importing` Nothing
-  , "Haskell.Prelude.Sized.until"   `to` "until"        `importing` Nothing
+  , "Haskell.Prim.Sized.until"      `to` "until"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>=_" `to` "_>>=_"        `importing` Nothing
   , "Haskell.Prim.Monad.Dont._>>_"  `to` "_>>_"         `importing` Nothing
   , "Haskell.Prim.Alternative.Alternative"       `to` "Alternative"  `importing` Just "Control.Applicative"
@@ -99,7 +99,10 @@ defaultSpecialRules = Map.fromList
   , "Haskell.Prim.Rational.Ratio.numerator"   `to` "numerator"   `importing` Just "Data.Ratio"
   , "Haskell.Prim.Rational.Ratio.denominator" `to` "denominator" `importing` Just "Data.Ratio"
   , "Haskell.Prim.Rational._:%_"              `to` "_%_"         `importing` Just "Data.Ratio"
-  , "Haskell.Control.Exception.MayThrow.throw" `to` "throw"       `importing` Just "Control.Exception"
+  , "Haskell.Prim.Exception.Exception" `to` "Exception" `importing` Just "Control.Exception"
+  , "Haskell.Prim.Exception.Exception.displayException"
+                                    `to` "displayException" `importing` Just "Control.Exception"
+  , "Haskell.Prim.Exception.MayThrow.throw" `to` "throw"  `importing` Just "Control.Exception"
   ]
   where infixr 6 `to`, `importing`
         to = (,)

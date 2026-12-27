@@ -118,6 +118,9 @@ absurd hole = do
 error : {@0 @(tactic absurd) i : ⊥} → List Char → a
 error {i = ()} err
 
+coerce : @0 a ≡ b → a → b
+coerce refl x = x
+
 -- Principle of explosion
 exFalso : {x : Bool} → (x ≡ True) → (x ≡ False) → ⊥
 exFalso {False} () b

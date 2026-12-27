@@ -16,17 +16,12 @@ open import Haskell.Prelude.Show
 open import Haskell.Extra.Dec
 open import Haskell.Extra.Refinement
 
+open import Haskell.Prim.Exception public
+  using (Exception; displayException; module Exception;
+         MayThrow; ok; throw; module MayThrow; runMayThrow)
+
 private variable
   e1 e2 : Set
-
-record Exception (e : Set) : Set where
-  no-eta-equality
-  field
-    overlap {{iShow}} : Show e
-    displayException : e → String
-open Exception {{...}} public
-
-{-# COMPILE AGDA2HS Exception existing-class #-}
 
 postulate
   IOException : Set
@@ -123,22 +118,6 @@ record TypeError : Set where
 
 postulate instance
   iExceptionTypeError : Exception TypeError
-
--- | The @MayThrow@ monad marks computations that may throw an exception of
--- type @e@. On the Haskell side it is compiled to the identity monad:
--- @MayThrow e a@ becomes just @a@ and the constructors are erased. Hence the
--- constructors cannot be pattern matched in functions that are compiled to
--- Haskell.
---
--- This makes the definition of @throw@ sound on the Agda side, since there is
--- no way to obtain an @a@ from a @MayThrow e a@. However, it does not prevent
--- code whose type does not mention @MayThrow@ from throwing an exception:
--- because @MayThrow e a@ is compiled to @a@, a value of this type can still be
--- forced by strict code (a strict field, @seq@, ...), which raises the
--- exception at that point.
-data MayThrow (e : Set) (a : Set) : Set where
-  ok : a → MayThrow e a
-  throw  : {{Exception e}} → e → MayThrow e a
 
 bindMayThrow : MayThrow e a → (a → MayThrow e b) → MayThrow e b
 bindMayThrow (ok x) f = f x
@@ -244,11 +223,6 @@ postulate
   mapException : {{Exception e1}} → {{Exception e2}} → (e1 → e2) → a → a
 {-# COMPILE AGDA2HS evaluate existing #-}
 {-# COMPILE AGDA2HS mapException existing #-}
-
--- | The monad morphism from @MayThrow@ to @IO@. Since @MayThrow e a@ is
--- compiled to @a@, this is compiled to @return@.
-postulate
-  runMayThrow : MayThrow e a → IO a
 
 assert : (@0 b : Type ℓ) → {{Dec b}} → (@0 {{b}} → a) → MayThrow AssertionFailed a
 assert _ {{True  ⟨ p ⟩}} x = ok (x {{p}})
