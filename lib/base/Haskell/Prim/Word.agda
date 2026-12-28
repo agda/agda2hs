@@ -15,6 +15,18 @@ Word = Word64
 2⁶⁴ = 18446744073709551616
 {-# COMPILE AGDA2HS 2⁶⁴ inline #-}
 
+maxWordNat : Nat
+maxWordNat = monusNat 2⁶⁴ 1
+{-# COMPILE AGDA2HS maxWordNat inline #-}
+
+minBoundWord : Word
+minBoundWord = n2w 0
+{-# COMPILE AGDA2HS minBoundWord inline #-}
+
+maxBoundWord : Word
+maxBoundWord = n2w maxWordNat
+{-# COMPILE AGDA2HS maxBoundWord inline #-}
+
 postulate
   -- `n2w` is a right inverse of `w2n` on the range of `Word64`.
   w2n-n2w : ∀ n → IsTrue (ltNat n 2⁶⁴) → w2n (n2w n) ≡ n

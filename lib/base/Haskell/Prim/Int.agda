@@ -35,6 +35,13 @@ maxIntNat : Nat
 maxIntNat = monusNat 2⁶³ 1
 {-# COMPILE AGDA2HS maxIntNat inline #-}
 
+minBoundInt : Int
+minBoundInt = int64 (n2w 2⁶³)
+{-# COMPILE AGDA2HS minBoundInt inline #-}
+
+maxBoundInt : Int
+maxBoundInt = int64 (n2w maxIntNat)
+{-# COMPILE AGDA2HS maxBoundInt inline #-}
 
 --------------------------------------------------
 -- Arithmetic
