@@ -1,3 +1,5 @@
+{-# OPTIONS -WnoInstanceArgWithExplicitArg #-}
+
 module Haskell.Prim.Dec where
 
 open import Haskell.Prim
