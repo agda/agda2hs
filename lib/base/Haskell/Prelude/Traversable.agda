@@ -1,18 +1,16 @@
-module Haskell.Prim.Traversable where
+module Haskell.Prelude.Traversable where
 
 open import Haskell.Prim
-open import Haskell.Prim.Functor hiding (module Instances)
-open import Haskell.Prim.Applicative hiding (module Instances)
-open import Haskell.Prim.Monad hiding (module Instances)
-open import Haskell.Prim.Foldable hiding (module Instances)
+open import Haskell.Prim.Applicative
+open import Haskell.Prim.Monad
 open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Either
 open import Haskell.Prim.Tuple
 
+open import Haskell.Prelude.Functor hiding (module Instances)
+open import Haskell.Prelude.Foldable hiding (module Instances)
 
---------------------------------------------------------------------------------
--- Traversable
 
 -- ** base
 record Traversable (t : Type → Type) : Type₁ where
@@ -24,6 +22,8 @@ record Traversable (t : Type → Type) : Type₁ where
     sequenceA : ⦃ Applicative f ⦄ → t (f a) → f (t a)
     mapM : ⦃ Monad m ⦄ → (a → m b) → t a → m (t b)
     sequence : ⦃ Monad m ⦄ → t (m a) → m (t a)
+
+{-# COMPILE AGDA2HS Traversable existing-class #-}
 
 -- ** defaults
 record DefaultTraversable (t : Type → Type) : Type₁ where
@@ -41,9 +41,7 @@ record DefaultTraversable (t : Type → Type) : Type₁ where
   sequence : ⦃ Monad m ⦄ → t (m a) → m (t a)
   sequence = sequenceA
 
--- ** export
 open Traversable ⦃...⦄ public
-{-# COMPILE AGDA2HS Traversable existing-class #-}
 
 -- ** instances
 module Instances where

@@ -1,41 +1,48 @@
 module Haskell.Control.Monad where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Int
-open import Haskell.Prim.Tuple
-open import Haskell.Prim.Applicative
-open import Haskell.Prim.Alternative
-open import Haskell.Prim.Traversable
-open import Haskell.Prim.Foldable
-open import Haskell.Data.Foldable using (sequenceA₋; foldlM)
+open import Haskell.Prim.IO
+open import Haskell.Prim.Maybe
+open import Haskell.Prim.Natural
+
+open import Haskell.Prelude.Int
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Applicative hiding (module Instances)
+open import Haskell.Prelude.Foldable hiding (module Instances)
+open import Haskell.Prelude.Traversable hiding (module Instances)
+
+open import Haskell.Control.Applicative hiding (module Instances)
 open import Haskell.Data.List using (unzip; zipWith)
 open import Haskell.Extra.Erase
 
-open import Haskell.Prim.Functor public
+open import Haskell.Prelude.Functor public
   using (_<$_; DefaultFunctor; Functor; fmap; iDefaultFunctorEither;
          iDefaultFunctorFun; iDefaultFunctorIO; iDefaultFunctorList;
          iDefaultFunctorMaybe; iDefaultFunctorTuple₂; iDefaultFunctorTuple₃;
          iFunctorEither; iFunctorFun; iFunctorIO; iFunctorList; iFunctorMaybe;
          iFunctorTuple₂; iFunctorTuple₃; module DefaultFunctor; module Functor)
-open import Haskell.Prim.Monad public
+open import Haskell.Prelude.Monad public
   using (_>>_; _>>=_; DefaultMonad; Monad; iDefaultMonadEither;
          iDefaultMonadFun; iDefaultMonadIO; iDefaultMonadList;
          iDefaultMonadMaybe; iDefaultMonadTuple₂; iDefaultMonadTuple₃;
          iMonadEither; iMonadFun; iMonadIO; iMonadList; iMonadMaybe;
          iMonadTuple₂; iMonadTuple₃; return; module DefaultMonad;
          module Do; module Dont; module Monad)
-open import Haskell.Prim.MonadFail public
+open import Haskell.Prelude.MonadFail public
   using (MonadFail; MonadFailList; MonadFailMaybe; fail; iMonadFailIO;
          module MonadFail)
-open import Haskell.Prim.MonadPlus public
-  using (DefaultMonadPlus; MonadPlus; iDefaultMonadPlusIO;
-         iDefaultMonadPlusList; iDefaultMonadPlusMaybe; iMonadPlusIO;
-         iMonadPlusList; iMonadPlusMaybe; mplus; mzero;
-         module DefaultMonadPlus; module MonadPlus)
-open import Haskell.Prim.Traversable public using (mapM; sequence)
+open import Haskell.Prelude.Traversable public using (mapM; sequence)
+
+open import Haskell.Control.Applicative public
+  using (iApplicativeEither; iApplicativeFun;
+         iApplicativeIO; iApplicativeList; iApplicativeMaybe;
+         iApplicativeTuple₂; iApplicativeTuple₃; iDefaultApplicativeEither;
+         iDefaultApplicativeFun; iDefaultApplicativeIO; iDefaultApplicativeList;
+         iDefaultApplicativeMaybe; iDefaultApplicativeTuple₂;
+         iDefaultApplicativeTuple₃;
+         iAlternativeList; iAlternativeMaybe; iAlternativeIO)
+
 open import Haskell.Data.Traversable public using (forM)
-open import Haskell.Data.Foldable public using (mapM₋; forM₋; sequence₋; msum)
 open import Haskell.Data.Functor public using (void)
 
 
@@ -54,16 +61,47 @@ _<=<_ : ⦃ Monad m ⦄ → (b → m c) → (a → m b) → a → m c
 _<=<_ = flip _>=>_
 {-# COMPILE AGDA2HS _<=<_ existing #-}
 
-
 join : ⦃ Monad m ⦄ → m (m a) → m a
 join x = x >>= id
 {-# COMPILE AGDA2HS join existing #-}
+
+
+--------------------------------------------------------------------------------
+-- MonadPlus
+
+-- ** base
+record MonadPlus (m : Type → Type) : Type₁ where
+  field
+    overlap ⦃ super₁ ⦄ : Alternative m
+    overlap ⦃ super₂ ⦄ : Monad m
+    mzero : m a
+    mplus : m a → m a → m a
+
+-- ** default
+record DefaultMonadPlus (m : Type → Type) : Type₁ where
+  field
+    overlap ⦃ super₁ ⦄ : Alternative m
+    overlap ⦃ super₂ ⦄ : Monad m
+
+  mzero : m a
+  mzero = empty
+
+  mplus : m a → m a → m a
+  mplus = _<|>_
+
+-- ** export
+open MonadPlus ⦃...⦄ public
+{-# COMPILE AGDA2HS MonadPlus existing-class #-}
 
 mfilter : ⦃ MonadPlus m ⦄ → (a → Bool) → m a → m a
 mfilter p ma = do
   a ← ma
   if p a then return a else mzero
 {-# COMPILE AGDA2HS mfilter existing #-}
+
+forM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → t a → (a → m b) → m ⊤
+forM₋ = flip mapM₋
+{-# COMPILE AGDA2HS forM₋ existing #-}
 
 filterM : ⦃ Applicative m ⦄ → (a → m Bool) → List a → m (List a)
 filterM p = foldr (λ x → liftA2 (λ b → if b then (x ∷_) else id) (p x)) (pure [])
@@ -78,15 +116,19 @@ zipWithM f xs ys = sequenceA (zipWith f xs ys)
 {-# COMPILE AGDA2HS zipWithM existing #-}
 
 zipWithM₋ : ⦃ Applicative m ⦄ → (a → b → m c) → List a → List b → m ⊤
-zipWithM₋ f xs ys = sequenceA₋ (zipWith f xs ys)
+zipWithM₋ f xs ys = foldr (λ mx my → mx *> my) (pure tt) (zipWith f xs ys)
 {-# COMPILE AGDA2HS zipWithM₋ existing #-}
 
+msum : ⦃ Foldable t ⦄ → ⦃ MonadPlus m ⦄ → t (m a) → m a
+msum = foldr _<|>_ empty
+{-# COMPILE AGDA2HS msum existing #-}
+
 foldM : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (b → a → m b) → b → t a → m b
-foldM = foldlM
+foldM f z0 xs = foldr (λ x k z → f z x >>= k) return xs z0
 {-# COMPILE AGDA2HS foldM existing #-}
 
 foldM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (b → a → m b) → b → t a → m ⊤
-foldM₋ f a xs  = foldlM f a xs >> return tt
+foldM₋ f a xs  = foldM f a xs >> return tt
 {-# COMPILE AGDA2HS foldM₋ existing #-}
 
 replicateMNat : ⦃ Applicative m ⦄ → Nat → m a → m (List a)
@@ -174,6 +216,31 @@ _<$!>_ : ⦃ Monad m ⦄ → (a → b) → m a → m b
 _<$!>_ = fmap
 {-# COMPILE AGDA2HS _<$!>_ existing #-}
 
+module Instances where
+  instance
+    open DefaultMonadPlus
+
+    iDefaultMonadPlusList : DefaultMonadPlus List
+    iDefaultMonadPlusList = record {}
+
+    iMonadPlusList : MonadPlus List
+    iMonadPlusList = record {DefaultMonadPlus iDefaultMonadPlusList}
+
+    iDefaultMonadPlusMaybe : DefaultMonadPlus Maybe
+    iDefaultMonadPlusMaybe = record {}
+
+    iMonadPlusMaybe : MonadPlus Maybe
+    iMonadPlusMaybe = record {DefaultMonadPlus iDefaultMonadPlusMaybe}
+
+    iDefaultMonadPlusIO : DefaultMonadPlus IO
+    iDefaultMonadPlusIO = record {}
+
+    iMonadPlusIO : MonadPlus IO
+    iMonadPlusIO = record {DefaultMonadPlus iDefaultMonadPlusIO}
+
+open Instances public
+
+
 
 -- Omitted for now:
 -- - 'forever :: Applicative f => f a -> f b'
@@ -181,9 +248,7 @@ _<$!>_ = fmap
 -------------------------------------------------
 -- Instance re-exports
 
-open Haskell.Prim.Functor.Instances     public
-open Haskell.Prim.Applicative.Instances public
-open Haskell.Prim.Alternative.Instances public
-open Haskell.Prim.Monad.Instances       public
-open Haskell.Prim.MonadFail.Instances   public
-open Haskell.Prim.MonadPlus.Instances   public
+open Haskell.Prelude.Functor.Instances     public
+open Haskell.Prelude.Applicative.Instances public
+open Haskell.Prelude.Monad.Instances       public
+open Haskell.Prelude.MonadFail.Instances   public

@@ -2,9 +2,8 @@ module Issue434
   (needsTrue, needsFalse, whenProof, unlessProof, empty, testAlternative, testMonadPlus, testAlternativeClass, testMonadPlusClass, testJoin, testFilterM, testMapAndUnzipM, testZipWithM, testZipWithM_, testFoldM, testFoldM_, testReplicateM, testReplicateM_, testGuard, testMfilter, testMsum, testForM, testForM_, testLiftM, testAp, testBangMap, testKleisli, testKleisli')
 where
 
-import Control.Applicative (Alternative, (<|>))
-import Control.Monad (MonadPlus, ap, filterM, foldM, foldM_, guard, join, liftM, mapAndUnzipM, mfilter, mplus, mzero, replicateM, replicateM_, unless, when, zipWithM, zipWithM_, (<$!>), (<=<), (>=>))
-import Data.Foldable (forM_, msum)
+import Control.Applicative (Alternative((<|>)))
+import Control.Monad (MonadPlus(mplus, mzero), ap, filterM, foldM, foldM_, forM_, guard, join, liftM, mapAndUnzipM, mfilter, msum, replicateM, replicateM_, unless, when, zipWithM, zipWithM_, (<$!>), (<=<), (>=>))
 import Data.Traversable (forM)
 
 needsTrue :: Bool -> Maybe ()

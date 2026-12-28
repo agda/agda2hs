@@ -1,7 +1,8 @@
 module Haskell.Law.Int where
 
 open import Haskell.Prim
-open import Haskell.Prim.Int using ( int64 )
+
+open import Haskell.Prelude.Int using ( int64 )
 
 open import Haskell.Law.Def
 

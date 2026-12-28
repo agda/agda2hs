@@ -1,20 +1,51 @@
-
 module Haskell.Prim.Word where
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
 open import Haskell.Prim.Integer
 
-import Agda.Builtin.Word renaming (Word64 to Word)
-open Agda.Builtin.Word public using (Word)
+import Agda.Builtin.Word
 
+Word = Word64
 
 --------------------------------------------------
 -- Literals
 
-module WordInternal where
-  2⁶⁴ : Nat
-  2⁶⁴ = 18446744073709551616
-open WordInternal
+2⁶⁴ : Nat
+2⁶⁴ = 18446744073709551616
+{-# COMPILE AGDA2HS 2⁶⁴ inline #-}
+
+maxWordNat : Nat
+maxWordNat = monusNat 2⁶⁴ 1
+{-# COMPILE AGDA2HS maxWordNat inline #-}
+
+minBoundWord : Word
+minBoundWord = n2w 0
+{-# COMPILE AGDA2HS minBoundWord inline #-}
+
+maxBoundWord : Word
+maxBoundWord = n2w maxWordNat
+{-# COMPILE AGDA2HS maxBoundWord inline #-}
+
+postulate
+  -- `n2w` is a right inverse of `w2n` on the range of `Word64`.
+  w2n-n2w : ∀ n → IsTrue (ltNat n 2⁶⁴) → w2n (n2w n) ≡ n
+
+
+--------------------------------------------------
+-- Arithmetic
+
+negateWord : Word → Word
+negateWord a = n2w (monusNat 2⁶⁴ (w2n a))
+
+integerToWord : Integer → Word
+integerToWord x =
+  if integerLt x (integerFromNat 0)
+  then negateWord (n2w (integerAbsToNat x))
+  else n2w (integerAbsToNat x)
+
+wordToInteger : Word → Integer
+wordToInteger n = integerFromNat (w2n n)
 
 instance
   iNumberWord : Number Word
@@ -24,9 +55,6 @@ instance
 
 --------------------------------------------------
 -- Arithmetic
-
-negateWord : Word → Word
-negateWord a = n2w (monusNat 2⁶⁴ (w2n a))
 
 addWord : Word → Word → Word
 addWord a b = n2w (addNat (w2n a) (w2n b))
@@ -45,10 +73,3 @@ ltWord a b = ltNat (w2n a) (w2n b)
 
 showWord : Word → List Char
 showWord a = primStringToList (primShowNat (w2n a))
-
-integerToWord : Integer → Word
-integerToWord (pos n)    = n2w n
-integerToWord (negsuc n) = negateWord (n2w (suc n))
-
-wordToInteger : Word → Integer
-wordToInteger n = pos (w2n n)

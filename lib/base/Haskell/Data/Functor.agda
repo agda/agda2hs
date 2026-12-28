@@ -1,9 +1,9 @@
 module Haskell.Data.Functor where
 
 open import Haskell.Prim
-open import Haskell.Prim.Tuple
+open import Haskell.Prelude.Tuple
 
-open import Haskell.Prim.Functor public
+open import Haskell.Prelude.Functor public
   using (_<$_; DefaultFunctor; Functor; fmap; iDefaultFunctorEither;
          iDefaultFunctorFun; iDefaultFunctorIO; iDefaultFunctorList;
          iDefaultFunctorMaybe; iDefaultFunctorTuple₂; iDefaultFunctorTuple₃;

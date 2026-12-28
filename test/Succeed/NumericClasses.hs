@@ -2,7 +2,7 @@ module NumericClasses
   (toRat, quotient, remainder, euclideanDiv, modulus, quotientRemainder, divModulo, makeInteger, half, invert, fromRat, constPi, naturalLog, squareRoot, power, logBase2, sine, arcTan, hyperbolicSine, myProperFraction, myTruncate, myRound, myCeiling, myFloor, floatRadix', floatDigits', floatRange', decodeFloat', encodeFloat', exponent', significand', scaleFloat', isNaN', isInfinite', isDenormalized', isNegativeZero', isIEEE', arcTan2, someRatio, mkRatio, ratioNumerator, ratioDenominator)
 where
 
-import Data.Ratio (Ratio, Rational, denominator, numerator, (%))
+import Data.Ratio (Ratio, denominator, numerator, (%))
 
 toRat :: Int -> Rational
 toRat = toRational

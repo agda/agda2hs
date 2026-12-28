@@ -1,10 +1,9 @@
 module Haskell.Law.Eq.Def where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
-open import Haskell.Prim.Double
 
-open import Haskell.Prim.Eq
+open import Haskell.Prelude.Bool
+open import Haskell.Prelude.Eq
 
 open import Haskell.Extra.Dec
 open import Haskell.Extra.Refinement
@@ -72,4 +71,3 @@ eqExtensionality x y f h = equality' (f x) (f y) (cong f (equality x y h))
 eqNegation : ⦃ iEq : Eq e ⦄ → ⦃ IsLawfulEq e ⦄
            → ∀ { x y : e } → (x /= y) ≡ not (x == y)
 eqNegation = refl
-

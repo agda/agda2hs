@@ -1,11 +1,11 @@
 module Haskell.Law.Monoid.Def where
 
 open import Haskell.Prim
-open import Haskell.Prim.Tuple
 
-open import Haskell.Prim.Foldable
-open import Haskell.Prim.Semigroup
-open import Haskell.Prim.Monoid
+open import Haskell.Prelude.Tuple
+open import Haskell.Prelude.Foldable
+open import Haskell.Prelude.Semigroup
+open import Haskell.Prelude.Monoid
 
 open import Haskell.Law.Semigroup.Def
 

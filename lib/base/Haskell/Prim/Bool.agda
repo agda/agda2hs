@@ -1,4 +1,3 @@
-
 module Haskell.Prim.Bool where
 
 open import Haskell.Prim

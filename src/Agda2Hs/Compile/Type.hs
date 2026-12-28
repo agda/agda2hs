@@ -41,8 +41,8 @@ isSpecialType = prettyShow >>> \case
   "Haskell.Prim.Tuple._×_×_"  -> Just tupleType
   "Haskell.Extra.Sigma.Σ"     -> Just tupleType
   "Haskell.Extra.Erase.Erase" -> Just unitType
-  "Haskell.Extra.Delay.Delay" -> Just delayType
-  "Haskell.Control.Exception.MayThrow" -> Just mayThrowType
+  "Haskell.Prim.Delay.Delay"  -> Just delayType
+  "Haskell.Prim.Exception.MayThrow" -> Just mayThrowType
   _                           -> Nothing
 
 

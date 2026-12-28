@@ -1,11 +1,14 @@
 module Haskell.Law where
 
 open import Haskell.Prim
-open import Haskell.Prim.Bool
+open import Haskell.Prim.Natural
+
+open import Haskell.Prelude.Bool
 
 open import Haskell.Law.Def          public
 open import Haskell.Law.Applicative  public
 open import Haskell.Law.Bool         public
+open import Haskell.Law.Char         public
 open import Haskell.Law.Either       public
 open import Haskell.Law.Eq           public
 open import Haskell.Law.Equality     public

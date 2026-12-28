@@ -5,8 +5,8 @@ module Haskell.Prelude where
 open import Haskell.Prim                public
   using (Type;
          Bool; True; False; Char; Integer;
-         List; []; _∷_; Nat; zero; suc; ⊤; tt;
-         UnsatisfiedConstraint; ⊥; iNumberNat;
+         List; []; _∷_; ⊤; tt;
+         UnsatisfiedConstraint; ⊥;
          IsTrue; IsFalse; NonEmpty;
          All; allNil; allCons;
          Any; anyHere; anyThere;
@@ -15,105 +15,96 @@ open import Haskell.Prim                public
          Number; fromNat; Negative; fromNeg;
          IsString; fromString;
          _≡_; refl;
+         error; absurd; coerce;
          a; b; c; d; e; f; m; s; t)
-open import Haskell.Prim.Absurd public
-  using (absurd)
-open import Haskell.Prim.Bool public
+open import Haskell.Prim.IO public
+  using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
+         print; putChar; putStr; putStrLn; readFile; writeFile)
+
+open import Haskell.Prelude.Bool public
   using (_&&_; _||_; not; otherwise)
-open import Haskell.Prim.Bounded public
+open import Haskell.Prelude.Bounded public
   using (Bounded; BoundedAbove; BoundedBelow; iBounded; iBoundedAboveBool;
          iBoundedAboveChar; iBoundedAboveInt; iBoundedAboveOrdering;
          iBoundedAboveTuple₂; iBoundedAboveTuple₃; iBoundedAboveUnit;
          iBoundedAboveWord; iBoundedBelowBool; iBoundedBelowChar;
-         iBoundedBelowInt; iBoundedBelowNat; iBoundedBelowOrdering;
+         iBoundedBelowInt; iBoundedBelowOrdering;
          iBoundedBelowTuple₂; iBoundedBelowTuple₃; iBoundedBelowUnit;
          iBoundedBelowWord; maxBound; minBound; module Bounded;
          module BoundedAbove; module BoundedBelow)
-open import Haskell.Prim.Char public
-  using (eqChar)
-open import Haskell.Prim.Double public
-  using (Double; iNegativeDouble; iNumberDouble; primACos; primASin; primATan;
-         primATan2; primCeiling; primCos; primExp; primFloatACos;
-         primFloatACosh; primFloatASin; primFloatASinh; primFloatATan;
-         primFloatATan2; primFloatATanh; primFloatCeiling; primFloatCos;
-         primFloatCosh; primFloatDecode; primFloatDiv; primFloatEncode;
-         primFloatEquality; primFloatExp; primFloatFloor; primFloatInequality;
-         primFloatIsInfinite; primFloatIsNaN; primFloatIsNegativeZero;
-         primFloatIsSafeInteger; primFloatLess; primFloatLog; primFloatMinus;
-         primFloatNegate; primFloatNumericalEquality; primFloatNumericalLess;
-         primFloatPlus; primFloatPow; primFloatRound; primFloatSin;
-         primFloatSinh; primFloatSqrt; primFloatTan; primFloatTanh;
-         primFloatTimes; primFloatToRatio; primFloatToWord64; primFloor;
-         primIntToFloat; primLog; primNatToFloat; primRatioToFloat; primRound;
-         primShowFloat; primSin; primTan)
-open import Haskell.Prim.Either public
+open import Haskell.Prelude.Double public
+  using (Double; iNegativeDouble; iNumberDouble)
+open import Haskell.Prelude.Either public
   using (Either; Left; Right; either; testBool; module Either)
-open import Haskell.Prim.Enum public
+open import Haskell.Prelude.Enum public
   using (Enum; IfBoundedAbove; IfBoundedBelow; enumFrom; enumFromThen;
          enumFromThenTo; enumFromTo; fromEnum; iEnumBool; iEnumChar; iEnumInt;
-         iEnumInteger; iEnumNat; iEnumOrdering; iEnumUnit; iEnumWord; pred;
+         iEnumInteger; iEnumOrdering; iEnumUnit; iEnumWord; pred;
          succ; toEnum; module Enum)
-open import Haskell.Prim.Int public
+open import Haskell.Prelude.Int public
   using (Int; IsNonNegativeInt; absInt; addInt; eqInt; iNegativeInt; iNumberInt;
          int64; intToInteger; intToNat; intToWord; integerToInt; isNegativeInt;
          ltInt; mulInt; negateInt; showInt; signInt; subInt; unsafeIntToNat;
          module Int)
-open import Haskell.Prim.Integer public
+open import Haskell.Prelude.Integer public
   using (IsNonNegativeInteger; absInteger; addInteger; eqInteger;
-         iNegativeInteger; iNumberInteger; isNegativeInteger; ltInteger;
-         mulInteger; negateInteger; showInteger; signInteger; subInteger;
-         module Internal)
-open import Haskell.Prim.IO public
-  using (FilePath; IO; appendFile; getChar; getContents; getLine; interact;
-         print; putChar; putStr; putStrLn; readFile; writeFile)
-open import Haskell.Prim.Maybe public
+         iEqInteger; iNegativeInteger; iNumberInteger; iNumInteger;
+         isNegativeInteger; ltInteger; mulInteger; negateInteger;
+         showInteger; signInteger; subInteger)
+open import Haskell.Prelude.Maybe public
   using (Just; Maybe; Nothing; maybe; module Maybe)
-open import Haskell.Prim.Tuple public
+open import Haskell.Prelude.Tuple public
   using (_,_; _,_,_; _×_; _×_×_; curry; fst; snd; uncurry; module _×_;
          module _×_×_)
-open import Haskell.Prim.Word public
+open import Haskell.Prelude.Word public
   using (Word; addWord; eqWord; iNumberWord; integerToWord; ltWord; mulWord;
-         negateWord; showWord; subWord; wordToInteger; module WordInternal)
-open import Haskell.Prim.Eq public
+         negateWord; showWord; subWord; wordToInteger)
+open import Haskell.Prelude.Eq public
   using (_/=_; _==_; Eq; iEqBool; iEqChar; iEqDouble; iEqEither; iEqInt;
-         iEqInteger; iEqList; iEqMaybe; iEqNat; iEqTuple₂; iEqTuple₃; iEqUnit;
+         iEqList; iEqMaybe; iEqTuple₂; iEqTuple₃; iEqUnit;
          iEqWord; module Eq)
-open import Haskell.Prim.Ord public
+open import Haskell.Prelude.Ord public
   using (_<_; _<=_; _>_; _>=_; EQ; GT; LT; Ord; OrdFromCompare; OrdFromLessThan;
          Ordering; compare; iEqOrdering; iMonoidOrdering; iOrdBool; iOrdChar;
          iOrdDouble; iOrdEither; iOrdFromCompareBool; iOrdFromCompareEither;
          iOrdFromCompareList; iOrdFromCompareMaybe; iOrdFromCompareOrdering;
          iOrdFromCompareTuple₂; iOrdFromCompareTuple₃; iOrdFromCompareUnit;
          iOrdFromLessThanChar; iOrdFromLessThanDouble; iOrdFromLessThanInt;
-         iOrdFromLessThanInteger; iOrdFromLessThanNat; iOrdFromLessThanWord;
-         iOrdInt; iOrdInteger; iOrdList; iOrdMaybe; iOrdNat; iOrdOrdering;
+         iOrdFromLessThanInteger; iOrdFromLessThanWord;
+         iOrdInt; iOrdInteger; iOrdList; iOrdMaybe; iOrdOrdering;
          iOrdTuple₂; iOrdTuple₃; iOrdUnit; iOrdWord; iSemigroupOrdering; max;
          min; module Ord; module OrdFromCompare; module OrdFromLessThan;
          module Ordering)
-open import Haskell.Prim.Num public
-  using (_*_; _+_; _-_; FromIntegerOK'; MinusOK; MonoidProduct; MonoidSum;
-         NegateOK; Num; abs; fromInteger; iNumDouble; iNumInt; iNumInteger;
-         iNumNat; iNumWord; negate; numberFromNum; signum; subtract;
+open import Haskell.Prelude.Num public
+  using (_*_; _+_; _-_; FromIntegerOK'; MinusOK;
+         NegateOK; Num; abs; fromInteger; iNumDouble; iNumInt;
+         iNumWord; negate; numberFromNum; signum; subtract;
          module FromIntegerOK'; module Num)
-open import Haskell.Prim.Show public
+open import Haskell.Prelude.Show public
   using (Show; ShowS; Show₁; Show₂; defaultShowList; iShowBool; iShowChar;
          iShowDouble; iShowEither; iShowInt; iShowInteger; iShowList;
-         iShowMaybe; iShowNat; iShowTuple₂; iShowTuple₃; iShowWord; iShow₁Char;
+         iShowMaybe; iShowTuple₂; iShowTuple₃; iShowWord; iShow₁Char;
          iShow₁Either; iShow₁List; iShow₁Maybe; iShow₁Tuple₂; iShow₁Tuple₃;
-         iShow₂Bool; iShow₂Double; iShow₂Int; iShow₂Integer; iShow₂Nat;
-         iShow₂Word; show; showChar; showList; showParen; showString; shows;
-         showsPrec; module Show; module Show₁; module Show₂)
-open import Haskell.Prim.Semigroup public
+         iShow₂Bool; iShow₂Double; iShow₂Int; iShow₂Integer; iShow₂Word;
+         show; showChar; showList; showParen; showString; shows; showsPrec;
+         module Show; module Show₁; module Show₂)
+open import Haskell.Prelude.Semigroup public
   using (_<>_; Semigroup; iSemigroupEither; iSemigroupFun; iSemigroupList;
          iSemigroupMaybe; iSemigroupTuple₂; iSemigroupTuple₃; iSemigroupUnit;
          module Semigroup)
-open import Haskell.Prim.Monoid public
+open import Haskell.Prelude.Monoid public
   using (DefaultMonoid; Monoid; MonoidConj; MonoidDisj; MonoidEndo;
-         MonoidEndoᵒᵖ; MonoidFirst; MonoidLast; iDefaultMonoidFun;
-         iDefaultMonoidList; iDefaultMonoidMaybe; iDefaultMonoidTuple₂;
-         iDefaultMonoidTuple₃; iDefaultMonoidUnit; iMonoidFun; iMonoidList;
-         iMonoidMaybe; iMonoidTuple₂; iMonoidTuple₃; iMonoidUnit; mappend;
-         mconcat; mempty; module DefaultMonoid; module Monoid)
+         MonoidEndoᵒᵖ; MonoidFirst; MonoidLast; MonoidProduct; MonoidSum;
+         iDefaultMonoidFun; iDefaultMonoidList; iDefaultMonoidMaybe;
+         iDefaultMonoidTuple₂; iDefaultMonoidTuple₃; iDefaultMonoidUnit;
+         iMonoidFun; iMonoidList; iMonoidMaybe; iMonoidTuple₂;
+         iMonoidTuple₃; iMonoidUnit; mappend; mconcat; mempty;
+         module DefaultMonoid; module Monoid)
+
+open import Haskell.Prelude.Natural public
+  using (Nat; zero; suc; iNumberNat;
+         iBoundedBelowNat; iEnumNat; iEqNat; iIntegralNat; iNumNat;
+         iOrdFromLessThanNat; iOrdNat; iRealNat; iShowNat; iShow₂Nat)
 
 open import Haskell.Prim.Floating public
   using (_**_; Floating; acos; acosh; asin; asinh; atan; atanh; cos; cosh; exp;
@@ -122,14 +113,10 @@ open import Haskell.Prim.Floating public
 open import Haskell.Prim.Fractional public
   using (_/_; Fractional; fromRational; iFractionalDouble; iFractionalRational;
          recip; module Fractional)
-open import Haskell.Prim.Integral public
-  using (Integral; _^_; _^^_; div; divMod; even; fromIntegral; gcd; iIntegralInt;
-         iIntegralInteger; iIntegralNat; iIntegralWord; lcm; mod; odd; quot;
-         quotRem; realToFrac; rem; toInteger; module Integral)
 open import Haskell.Prim.Rational public
   using (_:%_; Ratio; Rational; denominator; numerator; module Ratio)
 open import Haskell.Prim.Real public
-  using (Real; iRealDouble; iRealInt; iRealInteger; iRealNat; iRealRational;
+  using (Real; iRealDouble; iRealInt; iRealInteger; iRealRational;
          iRealWord; toRational; module Real)
 open import Haskell.Prim.RealFloat public
   using (RealFloat; atan2; decodeFloat; encodeFloat; exponent; floatDigits;
@@ -140,13 +127,18 @@ open import Haskell.Prim.RealFrac public
   using (RealFrac; ceiling; floor; iRealFracDouble; iRealFracRational;
          properFraction; round; truncate; module RealFrac)
 
+open import Haskell.Prelude.Integral public
+  using (Integral; _^_; _^^_; div; divMod; even; fromIntegral; gcd; iIntegralInt;
+         iIntegralInteger; iIntegralWord; lcm; mod; odd; quot;
+         quotRem; realToFrac; rem; toInteger; module Integral)
+
 
 import Haskell.Data.Functor
 import Haskell.Control.Monad
 import Haskell.Data.Foldable
 
 -- Functor, DefaultFunctor and their instances live in Haskell.Prim.Functor.
-open import Haskell.Prim.Functor public
+open import Haskell.Prelude.Functor public
   using (_<$_; DefaultFunctor; Functor; fmap; iDefaultFunctorEither;
          iDefaultFunctorFun; iDefaultFunctorIO; iDefaultFunctorList;
          iDefaultFunctorMaybe; iDefaultFunctorTuple₂; iDefaultFunctorTuple₃;
@@ -159,7 +151,7 @@ _<$>_ = Haskell.Data.Functor._<$>_
 
 -------------------------------------------------
 
-open import Haskell.Prim.Applicative public
+open import Haskell.Prelude.Applicative public
   using (_*>_; _<*_; _<*>_; Applicative; ApplicativeFrom<*>;
          ApplicativeFromLiftA2; iApplicativeEither; iApplicativeFun;
          iApplicativeIO; iApplicativeList; iApplicativeMaybe;
@@ -171,14 +163,14 @@ open import Haskell.Prim.Applicative public
 
 -------------------------------------------------
 
-open import Haskell.Prim.Monad public
+open import Haskell.Prelude.Monad public
   using (_>>_; _>>=_; DefaultMonad; Monad; iDefaultMonadEither;
          iDefaultMonadFun; iDefaultMonadIO; iDefaultMonadList;
          iDefaultMonadMaybe; iDefaultMonadTuple₂; iDefaultMonadTuple₃;
          iMonadEither; iMonadFun; iMonadIO; iMonadList; iMonadMaybe;
          iMonadTuple₂; iMonadTuple₃; return; module DefaultMonad;
          module Do; module Dont; module Monad)
-open import Haskell.Prim.MonadFail public
+open import Haskell.Prelude.MonadFail public
   using (MonadFail; MonadFailList; MonadFailMaybe; fail; iMonadFailIO;
          module MonadFail)
 
@@ -188,22 +180,17 @@ _=<<_ = Haskell.Control.Monad._=<<_
 
 -------------------------------------------------
 
-open import Haskell.Prim.Foldable public
+open import Haskell.Prelude.Foldable public
   using (DefaultFoldable; Foldable; elem; foldMap; foldl; foldl'; foldl1; foldr;
-         foldr1; iDefaultFoldableEither; iDefaultFoldableList;
+         foldr1; mapM₋; sequence₋;
+         iDefaultFoldableEither; iDefaultFoldableList;
          iDefaultFoldableMaybe; iDefaultFoldablePair; iFoldableEither;
          iFoldableList; iFoldableMaybe; iFoldablePair; maximum; minimum;
          product; sum; module DefaultFoldable; module Foldable)
 
-mapM₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → (a → m b) → t a → m ⊤
-mapM₋ = Haskell.Data.Foldable.mapM₋
-
-sequence₋ : ⦃ Foldable t ⦄ → ⦃ Monad m ⦄ → t (m a) → m ⊤
-sequence₋ = Haskell.Data.Foldable.sequence₋
-
 -------------------------------------------------
 
-open import Haskell.Prim.Traversable public
+open import Haskell.Prelude.Traversable public
   using (DefaultTraversable; Traversable;
          iDefaultTraversableEither; iDefaultTraversableList;
          iDefaultTraversableMaybe; iDefaultTraversablePair; iTraversableEither;
@@ -240,9 +227,9 @@ unwords = Haskell.Data.String.unwords
 -- to use Agda's builtin reexport mechanism as soon as issue #126 is fixed):
 import Haskell.Data.List
 
--- The list constructors and core functions are defined in Haskell.Prim.List;
+-- The list constructors and core functions are defined in Haskell.Prelude.List;
 -- re-export them from there so that their names are shared with that module.
-open import Haskell.Prim.List public
+open import Haskell.Prelude.List public
   using (_++_; map; lengthNat; head; last; tail; init)
 
 reverse : List a → List a
@@ -387,17 +374,11 @@ asTypeOf x _ = x
 undefined : {@0 @(tactic absurd) i : ⊥} → a
 undefined {i = ()}
 
-error : {@0 @(tactic absurd) i : ⊥} → String → a
-error {i = ()} err
-
 errorWithoutStackTrace : {@0 @(tactic absurd) i : ⊥} → String → a
 errorWithoutStackTrace {i = ()} err
 
 -------------------------------------------------
--- Unsafe functions
-
-coerce : @0 a ≡ b → a → b
-coerce refl x = x
+-- Maybe predicates
 
 IsJust : Maybe a → Type
 IsJust Nothing  = ⊥
@@ -406,20 +387,21 @@ IsJust (Just _) = ⊤
 -------------------------------------------------
 -- Instance re-exports
 
-open Haskell.Prim.Bounded.Instances     public
-open Haskell.Prim.Enum.Instances        public
-open Haskell.Prim.Eq.Instances          public
-open Haskell.Prim.Ord.Instances         public
-open Haskell.Prim.Num.Instances         public
-open Haskell.Prim.Show.Instances        public
-open Haskell.Prim.Semigroup.Instances   public
-open Haskell.Prim.Monoid.Instances      public
-open Haskell.Prim.Functor.Instances     public
-open Haskell.Prim.Applicative.Instances public
-open Haskell.Prim.Monad.Instances       public
-open Haskell.Prim.MonadFail.Instances   public
-open Haskell.Prim.Foldable.Instances    public
-open Haskell.Prim.Traversable.Instances public
+open Haskell.Prelude.Functor.Instances     public
+open Haskell.Prelude.Applicative.Instances public
+open Haskell.Prelude.Monad.Instances       public
+
+open Haskell.Prelude.Bounded.Instances     public
+open Haskell.Prelude.Enum.Instances        public
+open Haskell.Prelude.Eq.Instances          public
+open Haskell.Prelude.Ord.Instances         public
+open Haskell.Prelude.Num.Instances         public
+open Haskell.Prelude.Show.Instances        public
+open Haskell.Prelude.Semigroup.Instances   public
+open Haskell.Prelude.Monoid.Instances      public
+open Haskell.Prelude.Foldable.Instances    public
+open Haskell.Prelude.MonadFail.Instances   public
+open Haskell.Prelude.Traversable.Instances public
 
 -------------------------------------------------
 

@@ -1,9 +1,9 @@
 module Haskell.Law.Monad.Maybe where
 
 open import Haskell.Prim
-open import Haskell.Prim.Maybe
 
-open import Haskell.Prim.Monad
+open import Haskell.Prelude.Monad
+open import Haskell.Prelude.Maybe
 
 open import Haskell.Law.Monad.Def
 

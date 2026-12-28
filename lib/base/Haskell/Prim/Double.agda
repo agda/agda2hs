@@ -1,15 +1,41 @@
 
 module Haskell.Prim.Double where
 
-open import Agda.Builtin.Float public renaming (Float to Double)
+open import Agda.Builtin.Float
 
 open import Haskell.Prim
+open import Haskell.Prim.Natural
+open import Haskell.Prim.String
 
-instance
-  iNumberDouble : Number Double
-  iNumberDouble .Number.Constraint _ = ⊤
-  iNumberDouble .fromNat n = primNatToFloat n
+Double : Set
+Double = Float
 
-  iNegativeDouble : Negative Double
-  iNegativeDouble .Negative.Constraint _ = ⊤
-  iNegativeDouble .fromNeg n = primFloatMinus 0.0 (fromNat n)
+plusDouble : Double → Double → Double
+plusDouble = primFloatPlus
+
+minusDouble : Double → Double → Double
+minusDouble = primFloatMinus
+
+timesDouble : Double → Double → Double
+timesDouble = primFloatTimes
+
+eqDouble : Double → Double → Bool
+eqDouble = primFloatEquality
+
+ltDouble : Double → Double → Bool
+ltDouble = primFloatLess
+
+negateDouble : Double → Double
+negateDouble x = primFloatNegate x
+
+isNegativeZeroDouble : Double → Bool
+isNegativeZeroDouble = primFloatIsNegativeZero
+
+isNaNDouble : Double → Bool
+isNaNDouble = primFloatIsNaN
+
+doubleFromNat : Nat → Double
+doubleFromNat = primNatToFloat
+
+showDouble : Double → String
+showDouble = primStringToList ∘ primShowFloat

@@ -1,10 +1,12 @@
 module Haskell.Law.List where
 
 open import Haskell.Law.Equality
-open import Haskell.Prim renaming (addNat to _+ₙ_)
-open import Haskell.Prim.List
-open import Haskell.Prim.Applicative
-open import Haskell.Prim.Foldable
+open import Haskell.Prim
+open import Haskell.Prim.Natural renaming (addNat to _+ₙ_)
+
+open import Haskell.Prelude.List
+open import Haskell.Prelude.Applicative
+open import Haskell.Prelude.Foldable
 open import Haskell.Data.Foldable
 
 
@@ -40,7 +42,7 @@ map-∘ : ∀ (g : b → c) (f : a → b) xs → map (g ∘ f) xs ≡ (map g ∘
 map-∘ g f []       = refl
 map-∘ g f (x ∷ xs) = cong (_ ∷_) (map-∘ g f xs)
 
-map-concatMap : ∀ (f : a → b) (xs : List a) → (map f xs) ≡ concatMap (λ g → f g ∷ []) xs
+map-concatMap : ∀ (f : a → b) (xs : List a) → (map f xs) ≡ concatMapList (λ g → f g ∷ []) xs
 map-concatMap f [] = refl
 map-concatMap f (x ∷ xs)
   rewrite map-concatMap f xs
@@ -117,10 +119,10 @@ lengthNat-++ (x ∷ xs) = cong suc (lengthNat-++ xs)
 ∷-not-identity x xs ys eq = []≠∷ x xs (sym $ ++-identity-left-unique (x ∷ xs) (sym eq))
 
 concatMap-++-distr : ∀ (xs ys : List a) (f : a → List b) →
-  ((concatMap f xs) ++ (concatMap f ys)) ≡ (concatMap f (xs ++ ys))
+  ((concatMapList f xs) ++ (concatMapList f ys)) ≡ (concatMapList f (xs ++ ys))
 concatMap-++-distr [] ys f = refl
 concatMap-++-distr (x ∷ xs) ys f
-  rewrite ++-assoc (f x) (concatMap f xs) (concatMap f ys)
+  rewrite ++-assoc (f x) (concatMapList f xs) (concatMapList f ys)
   | concatMap-++-distr xs ys f
  = refl
 

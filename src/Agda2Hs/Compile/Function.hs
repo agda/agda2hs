@@ -61,10 +61,10 @@ isSpecialCon qn = case prettyShow qn of
     badConstructors =
       [ "Agda.Builtin.Nat.Nat.zero"
       , "Agda.Builtin.Nat.Nat.suc"
-      , "Haskell.Extra.Delay.Delay.now"
-      , "Haskell.Extra.Delay.Delay.later"
-      , "Haskell.Control.Exception.MayThrow.ok"
-      , "Haskell.Control.Exception.MayThrow.throw"
+      , "Haskell.Prim.Delay.Delay.now"
+      , "Haskell.Prim.Delay.Delay.later"
+      , "Haskell.Prim.Exception.MayThrow.ok"
+      , "Haskell.Prim.Exception.MayThrow.throw"
       ]
 
     itsBad :: Type -> NAPs -> C (Hs.Pat ())
