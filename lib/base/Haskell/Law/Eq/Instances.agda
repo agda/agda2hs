@@ -5,8 +5,8 @@ open import Agda.Builtin.Word.Properties renaming (primWord64ToNatInjective to w
 
 open import Haskell.Prim
 open import Haskell.Prim.Natural
-open import Haskell.Prim.Char using (c2n)
 
+open import Haskell.Prelude.Char using (c2n)
 open import Haskell.Prelude.Eq
 open import Haskell.Prelude.Either using ( Either; Left; Right )
 open import Haskell.Prelude.Int    using ( Int; int64 )

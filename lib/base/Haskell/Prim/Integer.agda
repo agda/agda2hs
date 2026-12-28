@@ -2,6 +2,7 @@ module Haskell.Prim.Integer where
 
 open import Haskell.Prim
 open import Haskell.Prim.Natural
+open import Haskell.Prim.String
 
 -- Trusted primitive corresponding to Haskell's 'toInteger' from 'Nat'.
 integerFromNat : Nat → Integer
@@ -49,3 +50,6 @@ absIsNonNegative (negsuc _) = tt
 
 integerAbsToNat : Integer → Nat
 integerAbsToNat x = integerToNat (if integerLt x (integerFromNat 0) then integerNegate x else x) ⦃ absIsNonNegative x ⦄
+
+showInteger : Integer → String
+showInteger = primStringToList ∘ primShowInteger

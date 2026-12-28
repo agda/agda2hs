@@ -5,6 +5,7 @@ open import Agda.Builtin.Float
 
 open import Haskell.Prim
 open import Haskell.Prim.Natural
+open import Haskell.Prim.String
 
 Double : Set
 Double = Float
@@ -35,3 +36,6 @@ isNaNDouble = primFloatIsNaN
 
 doubleFromNat : Nat → Double
 doubleFromNat = primNatToFloat
+
+showDouble : Double → String
+showDouble = primStringToList ∘ primShowFloat

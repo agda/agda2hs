@@ -4,7 +4,6 @@ open import Haskell.Prim
 open import Haskell.Prim.Eq
 open import Haskell.Prim.Semigroup
 open import Haskell.Prim.Bool
-open import Haskell.Prim.Int
 open import Haskell.Prim.Word
 open import Haskell.Prim.Double
 open import Haskell.Prim.Tuple
@@ -12,10 +11,11 @@ open import Haskell.Prim.List
 open import Haskell.Prim.Maybe
 open import Haskell.Prim.Either
 open import Haskell.Prim.Natural using (ltNat)
-open import Haskell.Prim.Char using (c2n)
 open import Haskell.Prim.Ord using (Ord; Ordering; LT; EQ; GT; module Ord) public
 
+open import Haskell.Prelude.Char
 open import Haskell.Prelude.Eq hiding (module Instances)
+open import Haskell.Prelude.Int
 open import Haskell.Prelude.Integer
 open import Haskell.Prelude.Monoid hiding (module Instances)
 
@@ -127,9 +127,6 @@ compareBool : Bool → Bool → Ordering
 compareBool False True  = LT
 compareBool True  False = GT
 compareBool _     _     = EQ
-
-lessThanChar : Char → Char → Bool
-lessThanChar x y = ltNat (c2n x) (c2n y)
 
 compareTuple2 : ⦃ Ord a ⦄ → ⦃ Ord b ⦄ → a × b → a × b → Ordering
 compareTuple2 (x1 , y1) (x2 , y2) = compare x1 x2 <> compare y1 y2

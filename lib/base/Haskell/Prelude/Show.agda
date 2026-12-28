@@ -4,11 +4,45 @@ open import Haskell.Prim
 open import Haskell.Prim.Double
 open import Haskell.Prim.Either
 open import Haskell.Prim.Int
+open import Haskell.Prim.Integer
 open import Haskell.Prim.Maybe
+open import Haskell.Prim.String
 open import Haskell.Prim.Tuple
 open import Haskell.Prim.Word
 
+open import Haskell.Prelude.Int
+
 open import Haskell.Prim.Show public
+
+-- ** Instance method helpers
+
+showBool : Bool → String
+showBool False = "False"
+showBool True  = "True"
+
+showsPrecApp : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Show a ⦄ → Int → String → a → ShowS
+showsPrecApp p tag x = showParen (ltInt 10 p) $
+  showString tag ∘ showString " " ∘ showsPrec 11 x
+
+showsPrecMaybe : ∀ {@0 ℓ} {a : Type ℓ} → ⦃ Show a ⦄ → Int → Maybe a → ShowS
+showsPrecMaybe p Nothing  = showString "Nothing"
+showsPrecMaybe p (Just x) = showsPrecApp p "Just" x
+
+showsPrecEither : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂}
+                → ⦃ Show a ⦄ → ⦃ Show b ⦄ → Int → Either a b → ShowS
+showsPrecEither p (Left  x) = showsPrecApp p "Left"  x
+showsPrecEither p (Right y) = showsPrecApp p "Right" y
+
+showsPrecTuple2 : ∀ {@0 ℓ₁ ℓ₂} {a : Type ℓ₁} {b : Type ℓ₂}
+                → ⦃ Show a ⦄ → ⦃ Show b ⦄ → Int → a × b → ShowS
+showsPrecTuple2 _ (x , y) =
+  showString "(" ∘ shows x ∘ showString "," ∘ shows y ∘ showString ")"
+
+showsPrecTuple3 : ∀ {@0 ℓ₁ ℓ₂ ℓ₃} {a : Type ℓ₁} {b : Type ℓ₂} {c : Type ℓ₃}
+                → ⦃ Show a ⦄ → ⦃ Show b ⦄ → ⦃ Show c ⦄ → Int → a × b × c → ShowS
+showsPrecTuple3 _ (x , y , z) =
+  showString "(" ∘ shows x ∘ showString "," ∘ shows y ∘ showString "," ∘ shows z ∘ showString ")"
+
 
 -- ** instances
 module Instances where
@@ -44,13 +78,13 @@ module Instances where
     iShowBool = record{Show₂ iShow₂Bool}
 
     iShow₁Char : Show₁ Char
-    iShow₁Char .Show₁.showsPrec = showsPrecChar
+    iShow₁Char .Show₁.showsPrec _ = showChar
 
     iShowChar : Show Char
     iShowChar = record{Show₁ iShow₁Char}
 
     iShow₁List : ⦃ Show a ⦄ → Show₁ (List a)
-    iShow₁List .Show₁.showsPrec = showsPrecList
+    iShow₁List .Show₁.showsPrec _ = showList
 
     iShowList : ⦃ Show a ⦄ → Show (List a)
     iShowList = record{Show₁ iShow₁List}

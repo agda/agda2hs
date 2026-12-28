@@ -2,12 +2,12 @@
 module Haskell.Prelude.Enum where
 
 open import Haskell.Prim
-open import Haskell.Prim.Char using (c2n)
 open import Haskell.Prim.Enum public hiding (_<=_; _==_)
 open import Haskell.Prim.String
 
 open import Haskell.Prelude.Bool
 open import Haskell.Prelude.Bounded hiding (module Instances)
+open import Haskell.Prelude.Char using (c2n)
 open import Haskell.Prelude.Eq hiding (module Instances)
 open import Haskell.Prelude.Int
 open import Haskell.Prelude.Integer

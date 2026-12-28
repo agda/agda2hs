@@ -97,12 +97,6 @@ ltInteger x y =
 isNegativeInteger : Integer → Bool
 isNegativeInteger x = ltInteger x 0
 
---------------------------------------------------
--- Show
-
-showInteger : Integer → List Char
-showInteger n = primStringToList (primShowInteger n)
-
 ------------------------------------------------------------------
 -- Conversion and range helpers
 

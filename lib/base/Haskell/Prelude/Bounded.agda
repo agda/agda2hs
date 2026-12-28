@@ -2,10 +2,11 @@
 module Haskell.Prelude.Bounded where
 
 open import Haskell.Prim
-open import Haskell.Prim.Int
 open import Haskell.Prim.Ord
 open import Haskell.Prim.Tuple
 open import Haskell.Prim.Word
+
+open import Haskell.Prelude.Int
 
 open import Haskell.Prim.Bounded public
 

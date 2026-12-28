@@ -1,13 +1,10 @@
 module Haskell.Data.Char where
 
 open import Haskell.Prim
-open import Haskell.Prim.Natural
-open import Haskell.Prim.Char using (c2n)
-
 open import Haskell.Prim.Bool
+open import Haskell.Prim.Natural
 
-eqChar : Char → Char → Bool
-eqChar a b = eqNat (c2n a) (c2n b)
+open import Haskell.Prelude.Char
 
 isSpace : Char → Bool
 isSpace c =

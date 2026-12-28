@@ -4,9 +4,10 @@ open import Agda.Builtin.Char using (primCharToNat)
 
 open import Haskell.Prim
 open import Haskell.Prim.Natural
-open import Haskell.Prim.Char using (c2n; primCharToInt; primCharToNat-bounded)
-open import Haskell.Prim.Int using (2⁶³; IsNonNegativeInt; isNegativeInt; maxIntNat)
 open import Haskell.Prim.Word using (2⁶⁴; w2n-n2w)
+
+open import Haskell.Prelude.Char using (c2n; primCharToInt; primCharToNat-bounded)
+open import Haskell.Prelude.Int using (2⁶³; IsNonNegativeInt; isNegativeInt; maxIntNat)
 
 private
   eq-subst : ∀ {a : Type} (P : a → Type) {x y : a} → x ≡ y → P x → P y
